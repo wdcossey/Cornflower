@@ -35,7 +35,7 @@ public class ItemClickPageTests
     public void Every_List_On_The_Page_Clicks_Its_Items_In_The_Phones_Look()
     {
         var page = new ItemClickPage();
-        using var scene = new Scene(NoHolds.On(page));
+        using var scene = new Scene(page);
 
         var lists = page.GetVisualDescendants().OfType<ListBox>().ToList();
         Assert.Equal(2, lists.Count);
@@ -47,7 +47,7 @@ public class ItemClickPageTests
     public void The_Header_Shows_The_Pages_Title()
     {
         var page = new ItemClickPage();
-        using var scene = new Scene(NoHolds.On(page));
+        using var scene = new Scene(page);
 
         Assert.Equal("itemclick", page.FindControl<SamplePageHeader>("Header")!.Title);
     }

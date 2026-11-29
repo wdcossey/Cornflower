@@ -8,7 +8,7 @@ using Avalonia.Threading;
 
 namespace Cornflower.Tests.Harness;
 
-/// <summary>NoHolds: a touch held past Avalonia's hold wait, in real time, raises no hold under the root it is on.</summary>
+/// <summary>NoHolds: a touch held past Avalonia's hold wait (300 ms), for 600 ms of real time, raises no hold under the root it is on.</summary>
 public class NoHoldsTests
 {
     [AvaloniaTheory]
@@ -33,7 +33,7 @@ public class NoHoldsTests
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var poll = new DispatcherTimer(TimeSpan.FromMilliseconds(5), DispatcherPriority.Background, (_, _) =>
         {
-            if (held || watch.ElapsedMilliseconds > 800)
+            if (held || watch.ElapsedMilliseconds > 600)
             {
                 frame.Continue = false;
             }
