@@ -48,7 +48,7 @@ public class GridViewTests
         {
             Item = item ?? new ListBoxItem { Content = TileOf("one") };
             Item.Bind(StyledElement.ThemeProperty, Item.GetResourceObservable("Wp81GridViewItemTheme"));
-            _scene = new Scene(Staged(Item), variant, width: LV.StageWidth, height: ItemStageHeight);
+            _scene = new Scene(NoHolds.On(Staged(Item)), variant, width: LV.StageWidth, height: ItemStageHeight);
         }
 
         public ListBoxItem Item { get; }
@@ -73,7 +73,7 @@ public class GridViewTests
                 SelectionMode = mode,
             };
             List.Bind(StyledElement.ThemeProperty, List.GetResourceObservable("Wp81GridViewTheme"));
-            _scene = new Scene(Staged(List), variant, width: LV.StageWidth, height: GridStageHeight);
+            _scene = new Scene(NoHolds.On(Staged(List)), variant, width: LV.StageWidth, height: GridStageHeight);
             List.SelectedIndex = selected;
             Dispatcher.UIThread.RunJobs();
         }
@@ -102,7 +102,7 @@ public class GridViewTests
                 ItemsSource = Enumerable.Range(0, ProbeTiles).Select(i => TileOf($"tile {i}")).ToList(),
             };
             List.Bind(StyledElement.ThemeProperty, List.GetResourceObservable("Wp81GridViewTheme"));
-            _scene = new Scene(List);
+            _scene = new Scene(NoHolds.On(List));
         }
 
         public ListBox List { get; }

@@ -35,7 +35,7 @@ public class ItemClickTests
     {
         private readonly Scene _scene;
 
-        public ClickPage(int count = 12, bool enabled = true, IEnumerable<Avalonia.Styling.IStyle>? themes = null)
+        public ClickPage(int count = 12, bool enabled = true, IEnumerable<Avalonia.Styling.IStyle>? themes = null, bool holds = false)
         {
             List = new ListBox
             {
@@ -50,6 +50,11 @@ public class ItemClickTests
                 Clicked.Add(e.ClickedItem);
             });
             List.SelectionChanged += (_, _) => SelectionChanges++;
+            if (!holds)
+            {
+                NoHolds.On(List);
+            }
+
             _scene = new Scene(List, themes: themes);
         }
 
@@ -549,7 +554,7 @@ public class ItemClickTests
         var outerHeard = new List<object?>();
         inner.AddHandler(ListBoxOptions.ItemClickEvent, (_, e) => innerHeard.Add(e.ClickedItem));
         outer.AddHandler(ListBoxOptions.ItemClickEvent, (_, e) => outerHeard.Add(e.ClickedItem), RoutingStrategies.Direct | RoutingStrategies.Bubble, handledEventsToo: true);
-        using var scene = new Scene(outer);
+        using var scene = new Scene(NoHolds.On(outer));
         var b = (ListBoxItem)inner.ContainerFromIndex(1)!;
         var at = b.TranslatePoint(new Point(20, 10), scene.Window)!.Value;
 
@@ -573,7 +578,7 @@ public class ItemClickTests
         ListBoxOptions.SetIsItemClickEnabled(outer, true);
         var heard = new List<object?>();
         outer.AddHandler(ListBoxOptions.ItemClickEvent, (_, e) => heard.Add(e.ClickedItem));
-        using var scene = new Scene(outer);
+        using var scene = new Scene(NoHolds.On(outer));
         var b = (ListBoxItem)inner.ContainerFromIndex(1)!;
         var at = b.TranslatePoint(new Point(20, 10), scene.Window)!.Value;
 
@@ -730,11 +735,11 @@ public class ItemClickTests
     }
 
     // A held touch is a hold, which opens a context menu, not a click: let go, it clicks nothing. Avalonia's hold is on
-    // a real timer, so this waits for it in real time.
+    // a real timer, so this waits for it in real time, with holds on as no other test here has them (NoHolds).
     [AvaloniaFact]
     public void A_Hold_Clicks_Nothing()
     {
-        using var page = new ClickPage();
+        using var page = new ClickPage(holds: true);
         var item = page.Item(2);
         var held = false;
         item.AddHandler(InputElement.HoldingEvent, (_, e) => held |= e.HoldingState == HoldingState.Started, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -782,7 +787,7 @@ public class ItemClickTests
         ListBoxOptions.SetIsItemClickEnabled(list, true);
         var clicked = new List<object?>();
         list.AddHandler(ListBoxOptions.ItemClickEvent, (_, e) => clicked.Add(e.ClickedItem));
-        using var scene = new Scene(list);
+        using var scene = new Scene(NoHolds.On(list));
         var at = own.TranslatePoint(new Point(200, 20), scene.Window)!.Value;
 
         var touch = scene.Window.TouchBegin(at);
