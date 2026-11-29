@@ -54,7 +54,7 @@ public class ListViewTests
             var slot = new Grid { Margin = Slot, Children = { Item } };
             var stage = new Grid { Children = { slot } };
             stage.Bind(Panel.BackgroundProperty, stage.GetResourceObservable("ApplicationPageBackgroundThemeBrush"));
-            _scene = new Scene(stage, variant, width: StageWidth, height: ItemStageHeight);
+            _scene = new Scene(NoHolds.On(stage), variant, width: StageWidth, height: ItemStageHeight);
         }
 
         public ListBoxItem Item { get; }
@@ -80,7 +80,7 @@ public class ListViewTests
             var slot = new Grid { Margin = Slot, Children = { List } };
             var stage = new Grid { Children = { slot } };
             stage.Bind(Panel.BackgroundProperty, stage.GetResourceObservable("ApplicationPageBackgroundThemeBrush"));
-            _scene = new Scene(stage, variant, width: StageWidth, height: ListStageHeight);
+            _scene = new Scene(NoHolds.On(stage), variant, width: StageWidth, height: ListStageHeight);
         }
 
         public ListBox List { get; }
@@ -106,7 +106,7 @@ public class ListViewTests
                 Margin = ProbeListMargin,
                 ItemsSource = Enumerable.Range(0, count).Select(i => $"item {i}").ToList(),
             };
-            _scene = new Scene(List);
+            _scene = new Scene(NoHolds.On(List));
         }
 
         public ListBox List { get; }
