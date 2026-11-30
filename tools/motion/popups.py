@@ -2,7 +2,7 @@
 
 Usage: python -I popups.py <run folder> [--gray <file>] [--lag <s>] [--settle <s>]
 
-The published table: python -I popups.py R:/cornflower-reference/refapp/20261110-0819-dev11 --lag 29.15
+The published table: python -I popups.py $CORNFLOWER_REFERENCE/refapp/20261110-0819-dev11 --lag 29.15
 (29.15 s was typed in by hand on 2026-11-10; the knob's median, 29.158 s, moves the ListPickerFlyout's close row.)
 
 After the ToggleSwitch, the motion probe opens each popup from code four times, holds it 1.2 s and closes it. The

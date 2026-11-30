@@ -10,7 +10,7 @@ Python 3 standard library only: nothing to install. `decode.py` also needs `ffmp
 ## Running them
 
 A run folder is what `tools/refapp/run.ps1` pulls back into the reference folder, outside this repo, e.g.
-`R:\cornflower-reference\refapp\20261110-0810-dev11`. The scripts only read it. A recorded run (`-Record`) is read
+`$CORNFLOWER_REFERENCE/refapp/20261110-0810-dev11`. The scripts only read it. A recorded run (`-Record`) is read
 as raw gray frames: decode it once, which writes `<run>\analysis\record.gray` (2.5 GB for a two-minute run):
 
 ```sh
@@ -21,7 +21,7 @@ python -I tools/motion/turnstile.py <run>
 To reproduce the published popup table, give `popups.py` the lag the 2026-11-10 table used:
 
 ```sh
-python -I tools/motion/popups.py R:/cornflower-reference/refapp/20261110-0819-dev11 --lag 29.15
+python -I tools/motion/popups.py $CORNFLOWER_REFERENCE/refapp/20261110-0819-dev11 --lag 29.15
 ```
 
 That 29.15 s (recording time = app time − 29.15 s) was typed in by hand on 2026-11-10. Without `--lag`, the script
@@ -103,7 +103,7 @@ logged and a MenuFlyout rise cut off by the end of the log. CI runs it, on Linux
 ## What they reproduce
 
 Each published number, run again on its original run on 2026-11-11. The runs are in
-`R:\cornflower-reference\refapp\`. "README" is `tools/refapp/README.md`; "ADR" is ADR 0005.
+`$CORNFLOWER_REFERENCE/refapp/`. "README" is `tools/refapp/README.md`; "ADR" is ADR 0005.
 
 | Number | Cited in | Script | Run | Reproduced |
 |---|---|---|---|---|

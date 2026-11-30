@@ -288,9 +288,9 @@ controls, 42 in all. The coordinator's Pixel screenshots on #258, #259 and #260 
 validation page's came with its fix: [#262](https://github.com/wdcossey/Cornflower/issues/262), a cleared name showed an
 exception's whole stack, as the page's `Person` was held only weakly by its binding (done 2026-11-28, #263, its Pixel
 look the same day). Batch 9 (#242), the four table controls, is done in one PR, #264, on 2026-11-28, with its Pixel
-look the same day: 46 controls in all. Every plain page has now had its look on the Pixel. Three fixes followed: [#255](https://github.com/wdcossey/Cornflower/issues/255),
+look the same day: 46 controls in all. Every plain page has now had its look on the Pixel. Then a plain control's fix, [#255](https://github.com/wdcossey/Cornflower/issues/255),
 Back with the plain CalendarDatePicker's drop-down open left the page rather than closing it (done 2026-11-28, #266, its
-Pixel look the same day); [#265](https://github.com/wdcossey/Cornflower/issues/265), a grouped list's touch tap could turn
+Pixel look the same day), and two of the tests' reliability, not the controls': [#265](https://github.com/wdcossey/Cornflower/issues/265), a grouped list's touch tap could turn
 into a hold on a slow runner (done 2026-11-28, #268); and [#269](https://github.com/wdcossey/Cornflower/issues/269), the
 same in four more test files (done 2026-11-29, #270, with a shared test helper, `NoHolds`).
 
