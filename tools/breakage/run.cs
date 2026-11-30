@@ -37,7 +37,7 @@ if (args.Length < 4)
     return 1;
 }
 
-var (clone, list, results, filter) = (Path.GetFullPath(args[0]), args[1], args[2], args[3]);
+var (clone, list, results, filter) = (Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[0])), args[1], args[2], args[3]);
 var project = args.Length > 4 ? args[4] : FindProject();
 if (project is null) return 1;
 
@@ -69,9 +69,15 @@ if (!baseline.Built || !baseline.Passed || ran == 0 || skipped > 0)
 Log($"baseline green: {ran} tests in {project}");
 
 var caught = 0;
-foreach (var (name, file, find, replace) in breakages)
+foreach (var (name, file, listedFind, listedReplace) in breakages)
 {
-    var full = Path.Combine(clone, file);
+    // Only a file inside the clone: a rooted path or `..` could reach this repo, which a killed run would leave broken.
+    var full = Path.GetFullPath(Path.Combine(clone, file));
+    if (Path.IsPathRooted(file) || !full.StartsWith(clone + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+    {
+        Log($"NOT APPLIED  {name}: {file} isn't a path inside the clone");
+        continue;
+    }
     if (!File.Exists(full))
     {
         Log($"NOT APPLIED  {name}: no {file}");
@@ -80,7 +86,20 @@ foreach (var (name, file, find, replace) in breakages)
 
     var original = File.ReadAllBytes(full);
     var hasBom = original.AsSpan().StartsWith(Encoding.UTF8.Preamble);
-    var text = new UTF8Encoding(false).GetString(original, hasBom ? 3 : 0, original.Length - (hasBom ? 3 : 0)).Replace("\r\n", "\n");
+    string text;
+    try
+    {
+        text = new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(original, hasBom ? 3 : 0, original.Length - (hasBom ? 3 : 0));
+    }
+    catch (DecoderFallbackException)
+    {
+        Log($"NOT APPLIED  {name}: {file} isn't UTF-8");
+        continue;
+    }
+
+    // The list's text has LF line ends; a file with CRLF ones is searched and broken in its own, so nothing else in it changes.
+    var crlf = text.Contains("\r\n", StringComparison.Ordinal);
+    var (find, replace) = crlf ? (ToCrlf(listedFind), ToCrlf(listedReplace)) : (listedFind, listedReplace);
     var at = text.IndexOf(find, StringComparison.Ordinal);
     if (at < 0)
     {
@@ -100,14 +119,14 @@ foreach (var (name, file, find, replace) in breakages)
         File.WriteAllBytes(full, original);
     }
 
-    if (!result.Built)
+    if (result.TimedOut)
+    {
+        Log($"TIMED OUT    {name}");
+    }
+    else if (!result.Built)
     {
         var error = Regex.Match(result.Text, @"error [^\n]*").Value;
         Log($"NO BUILD     {name}: {error[..Math.Min(error.Length, 140)]}");
-    }
-    else if (result.TimedOut)
-    {
-        Log($"TIMED OUT    {name}");
     }
     else if (result.Passed)
     {
@@ -131,6 +150,8 @@ foreach (var (name, file, find, replace) in breakages)
 
 Log($"{caught} of {breakages.Count} caught");
 return caught < breakages.Count ? 1 : 0;
+
+static string ToCrlf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal);
 
 string? FindProject()
 {
@@ -235,7 +256,8 @@ static void KillStrays(string clone)
 static string Trimmed(string path) => path.Length > 1 ? path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) : path;
 
 // What can stand either side of a whole path on a command line: an argument's edge, a quote, or a separator in an option's value
-// (`--x=<path>`, `-p:X=<path>;...`). A path inside a longer one has a name's character there instead.
+// (`--x=<path>`, `-p:X=<path>;...`), a response file's `@`, or a bracket. A path inside a longer one has a name's character there
+// instead.
 static bool HoldsWhole(string text, string path, StringComparison comparison)
 {
     for (var at = text.IndexOf(path, comparison); at >= 0; at = text.IndexOf(path, at + 1, comparison))
@@ -243,7 +265,7 @@ static bool HoldsWhole(string text, string path, StringComparison comparison)
         var before = at == 0 ? ' ' : text[at - 1];
         var end = at + path.Length;
         var after = end == text.Length ? ' ' : text[end];
-        if (" \t=:;,\"'".Contains(before) && " \t/\\:;,\"'".Contains(after)) return true;
+        if (" \t=:;,\"'@(".Contains(before) && " \t/\\:;,\"')".Contains(after)) return true;
     }
     return false;
 }
@@ -279,7 +301,7 @@ static List<(int Pid, int Parent, string Executable, string CommandLine)>? Proce
         if (OperatingSystem.IsWindows())
         {
             var json = Read("powershell", "-NoProfile", "-Command",
-                "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress");
+                "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress");
             using var document = JsonDocument.Parse(json);
             var rows = document.RootElement.ValueKind == JsonValueKind.Array ? document.RootElement.EnumerateArray().ToList() : [document.RootElement];
             return rows.Select(row => (
@@ -412,7 +434,10 @@ static int SelfTestMain()
         using var chain = Self("link", (depth - 1).ToString(), given, real);
         var reading = Task.Run(() =>
         {
-            for (var line = chain.StandardOutput.ReadLine(); line is not null; line = chain.StandardOutput.ReadLine()) lines.Add(line);
+            for (var line = chain.StandardOutput.ReadLine(); line is not null; line = chain.StandardOutput.ReadLine())
+            {
+                lock (lines) lines.Add(line);
+            }
         });
         if (chain.WaitForExit(60_000) && reading.Wait(10_000)) exitCode = chain.ExitCode;
     }
@@ -436,7 +461,8 @@ static int SelfTestMain()
         Directory.Delete(root, true);
     }
 
-    var rows = lines.Select(line => line.Split('\t')).ToList();
+    List<string[]> rows;
+    lock (lines) rows = lines.Select(line => line.Split('\t')).ToList();
     bool Reported(string kind, string name) => rows.Any(row => row.Length == 3 && row[0] == kind && row[1] == "True" && row[2] == name);
     var checks = new List<(string Name, bool Ok)> { ("the runner survived", rows.Any(row => row is ["survived", "runner"])) };
     for (var at = 0; at < depth; at++) checks.Add(($"link {at} survived (an ancestor with the path)", rows.Any(row => row is ["survived", var who] && who == $"link {at}")));
@@ -452,13 +478,16 @@ static int SelfTestMain()
 
 static string Read(string command, params string[] arguments)
 {
-    var info = new ProcessStartInfo(command) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+    var info = new ProcessStartInfo(command)
+    {
+        RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, StandardOutputEncoding = Encoding.UTF8,
+    };
     foreach (var argument in arguments) info.ArgumentList.Add(argument);
     using var process = Process.Start(info) ?? throw new InvalidOperationException($"{command} didn't start");
     var errors = process.StandardError.ReadToEndAsync();
     var output = process.StandardOutput.ReadToEnd();
     process.WaitForExit();
-    _ = errors.Result;
+    if (process.ExitCode != 0) throw new InvalidOperationException($"{command} exited {process.ExitCode}: {errors.Result.Trim()}");
     return output;
 }
 
