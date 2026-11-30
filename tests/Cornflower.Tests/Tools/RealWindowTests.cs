@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
@@ -18,54 +16,61 @@ namespace Cornflower.Tests.Tools;
 
 /// <summary>
 /// <c>tools/real-window/drive.ps1</c> without its window (#115): it takes the desktop's cursor and focus, so it is run by
-/// hand, and these check what can be checked here. Its self-test, its helpers and its own text, under pwsh; and what it
+/// hand, and these check what can be checked here, in C# alone (ADR 0008: <c>dotnet test</c> needs only .NET). Its own
+/// text, read as text: its sections, the pages it opens and the parameters a runner elsewhere passes; and what it
 /// assumes of the sample, against the sample laid out headless: where it aims on a ToggleSwitch and a Slider, the view
 /// pixels in <c>helpers.ps1</c>, and the controls it finds by name, through Avalonia's automation peers, which are what
 /// UI Automation reads.
 /// </summary>
 public partial class RealWindowTests
 {
+    /// <summary>
+    /// <c>-Only '&lt;title&gt;'</c> runs that section alone: no other title is selected by it, under helpers.ps1's
+    /// <c>Selected</c> (the whole pattern, or any of its comma-separated parts, matched with <c>-like</c>).
+    /// </summary>
     [Fact]
-    public async Task The_Self_Test_Passes_Under_Pwsh()
+    public void Only_With_A_Sections_Title_Runs_That_Section_Alone()
     {
-        var script = Path.Combine(Root, "tools", "real-window", "selftest.ps1");
-        var start = new ProcessStartInfo("pwsh")
+        var titles = Quoted(SectionTitle(), Drive());
+        Assert.NotEmpty(titles);
+        foreach (var only in titles)
         {
-            ArgumentList = { "-NoProfile", "-NonInteractive", "-File", script },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        Process process;
-        try
-        {
-            process = Process.Start(start) ?? throw new InvalidOperationException("pwsh didn't start");
+            Assert.True(Selected(only, only), $"-Only '{only}' doesn't select its own section");
+            var also = titles.Where((title, i) => i != titles.IndexOf(only) && Selected(title, only)).ToList();
+            Assert.True(also.Count == 0, $"-Only '{only}' also runs: " + string.Join("; ", also));
         }
-        catch (Win32Exception e)
-        {
-            throw new InvalidOperationException("pwsh 7 isn't on the PATH, and the repo's tools need it (tools/README.md).", e);
-        }
+    }
 
-        using (process)
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-            timeout.CancelAfter(TimeSpan.FromMinutes(2));
-            var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
-            var errors = process.StandardError.ReadToEndAsync(timeout.Token);
-            try
-            {
-                await process.WaitForExitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                process.Kill(entireProcessTree: true);
-                throw;
-            }
+    [Fact]
+    public void The_Pages_It_Opens_Are_In_The_Catalogue()
+    {
+        var drive = Drive();
+        // Only a single-quoted title is read here, so a call with any other argument fails rather than go unread.
+        var unread = OpenCall().Matches(drive).Where(m => !m.Value.TrimEnd().EndsWith('\'')).Select(m => m.Value.Trim()).ToList();
+        Assert.True(unread.Count == 0, "Open with a title that isn't in single quotes: " + string.Join("; ", unread));
+        var opened = Quoted(OpensPage(), drive).Distinct().ToList();
+        Assert.NotEmpty(opened);
+        var titles = SampleShell.Pages.Select(entry => entry.Title).ToList();
+        foreach (var title in opened)
+            Assert.True(titles.Contains(title, StringComparer.Ordinal), $"drive.ps1 opens '{title}', which the catalogue hasn't");
+    }
 
-            var said = $"{await output}\n{await errors}";
-            Assert.True(process.ExitCode == 0, $"selftest.ps1 exited {process.ExitCode}:\n{said}");
-            Assert.Contains(" checks passed", said);
-        }
+    /// <summary>
+    /// A runner on another machine passes these to drive.ps1 (<c>-Exe</c>, a sample built elsewhere), so a renamed one would
+    /// fail only there, after a publish and a copy. The list is what such a runner needs: the build to run and which it
+    /// is, the sections, and where the frames go; the tools' README says the same of <c>-Exe</c>.
+    /// </summary>
+    [Theory]
+    [InlineData("Exe")]
+    [InlineData("Configuration")]
+    [InlineData("Only")]
+    [InlineData("Out")]
+    public void It_Takes_What_A_Runner_Elsewhere_Passes(string name)
+    {
+        var block = ParamBlock().Match(Drive());
+        Assert.True(block.Success, "drive.ps1 has no param( ... ) block at the start of a line");
+        var declared = Parameter().Matches(block.Value).Select(m => m.Groups[1].Value).ToList();
+        Assert.Contains(name, declared);
     }
 
     [AvaloniaFact]
@@ -140,7 +145,7 @@ public partial class RealWindowTests
     [AvaloniaFact]
     public void The_Controls_It_Finds_By_Name_Give_UI_Automation_That_Name()
     {
-        var drive = File.ReadAllText(Path.Combine(Root, "tools", "real-window", "drive.ps1"));
+        var drive = Drive();
         var found = FindsByName().Matches(drive).Select(m => (Way: m.Groups[1].Value, Id: m.Groups[2].Value)).Distinct().ToList();
         Assert.NotEmpty(found);
         var pages = SampleShell.Pages.Select(entry => entry.Create()).ToList();
@@ -193,6 +198,48 @@ public partial class RealWindowTests
                 return dir.FullName;
         throw new InvalidOperationException("Cornflower.sln not found above " + AppContext.BaseDirectory);
     });
+
+    private static string Drive() => File.ReadAllText(Path.Combine(Root, "tools", "real-window", "drive.ps1"));
+
+    /// <summary>Each match's single-quoted string, its <c>''</c> read as one quote, as PowerShell reads it.</summary>
+    private static List<string> Quoted(Regex regex, string text) =>
+        regex.Matches(text).Select(m => m.Groups[1].Value.Replace("''", "'", StringComparison.Ordinal)).ToList();
+
+    /// <summary>helpers.ps1's <c>Selected</c>: the title is like the whole pattern, or like one of its comma-separated parts.</summary>
+    private static bool Selected(string title, string only) =>
+        Like(title, only) || only.Split(',').Select(part => part.Trim()).Any(part => part.Length > 0 && Like(title, part));
+
+    /// <summary>PowerShell's <c>-like</c>: the whole text, case ignored, <c>*</c>, <c>?</c> and <c>[...]</c> wildcards.</summary>
+    private static bool Like(string text, string pattern)
+    {
+        var regex = new System.Text.StringBuilder("^");
+        for (var i = 0; i < pattern.Length; i++)
+        {
+            var c = pattern[i];
+            var close = c == '[' ? pattern.IndexOf(']', i + 1) : -1;
+            if (c == '*') regex.Append(".*");
+            else if (c == '?') regex.Append('.');
+            else if (close > i + 1) { regex.Append('[').Append(pattern[(i + 1)..close].Replace("\\", "\\\\", StringComparison.Ordinal)).Append(']'); i = close; }
+            else regex.Append(Regex.Escape(c.ToString()));
+        }
+        return Regex.IsMatch(text, regex.Append('$').ToString(), RegexOptions.IgnoreCase | RegexOptions.Singleline);
+    }
+
+    [GeneratedRegex(@"^\s*Section '((?:[^']|'')+)'", RegexOptions.Multiline)]
+    private static partial Regex SectionTitle();
+
+    [GeneratedRegex(@"^\s*Open '((?:[^']|'')+)'", RegexOptions.Multiline)]
+    private static partial Regex OpensPage();
+
+    /// <summary>A line that calls Open, up to its argument's first character.</summary>
+    [GeneratedRegex(@"^\s*Open\s+\S", RegexOptions.Multiline)]
+    private static partial Regex OpenCall();
+
+    [GeneratedRegex(@"^param\((.*?)^\)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex ParamBlock();
+
+    [GeneratedRegex(@"\[[\w\[\]]+\]\s*\$(\w+)")]
+    private static partial Regex Parameter();
 
     [GeneratedRegex(@"^\$(\w+) = ([\d.]+)\r?$", RegexOptions.Multiline)]
     private static partial Regex Constant();

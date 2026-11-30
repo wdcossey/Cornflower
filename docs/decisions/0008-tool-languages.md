@@ -21,7 +21,7 @@ What a contributor meets is smaller than four runtimes. Most of the Python and N
 reference tools stay.**
 
 1. **`dotnet test` needs nothing but .NET.** What a test checks of a script it checks in C#; a script's own self-test
-   runs in CI's `tools` job, which has every runtime. Not done yet: #275.
+   runs in CI's `tools` job, which has every runtime. Done in #275.
 2. **A new tool is C#.** .NET 10 runs a single `.cs` file (`dotnet run tool.cs`), so a one-file tool needs no project; CI's `tools` job builds each such
    file (`dotnet build <file>.cs`), as a tool outside the solution is otherwise never compiled.
    A tool that runs on the reference VM is the exception: it is in what the VM has (Windows PowerShell or MSBuild 14).
@@ -34,8 +34,7 @@ reference tools stay.**
 
 ## Consequences
 
-- Once #275 is done, a contributor installs the .NET SDK and nothing else to run the gate. PowerShell 7 stays needed
-  for `drive.ps1` and `android/run.ps1` (with the `android` workload) until they move; until #275, `dotnet test`
-  needs it too.
+- Since #275, a contributor installs the .NET SDK (and has git, from the clone) and nothing else to run the gate.
+  PowerShell 7 stays needed for `drive.ps1` and `android/run.ps1` (with the `android` workload) until they move.
 - CI's `tools` job keeps PowerShell, Python and Node, as the reference tools stay in them.
 - Python and Node remain in the repo for as long as the reference tools need them, which may be for good.
