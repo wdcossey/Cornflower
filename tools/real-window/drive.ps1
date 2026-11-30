@@ -18,8 +18,9 @@ param(
     # Run the build as it is, without building it first. A stale build runs the old code, and its failures
     # look like the new code's.
     [switch]$NoBuild,
-    # A sample built elsewhere and copied here (remote.ps1 publishes one on Linux and copies it to win10-ui): the
-    # path to its Cornflower.Sample.Desktop.exe, run as it is, with no build. -Configuration says which build it is.
+    # A sample built elsewhere and copied here (say, published on a machine with no display for one that has a
+    # desktop): the path to its Cornflower.Sample.Desktop.exe, run as it is, with no build. -Configuration says which
+    # build it is.
     [string]$Exe = '',
     # Where the frames go. By default a new folder for each run, so that an old frame can't pass for a new one.
     [string]$Out = (Join-Path ([IO.Path]::GetTempPath()) ('cornflower-real-window\' + (Get-Date -Format 'yyyyMMdd-HHmmss'))),

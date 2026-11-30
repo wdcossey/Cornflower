@@ -41,31 +41,16 @@ and fails those checks. It stops at once if the window doesn't fit on the screen
 press outside the sample's window, nor lets a drag that started there go off the screen; whatever an
 error leaves held, the mouse button or a touch, it lets go of.
 
-## From Linux, on win10-ui
+## A sample built elsewhere
 
-On a machine with no display (CT 109), `remote.ps1` runs it on a Windows machine over SSH, by default
-`win10-ui`, the homelab's Windows 10 VM for UI automation:
-
-```sh
-emu status                # if win10-ui is already running, someone else may be using it
-emu start win10-ui        # and `emu stop win10-ui` when done, if you started it
-pwsh -NoProfile -File tools/real-window/remote.ps1
-pwsh -NoProfile -File tools/real-window/remote.ps1 -Only 'toggleswitch*,slider*' -Configuration Release
-```
-
-Nothing is cloned there, so a run can't use old code: `remote.ps1` publishes the sample from this
-checkout (`win-x64`, framework-dependent, so the machine needs the .NET runtime the sample targets,
-not the SDK), copies it and this folder into a new `C:\runs\cornflower-real-window\<stamp>`, and runs
-`drive.ps1 -Exe` on that copy. SSH runs in session 0, which has no desktop, so it runs `drive.ps1`
-from a one-shot scheduled task in the console session of the user signed in there (autologon), with
-that machine's `pwsh` named by its full path (a task can't find the Store `pwsh` by name). It then
-pulls `drive.log`, `exit.txt` and `frames/` (the frames and the sample's `stdout.txt`) into
-`artifacts/real-window/<stamp>/` (or `-Out`), takes away the task, anything still running from the
-run's folder and the folder, and exits with `drive.ps1`'s code, or 2 if there is none (a timeout, a
-failed start). It doesn't start or stop the VM.
-
-The first runs, on 2026-11-30 at `316fcc1`: 280 of 280 checks, on win10-ui's 1024 × 768 screen at
-scale 1, built there and then built on CT 109 and copied across. Touch injection works there.
+`-Exe` runs a sample built on another machine and copied here, with no build: the path to its
+`Cornflower.Sample.Desktop.exe`, such as a `win-x64` framework-dependent publish (`dotnet publish
+samples/Cornflower.Sample.Desktop -c Debug -r win-x64 --self-contained false`), which needs only the .NET runtime the
+sample targets. `-Configuration` says which build it is, Debug by default: give `-Configuration Release` for a Release
+publish (`dotnet publish`'s default), or every page fails its check of the Debug line. That is how it runs from a machine with no display: publish there,
+copy the publish and this folder across, and run `drive.ps1 -Exe` in the Windows machine's signed-in desktop session
+(over SSH, a session with no desktop, from a one-shot scheduled task with an interactive logon). On 2026-11-30, at
+`316fcc1`, a run that way passed 280 of 280 checks on a 1024 × 768 screen at scale 1, touch injection included.
 
 ## What it does
 
@@ -151,7 +136,7 @@ automation peer.
 
 ## What it can't tell you
 
-- **Scale** is whatever this PC's display is set to (win10-ui's is 1, at 1024 × 768).
+- **Scale** is whatever this PC's display is set to.
 - **Windows only.** CI doesn't run it, as CI has no display.
 - **Not a phone's touch.** Its touch is Windows' injected touch, through Avalonia's Win32 backend,
   with one contact; a phone's comes through Android, and the phone is the real touch test
