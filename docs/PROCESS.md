@@ -170,7 +170,7 @@ exists, the two images sit next to each other in the comparison.*
   better!"); the levels are on trial, tracked in
   [#198](https://github.com/wdcossey/Cornflower/issues/198).
 - **Prove the tests can fail** by breaking each behaviour in a clean clone and checking a test
-  goes red, with `tools/breakage/run.js` ([docs/performance](performance/README.md) has how).
+  goes red, with `tools/breakage/run.cs` ([docs/performance](performance/README.md) has how).
 - **A screenshot** in the PR description of anything visual: the emulator's capture beside ours,
   through URLs pinned to the commit, naming the emulator profile and saying if ours is headless.
 - **The device run**, once per batch, before it is called ready to merge: the sample on the
