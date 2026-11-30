@@ -165,19 +165,26 @@ every Wp81 template, about 90 ms once per app: the first PasswordBox layout went
 
 ## Breakage runs
 
-`tools/breakage/run.js` breaks each behaviour on its own, in a fresh clone, and checks that a test
-goes red:
+`tools/breakage/run.cs` breaks each behaviour on its own, in a fresh clone, and checks that a test
+goes red. It is a one-file C# app (ADR 0008), so it needs only git and the .NET SDK:
 
 ```
 git clone <this repo> <temp folder>
-node tools/breakage/run.js <temp folder> <list.js> <results.txt> "<test filter>"
+dotnet run tools/breakage/run.cs -- <temp folder> <list.json> <results.txt> "<test filter>"
 ```
 
-The list and the meaning of each result are in the script's header. It finds the clone's one
-`*.Tests.csproj` under `tests/` unless one is named. A run that times out (10 minutes, or
-`BREAKAGE_TIMEOUT_MS`) has whatever it left running from the clone killed, so a hung test host
-can't lock the next build. It has been run on this work: 20 breaks of the census, the trace, the
-budget, `Scene`'s themes and the monitor, all caught, and one hung test, timed out and cleaned up.
+The list is a JSON array of `[name, file, text to find, text to put there]`; it and the meaning of
+each result are in the file's header. It finds the clone's one `*.Tests.csproj` under `tests/`
+unless one is named. A run that times out (10 minutes, or `BREAKAGE_TIMEOUT_MS`) has its process
+tree killed, then whatever else is still running from the clone, so a hung test host can't lock the
+next build: a process whose command line holds the clone's path whole, as given or through its
+symbolic links, never the tool or what started it (Metered's rules). `dotnet run
+tools/breakage/run.cs -- --self-test` checks that on real processes; CI's `tools` job runs it. Until
+#278, `run.js` (Node) matched the path anywhere, itself included: given the clone as an absolute path,
+a timeout killed the tool and left the break in the clone. It has been run on this work: 20 breaks of
+the census, the trace, the budget, `Scene`'s themes and the monitor, all caught, and one hung test,
+timed out and cleaned up; and for #278, the same list through `run.js` and `run.cs`, with the same
+results.
 
 ## Known limits
 
@@ -206,7 +213,8 @@ Copied from Avonic's `v2` branch. What changed:
 - The breakage tool kills what a timed-out run leaves behind.
 - The benchmark measures `Wp81Theme` against no theme, and counts themed controls through the holes
   list.
-- `tools/breakage/run.js` finds the test project itself, so another library can copy it unchanged.
+- The breakage tool finds the test project itself, so another library can copy it unchanged. It is
+  C# since #278 (`run.cs`, its list JSON), where Avonic's is `run.js`.
 - `tools/real-window/drive.ps1`, which drives the desktop sample's real window, came with the
   desktop sample ([#9](https://github.com/wdcossey/Cornflower/issues/9), #68). It opens every
   page with a real click and saves a frame, and checks buttons with no size, the Debug line, the

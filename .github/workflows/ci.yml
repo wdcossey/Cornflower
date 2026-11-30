@@ -70,11 +70,15 @@ jobs:
   # The repo's tools off Windows (#83): every PowerShell script parses under pwsh, and the portable tools'
   # self-tests pass. Windows-only scripts (tools/real-window's drive.ps1, and those that run on the reference VM) are
   # parsed, not run; drive.ps1's self-test runs, as it opens no window (#124). Linux only, as none of these checks
-  # depends on the OS. pwsh, Python 3 and Node come with the image.
+  # depends on the OS. pwsh, Python 3 and Node come with the image; .NET is set up as in build-test.
   tools:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
 
       - name: Parse every PowerShell script
         shell: pwsh
@@ -94,6 +98,13 @@ jobs:
 
       - name: Check the Node tools' syntax
         run: for f in $(git ls-files 'tools/*.js'); do node --check "$f"; done
+
+      # A one-file C# tool (ADR 0008) is in no project, so nothing else compiles it: each gets a line here.
+      - name: Build the one-file C# tools
+        run: dotnet build tools/breakage/run.cs
+
+      - name: The breakage tool kills its strays, never itself
+        run: dotnet run tools/breakage/run.cs -- --self-test
 
       - name: The motion scripts' self-test
         run: python3 -I tools/motion/selftest.py
