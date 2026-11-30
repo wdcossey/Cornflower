@@ -41,8 +41,11 @@ and fails those checks. It stops at once if the window doesn't fit on the screen
 press outside the sample's window, nor lets a drag that started there go off the screen; whatever an
 error leaves held, the mouse button or a touch, it lets go of.
 
-`-Exe <path>` runs a sample built elsewhere, the path to its `Cornflower.Sample.Desktop.exe`, with no build;
-`-Configuration` says which build it is (Debug by default).
+`-Exe <path>` runs a sample built elsewhere, the path to its `Cornflower.Sample.Desktop.exe`, with no build
+(`dotnet publish samples/Cornflower.Sample.Desktop -c Debug -r win-x64 --self-contained false`). `-Configuration` says
+which build it is, Debug by default: a Release publish (`dotnet publish`'s default) needs `-Configuration Release`, or
+every page fails its check of the Debug line. Run it in a signed-in desktop session: a session with no desktop, as
+SSH's is, can't drive real windows.
 
 ## What it does
 

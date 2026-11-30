@@ -62,13 +62,15 @@ dotnet test  Cornflower.sln
 
 ### What a contributor runs
 
-- **`dotnet test` is the gate**, on any OS: every control is checked headless against the reference's measurements,
-  and CI runs the same suite on every pull request. Nothing else is needed to know a change holds.
+- **`dotnet test` is the gate**, on any OS, with the .NET SDK and PowerShell 7 (`pwsh`, which the tools' own tests
+  start) on the PATH: every control is checked headless against the reference's measurements, and CI runs the same
+  suite on every pull request. Nothing else is needed to know a change holds.
 - **The real window** (`tools/real-window/drive.ps1`) runs on a Windows PC with a display, and on Windows only for now.
-- **The device run** (`tools/android/run.ps1`) runs on any OS with `adb`. An Android emulator is fine for layout and a
-  smoke run; a real phone is preferred, as only real hardware gives real timings.
-- **The reference tools** (`tools/refapp`, `tools/motion`, `tools/tokens`, `tools/fonts`, `tools/winrt-api`'s
-  checklists, `tools/guard`) need the Windows Phone 8.1 emulator and the maintainer's reference files, which never
+- **The device run** (`tools/android/run.ps1`) runs on any OS with `pwsh`, the .NET SDK's `android` workload and
+  `adb`. An Android emulator is fine for layout and a smoke run; a real phone is preferred, as only real hardware
+  gives real timings.
+- **The reference tools** (`tools/refapp`, `tools/motion` but its `selftest.py`, which anyone can run,
+  `tools/tokens`, `tools/fonts`, `tools/winrt-api`'s checklists, `tools/guard`) need the Windows Phone 8.1 emulator and the maintainer's reference files, which never
   enter this repository. They are here as the record of how each measurement was made; a contributor doesn't need them.
 
 See [`tools/README.md`](tools/README.md) for each tool.
