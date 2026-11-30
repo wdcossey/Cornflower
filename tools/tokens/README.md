@@ -38,9 +38,9 @@ Python 3, standard library only (run with 3.13.7). From the repository root, wit
 maintainer's machine as the example:
 
 ```sh
-DESIGN="R:/cornflower-reference/inventory-20261107/reference/Program Files (x86)/Windows Phone Kits/8.1/Include/abi/Xaml/Design"
-ACCENTS="R:/cornflower-reference/vm-extras/Microsoft SDKs/Windows Phone/v8.1/Design/AccentColors"
-CAPTURE="R:/cornflower-reference/refapp/20261108-1443-dev11"
+DESIGN="$CORNFLOWER_REFERENCE/inventory-20261107/reference/Program Files (x86)/Windows Phone Kits/8.1/Include/abi/Xaml/Design"
+ACCENTS="$CORNFLOWER_REFERENCE/vm-extras/Microsoft SDKs/Windows Phone/v8.1/Design/AccentColors"
+CAPTURE="$CORNFLOWER_REFERENCE/refapp/20261108-1443-dev11"
 
 python -I tools/tokens/crosscheck.py --design "$DESIGN" --capture "$CAPTURE"
 python -I tools/tokens/gen.py --design "$DESIGN" --accents "$ACCENTS"

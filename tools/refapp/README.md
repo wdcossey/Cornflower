@@ -150,7 +150,7 @@ What a capture is and isn't:
 
 ## First run (2026-11-08, device 10, Update 1 720p 4.7")
 
-`R:\cornflower-reference\refapp\20261108-0754-dev10\`: **504 captures, 0 errors**, 4 min 30 s
+`$CORNFLOWER_REFERENCE/refapp/20261108-0754-dev10/`: **504 captures, 0 errors**, 4 min 30 s
 in the app and 5 min 21 s end to end on a warm VM with a cold emulator. Every forced state was
 accepted.
 
@@ -191,7 +191,7 @@ All three: 504 captures, 0 errors, accent `#FF3E65FF`. The reference profile is 
 
 `run.ps1 -Native`, once on each Update 1 profile, each from a cold emulator with no other emulator
 running: 110 readings and 0 errors per run, about 2 minutes in the app. The folders, under
-`R:\cornflower-reference\refapp\`, are named in the first table. All values are in view pixels
+`$CORNFLOWER_REFERENCE/refapp/`, are named in the first table. All values are in view pixels
 unless they say raw.
 
 After review the app settles each tray change by polling instead of a fixed second (every
@@ -2100,5 +2100,5 @@ The ComboBox with 3 items, which opens inline, gets a shot too: the hold doesn't
 | `BodyTextBlockStyle` | 18.14 px, Segoe WP |
 
 Nothing in this folder is Microsoft's: the project, manifest and placeholder logos were written
-here. The captures are ours, but they stay in `R:\cornflower-reference\` until the repo's
+here. The captures are ours, but they stay in `$CORNFLOWER_REFERENCE/` until the repo's
 `ref/wp81/` exists.
