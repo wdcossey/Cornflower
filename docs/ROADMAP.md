@@ -288,12 +288,15 @@ controls, 42 in all. The coordinator's Pixel screenshots on #258, #259 and #260 
 validation page's came with its fix: [#262](https://github.com/wdcossey/Cornflower/issues/262), a cleared name showed an
 exception's whole stack, as the page's `Person` was held only weakly by its binding (done 2026-11-28, #263, its Pixel
 look the same day). Batch 9 (#242), the four table controls, is done in one PR, #264, on 2026-11-28, with its Pixel
-look the same day: 46 controls in all. Every plain page has now had its look on the Pixel.
+look the same day: 46 controls in all. Every plain page has now had its look on the Pixel. Three fixes followed: [#255](https://github.com/wdcossey/Cornflower/issues/255),
+Back with the plain CalendarDatePicker's drop-down open left the page rather than closing it (done 2026-11-28, #266, its
+Pixel look the same day); [#265](https://github.com/wdcossey/Cornflower/issues/265), a grouped list's touch tap could turn
+into a hold on a slow runner (done 2026-11-28, #268); and [#269](https://github.com/wdcossey/Cornflower/issues/269), the
+same in four more test files (done 2026-11-29, #270, with a shared test helper, `NoHolds`).
 
 Open: the plain themes' batches, #243 (batch 10, next) and #244, and #245; #257's proposal, the user's call: Wp81's
 `TextBox`, `PasswordBox` and `ComboBox` templates wrap their box row in a `DataValidationErrors`, so a binding's error
-shows with no wrapper (it flips the TextBox PLAN's "left out"); [#255](https://github.com/wdcossey/Cornflower/issues/255), Back with the
-plain CalendarDatePicker's drop-down open leaves the page rather than closing it (from #254); [#269](https://github.com/wdcossey/Cornflower/issues/269), touch taps in four test files can turn into holds on a slow runner (#265, the first of them, fixed by #268); [#222](https://github.com/wdcossey/Cornflower/issues/222), a grouped list's `SelectedIndex` counts the headers and a header sits in
+shows with no wrapper (it flips the TextBox PLAN's "left out"); [#222](https://github.com/wdcossey/Cornflower/issues/222), a grouped list's `SelectedIndex` counts the headers and a header sits in
 `SelectedItems` for one `SelectionChanged`, deferred until an app needs it (the user accepted it as a departure, and
 confirmed the deferral on 2026-11-24);
 [#230](https://github.com/wdcossey/Cornflower/issues/230), the Hub listens with `handledEventsToo`, so a request a
@@ -526,6 +529,9 @@ see the `Status:` line in each README under `docs/controls/`.
 | [#241](https://github.com/wdcossey/Cornflower/issues/241) | Plain themes, batch 8: feedback | Done 2026-11-26 (#257 to #260) |
 | [#262](https://github.com/wdcossey/Cornflower/issues/262) | Plain validation: a cleared name showed an exception's stack | Done 2026-11-28 (#263) |
 | [#242](https://github.com/wdcossey/Cornflower/issues/242) | Plain themes, batch 9: tables | Done 2026-11-28 (#264) |
+| [#255](https://github.com/wdcossey/Cornflower/issues/255) | Plain CalendarDatePicker: Back closes the drop-down first | Done 2026-11-28 (#266) |
+| [#265](https://github.com/wdcossey/Cornflower/issues/265) | A grouped list's test tap could turn into a hold | Done 2026-11-28 (#268) |
+| [#269](https://github.com/wdcossey/Cornflower/issues/269) | Four more test files' taps could turn into holds | Done 2026-11-29 (#270) |
 
 Tier 1 is complete. Tier 2 is complete but for #129, an enhancement carried forward (above); its follow-ups from #148's
 reads (#162 to #169) are done and run. Tier 3 is complete, #179, #184, #197 and #206 included; the owed runs are above. Tier 4's controls are done (#131,
