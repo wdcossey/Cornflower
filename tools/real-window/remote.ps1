@@ -13,8 +13,9 @@
     Real windows need a desktop, and SSH runs in session 0, which has none, so drive.ps1 runs from a one-shot
     scheduled task in the signed-in user's console session (autologon), through that machine's pwsh found by its
     full path (a scheduled task can't find the Store pwsh by name). It waits for the run to end, pulls drive.log,
-    the sample's stdout.txt and the frames into -Out (artifacts/real-window/<stamp> by default, which git ignores),
-    removes the task, and exits with drive.ps1's code: 0 if every check passed.
+    exit.txt and frames/ (the frames and the sample's stdout.txt) into -Out (artifacts/real-window/<stamp> by
+    default, which git ignores), takes away the task, anything still running from the run's folder and the folder,
+    and exits with drive.ps1's code: 0 if every check passed, 2 if there is none (a timeout, a failed start).
 
     It doesn't start or stop the machine: on CT 109, `emu status`, then `emu start win10-ui` (and `emu stop win10-ui`
     after, if you started it). drive.ps1 takes over that machine's cursor and focus, so ask first, as for any run.
@@ -64,38 +65,69 @@ function Remote([string]$script) {
 }
 
 Step "Checking $HostAlias"
-$pwsh = Remote "(Get-Command pwsh).Source"
+$pwsh = Remote "(Get-Command pwsh -ErrorAction SilentlyContinue).Source"
 if (-not $pwsh) { throw "$HostAlias has no pwsh on its PATH." }
-$session = Remote "@(query user 2>`$null | Select-String 'console\s+\d+\s+Active').Count"
+# query user writes to stderr and fails when no one is signed in, which is the answer 0 here.
+$session = Remote "`$ErrorActionPreference = 'Continue'; @(query user 2>`$null | Select-String 'console\s+\d+\s+Active').Count"
 if ([int]"$session" -lt 1) { throw "No one is signed in at $HostAlias's console, so nothing can drive a window there. Is autologon on?" }
 
-$publish = Join-Path ([IO.Path]::GetTempPath()) "cornflower-real-window-$stamp"
-try {
-    Step "Publishing the $Configuration desktop sample for win-x64"
-    Push-Location $repo
-    try {
-        & dotnet publish (Join-Path 'samples' 'Cornflower.Sample.Desktop') -c $Configuration -r win-x64 --self-contained false -o $publish -nologo -v q
-        if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
-    } finally {
-        Pop-Location
-    }
-
-    Step "Copying it and tools/real-window to $HostAlias`:$remote"
-    Remote "New-Item -ItemType Directory -Force '$remote\app', '$remote\tools\real-window', '$remote\out' | Out-Null" | Out-Null
-    foreach ($copy in @(@{ From = $publish; To = "$remote\app" }, @{ From = $PSScriptRoot; To = "$remote\tools\real-window" })) {
-        # PowerShell 7.4 passes bytes between native commands as they are.
-        & tar -C $copy.From -cf - . | & ssh -o BatchMode=yes $HostAlias "tar -xf - -C '$($copy.To)'"
-        if ($LASTEXITCODE -ne 0) { throw "Copying $($copy.From) failed ($LASTEXITCODE)." }
-    }
-} finally {
-    Remove-Item -Recurse -Force $publish -ErrorAction SilentlyContinue
+# Stops the run: the task, and anything still running from the run's folder (drive.ps1's pwsh too, which stopping
+# the task leaves running, and the sample).
+function StopRun {
+    Remote @"
+Stop-ScheduledTask -TaskName '$task' -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process | Where-Object { `$_.CommandLine -like '*$remote\*' -or `$_.ExecutablePath -like '$remote\*' } |
+    ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }
+Start-Sleep -Seconds 1
+"@ | Out-Null
 }
 
-Step "Running drive.ps1 in $HostAlias's console session"
-Remote @"
+# Takes everything this run put on the machine away again.
+function CleanUp {
+    StopRun
+    $left = Remote @"
+Unregister-ScheduledTask -TaskName '$task' -Confirm:`$false -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force '$remote' -ErrorAction SilentlyContinue
+Test-Path '$remote'
+"@
+    if ("$left" -eq 'True') { Write-Warning "$remote is still on $HostAlias; delete it by hand." }
+}
+
+$exitCode = $null
+$publish = Join-Path ([IO.Path]::GetTempPath()) "cornflower-real-window-$stamp"
+try {
+    try {
+        Step "Publishing the $Configuration desktop sample for win-x64"
+        Push-Location $repo
+        try {
+            & dotnet publish (Join-Path 'samples' 'Cornflower.Sample.Desktop') -c $Configuration -r win-x64 --self-contained false -o $publish -nologo -v q
+            if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
+        } finally {
+            Pop-Location
+        }
+
+        Step "Copying it and tools/real-window to $HostAlias`:$remote"
+        Remote "New-Item -ItemType Directory -Force '$remote\app', '$remote\tools\real-window', '$remote\out' | Out-Null" | Out-Null
+        foreach ($copy in @(@{ From = $publish; To = "$remote\app" }, @{ From = $PSScriptRoot; To = "$remote\tools\real-window" })) {
+            # PowerShell 7.4 passes bytes between native commands as they are. $LASTEXITCODE is ssh's alone, so
+            # what arrived is counted below.
+            & tar -C $copy.From -cf - . | & ssh -o BatchMode=yes $HostAlias "tar -xf - -C '$($copy.To)'"
+            if ($LASTEXITCODE -ne 0) { throw "Copying $($copy.From) failed ($LASTEXITCODE)." }
+            $want = @(Get-ChildItem -Recurse -File $copy.From).Count
+            $got = Remote "@(Get-ChildItem -Recurse -File '$($copy.To)').Count"
+            if ([int]"$got" -ne $want) { throw "Copying $($copy.From): $got of $want files arrived." }
+        }
+    } finally {
+        Remove-Item -Recurse -Force $publish -ErrorAction SilentlyContinue
+    }
+
+    Step "Running drive.ps1 in $HostAlias's console session"
+    Remote @"
 `$run = @'
 & '$pwsh' -NoProfile -File '$remote\tools\real-window\drive.ps1' -Exe '$remote\app\Cornflower.Sample.Desktop.exe' -Configuration $Configuration -Only '$($Only -replace "'", "''")' -Out '$remote\out\frames' *> '$remote\out\drive.log'
-`$LASTEXITCODE | Set-Content '$remote\out\exit.txt'
+# No code means drive.ps1 never ran: 99, not a pass.
+`$code = if (`$null -eq `$LASTEXITCODE) { 99 } else { `$LASTEXITCODE }
+`$code | Set-Content '$remote\out\exit.txt'
 '@
 Set-Content -Path '$remote\run.ps1' -Value `$run
 `$action = New-ScheduledTaskAction -Execute '$pwsh' -Argument '-NoProfile -ExecutionPolicy Bypass -File $remote\run.ps1'
@@ -104,8 +136,6 @@ Register-ScheduledTask -TaskName '$task' -Action `$action -Principal `$principal
 Start-ScheduledTask -TaskName '$task'
 "@ | Out-Null
 
-$exitCode = $null
-try {
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
     $state = ''
     while ((Get-Date) -lt $deadline) {
@@ -114,23 +144,25 @@ try {
         if ($state -ne 'Running' -and $state -ne 'Queued') { break }
     }
     if ($state -eq 'Running' -or $state -eq 'Queued') {
-        Remote "Stop-ScheduledTask -TaskName '$task'" | Out-Null
-        Write-Warning "drive.ps1 didn't end within $TimeoutMinutes minutes; stopped."
+        Write-Warning "drive.ps1 didn't end within $TimeoutMinutes minutes; stopping it."
+        StopRun
     } elseif ($state -ne 'done') {
         $result = Remote "(Get-ScheduledTaskInfo -TaskName '$task').LastTaskResult"
         Write-Warning "The task ended without drive.ps1's exit code (task result $result)."
     }
 
+    # On a timeout too, for the log and frames so far.
     Step "Pulling the results back to $Out"
     New-Item -ItemType Directory -Force $Out | Out-Null
     & ssh -o BatchMode=yes $HostAlias "tar -cf - -C '$remote\out' ." | & tar -xf - -C $Out
     if ($LASTEXITCODE -ne 0) { Write-Warning "Pulling the results failed ($LASTEXITCODE)." }
     $exitFile = Join-Path $Out 'exit.txt'
-    if (Test-Path $exitFile) { $exitCode = [int](Get-Content $exitFile -Raw).Trim() }
+    $code = 0
+    if ($state -eq 'done' -and (Test-Path $exitFile) -and [int]::TryParse((Get-Content $exitFile -Raw).Trim(), [ref]$code)) { $exitCode = $code }
     $log = Join-Path $Out 'drive.log'
     if (Test-Path $log) { Get-Content $log | Select-Object -Last 3 | ForEach-Object { Write-Host $_ } }
 } finally {
-    Remote "Unregister-ScheduledTask -TaskName '$task' -Confirm:`$false -ErrorAction SilentlyContinue; Get-Process Cornflower.Sample.Desktop -ErrorAction SilentlyContinue | Where-Object { `$_.Path -like '$remote\*' } | Stop-Process -Force; Remove-Item -Recurse -Force '$remote' -ErrorAction SilentlyContinue" | Out-Null
+    CleanUp
 }
 
 if ($null -eq $exitCode) { Write-Host "No exit code from drive.ps1: see $Out"; exit 2 }

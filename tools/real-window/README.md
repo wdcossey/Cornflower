@@ -59,8 +59,10 @@ not the SDK), copies it and this folder into a new `C:\runs\cornflower-real-wind
 `drive.ps1 -Exe` on that copy. SSH runs in session 0, which has no desktop, so it runs `drive.ps1`
 from a one-shot scheduled task in the console session of the user signed in there (autologon), with
 that machine's `pwsh` named by its full path (a task can't find the Store `pwsh` by name). It then
-pulls `drive.log`, `exit.txt` and the frames into `artifacts/real-window/<stamp>/` (or `-Out`),
-deletes the task and the folder, and exits with `drive.ps1`'s code. It doesn't start or stop the VM.
+pulls `drive.log`, `exit.txt` and `frames/` (the frames and the sample's `stdout.txt`) into
+`artifacts/real-window/<stamp>/` (or `-Out`), takes away the task, anything still running from the
+run's folder and the folder, and exits with `drive.ps1`'s code, or 2 if there is none (a timeout, a
+failed start). It doesn't start or stop the VM.
 
 The first runs, on 2026-11-30 at `316fcc1`: 280 of 280 checks, on win10-ui's 1024 × 768 screen at
 scale 1, built there and then built on CT 109 and copied across. Touch injection works there.
