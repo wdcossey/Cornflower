@@ -120,5 +120,13 @@ $unquoted = @($ast.FindAll({ param($n)
         }, $true) | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Extent.Text)" })
 Check 'every control it finds by name is named in single quotes' ($unquoted.Count -eq 0) ($unquoted -join '; ')
 
+# A runner on another machine runs drive.ps1 with these, as "A sample built elsewhere" in the README says, so only this
+# sees one of them renamed before a run there does.
+'== what a runner elsewhere passes'
+$driveParams = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+foreach ($name in 'Exe', 'Configuration', 'Only', 'Out') {
+    Check "drive.ps1 takes -$name" ($driveParams -contains $name) ($driveParams -join ', ')
+}
+
 "$($script:checks - $script:failures) of $($script:checks) checks passed"
 if ($script:failures -gt 0) { exit 1 }
