@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia;
@@ -18,7 +16,8 @@ namespace Cornflower.Tests.Tools;
 
 /// <summary>
 /// <c>tools/real-window/drive.ps1</c> without its window (#115): it takes the desktop's cursor and focus, so it is run by
-/// hand, and these check what can be checked here. Its self-test, its helpers and its own text, under pwsh; and what it
+/// hand, and these check what can be checked here, in C# alone (ADR 0008: <c>dotnet test</c> needs only .NET). Its own
+/// text, read as text: its sections, the pages it opens and the parameters a runner elsewhere passes; and what it
 /// assumes of the sample, against the sample laid out headless: where it aims on a ToggleSwitch and a Slider, the view
 /// pixels in <c>helpers.ps1</c>, and the controls it finds by name, through Avalonia's automation peers, which are what
 /// UI Automation reads.
@@ -26,46 +25,41 @@ namespace Cornflower.Tests.Tools;
 public partial class RealWindowTests
 {
     [Fact]
-    public async Task The_Self_Test_Passes_Under_Pwsh()
+    public void Its_Sections_Have_Titles_No_Two_Alike()
     {
-        var script = Path.Combine(Root, "tools", "real-window", "selftest.ps1");
-        var start = new ProcessStartInfo("pwsh")
-        {
-            ArgumentList = { "-NoProfile", "-NonInteractive", "-File", script },
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-        };
-        Process process;
-        try
-        {
-            process = Process.Start(start) ?? throw new InvalidOperationException("pwsh didn't start");
-        }
-        catch (Win32Exception e)
-        {
-            throw new InvalidOperationException("pwsh 7 isn't on the PATH, and the repo's tools need it (tools/README.md).", e);
-        }
+        var titles = SectionTitle().Matches(Drive()).Select(m => m.Groups[1].Value).ToList();
+        Assert.NotEmpty(titles);
+        // -Only matches a title with -like, which ignores case, so two titles that differ only in case would run together.
+        var twice = titles.GroupBy(title => title, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1)
+            .Select(group => group.Key).ToList();
+        Assert.True(twice.Count == 0, "Sections share a title: " + string.Join(", ", twice));
+    }
 
-        using (process)
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-            timeout.CancelAfter(TimeSpan.FromMinutes(2));
-            var output = process.StandardOutput.ReadToEndAsync(timeout.Token);
-            var errors = process.StandardError.ReadToEndAsync(timeout.Token);
-            try
-            {
-                await process.WaitForExitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                process.Kill(entireProcessTree: true);
-                throw;
-            }
+    [Fact]
+    public void The_Pages_It_Opens_Are_In_The_Catalogue()
+    {
+        var opened = OpensPage().Matches(Drive()).Select(m => m.Groups[1].Value).Distinct().ToList();
+        Assert.NotEmpty(opened);
+        var titles = SampleShell.Pages.Select(entry => entry.Title).ToList();
+        foreach (var title in opened)
+            Assert.True(titles.Contains(title, StringComparer.Ordinal), $"drive.ps1 opens '{title}', which the catalogue hasn't");
+    }
 
-            var said = $"{await output}\n{await errors}";
-            Assert.True(process.ExitCode == 0, $"selftest.ps1 exited {process.ExitCode}:\n{said}");
-            Assert.Contains(" checks passed", said);
-        }
+    /// <summary>
+    /// A runner on another machine passes these to drive.ps1 (<c>-Exe</c>, a sample built elsewhere), so a renamed one would
+    /// fail only there, after a publish and a copy.
+    /// </summary>
+    [Theory]
+    [InlineData("Exe")]
+    [InlineData("Configuration")]
+    [InlineData("Only")]
+    [InlineData("Out")]
+    public void It_Takes_What_A_Runner_Elsewhere_Passes(string name)
+    {
+        var block = ParamBlock().Match(Drive());
+        Assert.True(block.Success, "drive.ps1 has no param( ... ) block at the start of a line");
+        var declared = Parameter().Matches(block.Value).Select(m => m.Groups[1].Value).ToList();
+        Assert.Contains(name, declared);
     }
 
     [AvaloniaFact]
@@ -140,7 +134,7 @@ public partial class RealWindowTests
     [AvaloniaFact]
     public void The_Controls_It_Finds_By_Name_Give_UI_Automation_That_Name()
     {
-        var drive = File.ReadAllText(Path.Combine(Root, "tools", "real-window", "drive.ps1"));
+        var drive = Drive();
         var found = FindsByName().Matches(drive).Select(m => (Way: m.Groups[1].Value, Id: m.Groups[2].Value)).Distinct().ToList();
         Assert.NotEmpty(found);
         var pages = SampleShell.Pages.Select(entry => entry.Create()).ToList();
@@ -193,6 +187,20 @@ public partial class RealWindowTests
                 return dir.FullName;
         throw new InvalidOperationException("Cornflower.sln not found above " + AppContext.BaseDirectory);
     });
+
+    private static string Drive() => File.ReadAllText(Path.Combine(Root, "tools", "real-window", "drive.ps1"));
+
+    [GeneratedRegex(@"^\s*Section '([^']+)'", RegexOptions.Multiline)]
+    private static partial Regex SectionTitle();
+
+    [GeneratedRegex(@"\bOpen '([^']+)'")]
+    private static partial Regex OpensPage();
+
+    [GeneratedRegex(@"^param\((.*?)^\)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex ParamBlock();
+
+    [GeneratedRegex(@"\[[\w\[\]]+\]\s*\$(\w+)")]
+    private static partial Regex Parameter();
 
     [GeneratedRegex(@"^\$(\w+) = ([\d.]+)\r?$", RegexOptions.Multiline)]
     private static partial Regex Constant();

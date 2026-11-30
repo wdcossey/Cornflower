@@ -41,5 +41,5 @@ by `real-window/drive.ps1`, which runs under both. The scripts in `refapp/vm/`, 
 `python` in the tools' READMEs is Python 3: where the command is `python3`, as on most Linux and
 macOS systems, use that. CI parses every script with `pwsh`, compiles the Python tools, checks the
 Node tools' syntax and runs `motion/selftest.py` and `real-window/selftest.ps1`, on Linux (`tools` in
-`.github/workflows/ci.yml`). The test suite runs `real-window/selftest.ps1` too (`RealWindowTests`, in
-`build-test`).
+`.github/workflows/ci.yml`). The test suite needs none of them: `RealWindowTests` checks what it needs of
+`real-window/drive.ps1` in C#, reading the script as text ([ADR 0008](../docs/decisions/0008-tool-languages.md), #275).

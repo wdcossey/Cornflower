@@ -1,7 +1,7 @@
 # Checks drive.ps1 without running it: its pure helpers (helpers.ps1) on known answers, and the script itself as parsed,
 # that it parses, that each section's title selects it alone under -Only, and that every page it opens and every control
-# it finds by name is in the sample. Takes no input and opens no window, so it runs on any OS, as
-# tests/Cornflower.Tests/Tools/RealWindowTests.cs runs it:
+# it finds by name is in the sample. Takes no input and opens no window, so it runs on any OS, as CI's
+# tools job runs it (the test suite checks some of the same in C#, in tests/Cornflower.Tests/Tools/RealWindowTests.cs):
 #   pwsh -NoProfile -File tools/real-window/selftest.ps1
 # Exits 1 if a check fails.
 $ErrorActionPreference = 'Stop'

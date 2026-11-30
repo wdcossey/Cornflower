@@ -122,8 +122,9 @@ under Windows PowerShell 5.1, as `helpers.ps1` has to, since `drive.ps1` loads i
 pwsh -NoProfile -File tools/real-window/selftest.ps1
 ```
 
-`tests/Cornflower.Tests/Tools/RealWindowTests.cs` runs it in the test suite, so CI runs it, and checks
-the rest against the sample laid out headless: that the points `helpers.ps1` aims at are the
+CI's `tools` job runs it. `tests/Cornflower.Tests/Tools/RealWindowTests.cs`, in the test suite, needs no
+PowerShell: it reads `drive.ps1` as text, for its sections' titles, the pages it opens and the parameters a runner
+elsewhere passes (`-Exe`, `-Configuration`, `-Only`, `-Out`), and checks the rest against the sample laid out headless: that the points `helpers.ps1` aims at are the
 ToggleSwitch's knob at both rests and its header off the thumb, and the Slider's thumb for a value on
 its track; that its presses fall either side of `PhoneToggleSwitch`'s tap distance and half the
 travel; and that each control it finds by name gives UI Automation that name, through Avalonia's
