@@ -1,0 +1,37 @@
+# ADR 0008 — Tool languages
+
+**Date:** 2026-11-30 · **Status:** Accepted 2026-11-30 by the maintainer, on the recommendation below.
+
+## Context
+
+`tools/` is written in four languages: C# (`lucide`, `winrt-api`, the reference app), PowerShell 7 (`real-window`,
+`android`, `refapp/run.ps1` and the reference VM's scripts), Python (`motion`, `tokens`, `refapp`'s readers) and Node
+(`fonts`, `guard`, `breakage`). The rule until now was only that a tool runs on any OS: PowerShell 7, Node or Python,
+no Windows-only paths. That allows the mix; it doesn't reduce it.
+
+What a contributor meets is smaller than four runtimes. Most of the Python and Node tools need the reference setup
+(the Windows Phone 8.1 emulator and the files pulled from it), which only the maintainer has
+([`tools/README.md`](../../tools/README.md), "Who can run it"). But `dotnet test` starts `pwsh` (`RealWindowTests` runs
+`tools/real-window/selftest.ps1`), so today a contributor needs .NET and PowerShell 7 to run the gate.
+
+## Decision
+
+**A contributor needs only .NET. The tools move there as they are touched, not in a rewrite.**
+
+1. **`dotnet test` needs nothing but .NET.** What a test checks of a script it checks in C#; a script's own self-test
+   runs in CI's `tools` job, which has every runtime.
+2. **A new tool is C#.** .NET 10 runs a single `.cs` file (`dotnet run tool.cs`), so a one-file tool needs no project.
+   A tool that runs on the reference VM is the exception: it is in what the VM has (Windows PowerShell or MSBuild 14).
+3. **A contributor's tool written in another language moves to C# when it is next reworked**, not before:
+   `tools/android/run.ps1`, `tools/breakage/run.js`. `tools/real-window/drive.ps1` is left as it is: a cross-platform
+   driver is planned to replace it.
+4. **The reference tools stay as they are.** `tools/motion`'s fits are quoted by ADR 0005 and the tools' READMEs, as
+   checked against the phone; porting them could move those numbers for no one's benefit. One moves only if it has to
+   change anyway, and its port reproduces the numbers it printed.
+
+## Consequences
+
+- A contributor installs the .NET SDK (and the `android` workload for the device run) and nothing else; PowerShell 7
+  stays needed for `drive.ps1` and `android/run.ps1` until they move.
+- CI's `tools` job keeps PowerShell, Python and Node, as the reference tools stay in them.
+- Python and Node remain in the repo for as long as the reference tools need them, which may be for good.

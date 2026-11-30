@@ -19,6 +19,9 @@
 only the maintainer has: those tools are here as the record of how each measurement was made. A contributor needs
 none of them; `dotnet test` is the gate ([README](../README.md#what-a-contributor-runs)).
 
+A new tool is C#, and a contributor needs only .NET; the others move as they are touched
+([ADR 0008](../docs/decisions/0008-tool-languages.md)).
+
 None of these read Microsoft's files from the repository, because none are in it. They read them
 from where they are kept, outside it, named on the command line. The one default is where
 `refapp/run.ps1` puts its runs: `-Out`, or else `$CORNFLOWER_REFERENCE/refapp`, or else, on Windows
