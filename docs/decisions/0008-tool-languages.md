@@ -5,7 +5,8 @@
 ## Context
 
 `tools/` is written in four languages: C# (`lucide`, `winrt-api`, the reference app), PowerShell 7 (`real-window`,
-`android`, `refapp/run.ps1` and the reference VM's scripts), Python (`motion`, `tokens`, `refapp`'s readers) and Node
+`android`, `refapp/run.ps1`), Windows PowerShell (the reference VM's own scripts: `collect-vm.ps1`, `setres.ps1`,
+`refapp/vm/`), Python (`motion`, `tokens`, `refapp`'s readers) and Node
 (`fonts`, `guard`, `breakage`). The rule until now was only that a tool runs on any OS: PowerShell 7, Node or Python,
 no Windows-only paths. That allows the mix; it doesn't reduce it.
 
@@ -16,11 +17,13 @@ What a contributor meets is smaller than four runtimes. Most of the Python and N
 
 ## Decision
 
-**A contributor needs only .NET. The tools move there as they are touched, not in a rewrite.**
+**The aim: a contributor needs only .NET. A contributor's tools move there as they are reworked, not in a rewrite; the
+reference tools stay.**
 
 1. **`dotnet test` needs nothing but .NET.** What a test checks of a script it checks in C#; a script's own self-test
-   runs in CI's `tools` job, which has every runtime.
-2. **A new tool is C#.** .NET 10 runs a single `.cs` file (`dotnet run tool.cs`), so a one-file tool needs no project.
+   runs in CI's `tools` job, which has every runtime. Not done yet: #275.
+2. **A new tool is C#.** .NET 10 runs a single `.cs` file (`dotnet run tool.cs`), so a one-file tool needs no project; CI's `tools` job builds each such
+   file (`dotnet build <file>.cs`), as a tool outside the solution is otherwise never compiled.
    A tool that runs on the reference VM is the exception: it is in what the VM has (Windows PowerShell or MSBuild 14).
 3. **A contributor's tool written in another language moves to C# when it is next reworked**, not before:
    `tools/android/run.ps1`, `tools/breakage/run.js`. `tools/real-window/drive.ps1` is left as it is: a cross-platform
@@ -31,7 +34,8 @@ What a contributor meets is smaller than four runtimes. Most of the Python and N
 
 ## Consequences
 
-- A contributor installs the .NET SDK (and the `android` workload for the device run) and nothing else; PowerShell 7
-  stays needed for `drive.ps1` and `android/run.ps1` until they move.
+- Once #275 is done, a contributor installs the .NET SDK and nothing else to run the gate. PowerShell 7 stays needed
+  for `drive.ps1` and `android/run.ps1` (with the `android` workload) until they move; until #275, `dotnet test`
+  needs it too.
 - CI's `tools` job keeps PowerShell, Python and Node, as the reference tools stay in them.
 - Python and Node remain in the repo for as long as the reference tools need them, which may be for good.

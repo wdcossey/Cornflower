@@ -19,7 +19,7 @@
 only the maintainer has: those tools are here as the record of how each measurement was made. A contributor needs
 none of them; `dotnet test` is the gate ([README](../README.md#what-a-contributor-runs)).
 
-A new tool is C#, and a contributor needs only .NET; the others move as they are touched
+A new tool is C#; a contributor's tools move to C# as they are reworked, and the reference tools stay as they are
 ([ADR 0008](../docs/decisions/0008-tool-languages.md)).
 
 None of these read Microsoft's files from the repository, because none are in it. They read them
