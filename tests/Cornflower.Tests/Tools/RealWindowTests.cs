@@ -24,21 +24,31 @@ namespace Cornflower.Tests.Tools;
 /// </summary>
 public partial class RealWindowTests
 {
+    /// <summary>
+    /// <c>-Only '&lt;title&gt;'</c> runs that section alone: no other title is selected by it, under helpers.ps1's
+    /// <c>Selected</c> (the whole pattern, or any of its comma-separated parts, matched with <c>-like</c>).
+    /// </summary>
     [Fact]
-    public void Its_Sections_Have_Titles_No_Two_Alike()
+    public void Only_With_A_Sections_Title_Runs_That_Section_Alone()
     {
-        var titles = SectionTitle().Matches(Drive()).Select(m => m.Groups[1].Value).ToList();
+        var titles = Quoted(SectionTitle(), Drive());
         Assert.NotEmpty(titles);
-        // -Only matches a title with -like, which ignores case, so two titles that differ only in case would run together.
-        var twice = titles.GroupBy(title => title, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1)
-            .Select(group => group.Key).ToList();
-        Assert.True(twice.Count == 0, "Sections share a title: " + string.Join(", ", twice));
+        foreach (var only in titles)
+        {
+            Assert.True(Selected(only, only), $"-Only '{only}' doesn't select its own section");
+            var also = titles.Where((title, i) => i != titles.IndexOf(only) && Selected(title, only)).ToList();
+            Assert.True(also.Count == 0, $"-Only '{only}' also runs: " + string.Join("; ", also));
+        }
     }
 
     [Fact]
     public void The_Pages_It_Opens_Are_In_The_Catalogue()
     {
-        var opened = OpensPage().Matches(Drive()).Select(m => m.Groups[1].Value).Distinct().ToList();
+        var drive = Drive();
+        // Only a single-quoted title is read here, so a call with any other argument fails rather than go unread.
+        var unread = OpenCall().Matches(drive).Where(m => !m.Value.TrimEnd().EndsWith('\'')).Select(m => m.Value.Trim()).ToList();
+        Assert.True(unread.Count == 0, "Open with a title that isn't in single quotes: " + string.Join("; ", unread));
+        var opened = Quoted(OpensPage(), drive).Distinct().ToList();
         Assert.NotEmpty(opened);
         var titles = SampleShell.Pages.Select(entry => entry.Title).ToList();
         foreach (var title in opened)
@@ -47,7 +57,8 @@ public partial class RealWindowTests
 
     /// <summary>
     /// A runner on another machine passes these to drive.ps1 (<c>-Exe</c>, a sample built elsewhere), so a renamed one would
-    /// fail only there, after a publish and a copy.
+    /// fail only there, after a publish and a copy. The list is what such a runner needs: the build to run and which it
+    /// is, the sections, and where the frames go; the tools' README says the same of <c>-Exe</c>.
     /// </summary>
     [Theory]
     [InlineData("Exe")]
@@ -190,11 +201,39 @@ public partial class RealWindowTests
 
     private static string Drive() => File.ReadAllText(Path.Combine(Root, "tools", "real-window", "drive.ps1"));
 
-    [GeneratedRegex(@"^\s*Section '([^']+)'", RegexOptions.Multiline)]
+    /// <summary>Each match's single-quoted string, its <c>''</c> read as one quote, as PowerShell reads it.</summary>
+    private static List<string> Quoted(Regex regex, string text) =>
+        regex.Matches(text).Select(m => m.Groups[1].Value.Replace("''", "'", StringComparison.Ordinal)).ToList();
+
+    /// <summary>helpers.ps1's <c>Selected</c>: the title is like the whole pattern, or like one of its comma-separated parts.</summary>
+    private static bool Selected(string title, string only) =>
+        Like(title, only) || only.Split(',').Select(part => part.Trim()).Any(part => part.Length > 0 && Like(title, part));
+
+    /// <summary>PowerShell's <c>-like</c>: the whole text, case ignored, <c>*</c>, <c>?</c> and <c>[...]</c> wildcards.</summary>
+    private static bool Like(string text, string pattern)
+    {
+        var regex = new System.Text.StringBuilder("^");
+        for (var i = 0; i < pattern.Length; i++)
+        {
+            var c = pattern[i];
+            var close = c == '[' ? pattern.IndexOf(']', i + 1) : -1;
+            if (c == '*') regex.Append(".*");
+            else if (c == '?') regex.Append('.');
+            else if (close > i + 1) { regex.Append('[').Append(pattern[(i + 1)..close].Replace("\\", "\\\\", StringComparison.Ordinal)).Append(']'); i = close; }
+            else regex.Append(Regex.Escape(c.ToString()));
+        }
+        return Regex.IsMatch(text, regex.Append('$').ToString(), RegexOptions.IgnoreCase | RegexOptions.Singleline);
+    }
+
+    [GeneratedRegex(@"^\s*Section '((?:[^']|'')+)'", RegexOptions.Multiline)]
     private static partial Regex SectionTitle();
 
-    [GeneratedRegex(@"\bOpen '([^']+)'")]
+    [GeneratedRegex(@"^\s*Open '((?:[^']|'')+)'", RegexOptions.Multiline)]
     private static partial Regex OpensPage();
+
+    /// <summary>A line that calls Open, up to its argument's first character.</summary>
+    [GeneratedRegex(@"^\s*Open\s+\S", RegexOptions.Multiline)]
+    private static partial Regex OpenCall();
 
     [GeneratedRegex(@"^param\((.*?)^\)", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex ParamBlock();

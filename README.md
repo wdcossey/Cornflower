@@ -62,8 +62,8 @@ dotnet test  Cornflower.sln
 
 ### What a contributor runs
 
-- **`dotnet test` is the gate**, on any OS, with the .NET SDK and git (which a clone has) and nothing else: every control is checked headless against the reference's measurements, and CI runs the same
-  suite on every pull request. Nothing else is needed to know a change holds.
+- **`dotnet test` is the gate**, on any OS, with the .NET SDK and git (which a clone has) and nothing else: every
+  control is checked headless against the reference's measurements, and CI runs the same suite on every pull request.
 - **The real window** (`tools/real-window/drive.ps1`) runs on a Windows PC with a display, and on Windows only for now.
 - **The device run** (`tools/android/run.ps1`) runs on any OS with `pwsh`, the .NET SDK's `android` workload and
   `adb`. An Android emulator is fine for layout and a smoke run; a real phone is preferred, as only real hardware
