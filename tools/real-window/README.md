@@ -41,16 +41,8 @@ and fails those checks. It stops at once if the window doesn't fit on the screen
 press outside the sample's window, nor lets a drag that started there go off the screen; whatever an
 error leaves held, the mouse button or a touch, it lets go of.
 
-## A sample built elsewhere
-
-`-Exe` runs a sample built on another machine and copied here, with no build: the path to its
-`Cornflower.Sample.Desktop.exe`, such as a `win-x64` framework-dependent publish (`dotnet publish
-samples/Cornflower.Sample.Desktop -c Debug -r win-x64 --self-contained false`), which needs only the .NET runtime the
-sample targets. `-Configuration` says which build it is, Debug by default: give `-Configuration Release` for a Release
-publish (`dotnet publish`'s default), or every page fails its check of the Debug line. That is how it runs from a machine with no display: publish there,
-copy the publish and this folder across, and run `drive.ps1 -Exe` in the Windows machine's signed-in desktop session
-(over SSH, a session with no desktop, from a one-shot scheduled task with an interactive logon). On 2026-11-30, at
-`316fcc1`, a run that way passed 280 of 280 checks on a 1024 × 768 screen at scale 1, touch injection included.
+`-Exe <path>` runs a sample built elsewhere, the path to its `Cornflower.Sample.Desktop.exe`, with no build;
+`-Configuration` says which build it is (Debug by default).
 
 ## What it does
 
