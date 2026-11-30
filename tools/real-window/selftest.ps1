@@ -120,5 +120,22 @@ $unquoted = @($ast.FindAll({ param($n)
         }, $true) | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Extent.Text)" })
 Check 'every control it finds by name is named in single quotes' ($unquoted.Count -eq 0) ($unquoted -join '; ')
 
+# remote.ps1 runs drive.ps1 on another machine, so only this sees a parameter it passes that drive.ps1 has lost.
+'== remote.ps1, as parsed'
+$remotePs = Join-Path $PSScriptRoot 'remote.ps1'
+$errors = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile($remotePs, [ref]$null, [ref]$errors)
+Check 'it parses' ($errors.Count -eq 0) (($errors | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Message)" }) -join '; ')
+$driveParams = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+$runLine = @(Get-Content $remotePs | Where-Object { $_ -match "drive\.ps1' -" })
+Check 'it runs drive.ps1 once' ($runLine.Count -eq 1) "$($runLine.Count)"
+# What follows drive.ps1, with remote.ps1's own $(...) expressions, which have operators of their own, left out.
+$afterDrive = (($runLine -join ' ') -replace "^.*drive\.ps1'", '') -replace '\$\([^)]*\)', ''
+$passed = @([regex]::Matches($afterDrive, '\s-(\w+)') | ForEach-Object { $_.Groups[1].Value })
+Check 'it passes drive.ps1 -Exe' ($passed -contains 'Exe') ($passed -join ', ')
+foreach ($name in $passed) {
+    Check "drive.ps1 takes the -$name it passes" ($driveParams -contains $name) ($driveParams -join ', ')
+}
+
 "$($script:checks - $script:failures) of $($script:checks) checks passed"
 if ($script:failures -gt 0) { exit 1 }
