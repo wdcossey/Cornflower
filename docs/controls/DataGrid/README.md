@@ -108,9 +108,8 @@ edit, where the column toggles the box if the press is on the `CheckBox`. So on 
 when that press (a left button's, or a touch's or a pen's, with no modifier key) is on the box: a mouse's at once, as
 DataGrid's own, and a touch's or a pen's at its tap, so a finger that starts a pan on a box toggles nothing. The
 column's own rule then toggles it once, and the value reaches the item as the edit ends, as for any check box edit of
-DataGrid's (a tap on another row, Back, the focus leaving the grid). The edit's cell takes the focus if the grid
-didn't give it (a grid that is no tab stop), and that focus doesn't move the page, as no keyboard comes up for a box:
-a tap on the box of a row half off the page leaves the page where it is. A tap beside the box in its cell, or on
+DataGrid's (a tap on another row, Back, the focus leaving the grid). The edit's focus doesn't move the page, as
+no keyboard comes up for a box: a tap on the box of a row half off the page leaves the page where it is. A tap beside the box in its cell, or on
 another cell of the row, keeps DataGrid's two steps, as does a right click, a Ctrl or Shift click (a selection), a
 press the app handled first, and a read-only column.
 

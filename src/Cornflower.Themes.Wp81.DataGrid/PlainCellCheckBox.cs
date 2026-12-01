@@ -26,15 +26,15 @@ namespace Cornflower.Themes.Wp81.DataGrid;
 /// rule then toggles it once, and the edit ends, committing the value to the item, as any check box edit of DataGrid's
 /// does (another row, Back, the focus leaving the grid). A mouse's press starts it at once, as DataGrid's own; a
 /// touch's or a pen's only once it is a tap (<see cref="InputElement.TappedEvent"/>, still on the box), so a finger
-/// that starts a pan on a box toggles nothing. The edit's cell is focused if it hasn't the focus (a grid that is no
-/// tab stop), as DataGrid focuses its own press's edit; that focus, in the press's or the release's routing, moves no
-/// ScrollViewer round the grid (PlainGridKeepsScroll), as no keyboard comes up for a box. A press beside the box, a press on a cell that was
+/// that starts a pan on a box toggles nothing. The edit's focus moves no ScrollViewer round the grid: the press
+/// (a mouse's) or the release (a touch's) has just focused the cell, which PlainGridKeepsScroll keeps the page still
+/// for, as no keyboard comes up for a box. A press beside the box, a press on a cell that was
 /// already current (DataGrid's own rule), a right click, a Ctrl or Shift click (a selection), a press something
 /// handled before DataGrid saw it, and a read-only column (DataGrid's BeginEdit refuses it) change nothing.</para>
 /// </summary>
 internal static class PlainCellCheckBox
 {
-    /// <summary>Set by a theme: a CheckBox that is the cell's content takes no MinWidth.</summary>
+    /// <summary>Set by a theme: a CheckBox that is the cell's content takes no MinWidth, and one tap on its box toggles it.</summary>
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<ContentControl, bool>("IsEnabled", typeof(PlainCellCheckBox));
 
@@ -102,14 +102,14 @@ internal static class PlainCellCheckBox
     /// </summary>
     private static void OnPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (sender is not DataGridCell cell || !Pressed.TryGetValue(cell, out var pressed) || !ReferenceEquals(pressed, e))
+        if (sender is not DataGridCell cell || !Pressed.TryGetValue(cell, out _))
             return;
         Pressed.Remove(cell);
         if ((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta | KeyModifiers.Shift)) != 0
             || !e.GetCurrentPoint(cell).Properties.IsLeftButtonPressed || BoxOf(cell, e) is not { } grid)
             return;
         if (e.Pointer.Type == PointerType.Mouse)
-            Start(grid, cell, e);
+            Start(grid, e);
         else
             Pressed.Add(cell, e);
     }
@@ -121,7 +121,7 @@ internal static class PlainCellCheckBox
             return;
         Pressed.Remove(cell);
         if (BoxOf(cell, e) is { } grid)
-            Start(grid, cell, press);
+            Start(grid, press);
     }
 
     /// <summary>The cell's grid, if the cell is its current check box cell and the pointer is on the cell's CheckBox.</summary>
@@ -139,15 +139,10 @@ internal static class PlainCellCheckBox
 
     /// <summary>
     /// The cell's edit started with the press, so the column toggles the box. Its focus moves no ScrollViewer round the
-    /// grid: it comes in the press's routing (a mouse's) or the release's (a touch's tap), whose focus
-    /// PlainGridKeepsScroll already keeps the page still for.
+    /// grid: the press focused the cell (a mouse's) or the release did (a touch's tap), and PlainGridKeepsScroll keeps
+    /// the page still for a pointer's focus.
     /// </summary>
-    private static void Start(Avalonia.Controls.DataGrid grid, DataGridCell cell, PointerPressedEventArgs press)
-    {
-        // DataGrid focuses the edit only in a grid that has the focus (its own press focuses it, and the cell, after).
-        if (grid.BeginEdit(press) && !cell.IsKeyboardFocusWithin)
-            cell.Focus();
-    }
+    private static void Start(Avalonia.Controls.DataGrid grid, PointerPressedEventArgs press) => grid.BeginEdit(press);
 
     /// <summary>Whether the cell is the grid's current cell: DataGrid marks it <c>:current</c>.</summary>
     private static bool IsCurrent(DataGridCell cell) => cell.Classes.Contains(":current");

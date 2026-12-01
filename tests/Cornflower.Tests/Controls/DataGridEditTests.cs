@@ -605,23 +605,4 @@ public class DataGridEditTests
         Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
         Assert.False(Box(grid, 2).IsChecked);
     }
-
-    // In a grid that is no tab stop, which a press doesn't focus, the box's edit still takes the focus, as DataGrid's
-    // own press edit does, not a box elsewhere on the page.
-    [AvaloniaFact]
-    public void In_A_Grid_That_Is_No_Tab_Stop_The_Boxs_Edit_Takes_The_Focus()
-    {
-        var grid = Grid();
-        grid.IsTabStop = false;
-        var other = new TextBox();
-        using var scene = new Scene(new StackPanel { Children = { other, grid } }, themes: Themes);
-        Current(grid, 0, 0);
-        other.Focus();
-        Dispatcher.UIThread.RunJobs();
-
-        Tap(scene, Centre(scene, Box(grid, 2)), "touch");
-
-        Assert.True(Box(grid, 2).IsChecked);
-        Assert.True(Cell(grid, 2, 1).IsKeyboardFocusWithin);
-    }
 }
