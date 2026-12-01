@@ -49,7 +49,7 @@
 
   <!--
     Lock-step dependencies. A ProjectReference packs as a dependency on ">= its version"; this makes each one exact,
-    "[version]", so an app can't mix a theme with another version of Cornflower.Controls, whose internals it uses
+    "[<version>]", so an app can't mix a theme with another version of Cornflower.Controls, whose internals it uses
     (CLAUDE.md, rule 7). It rewrites the versions NuGet's pack reads from the referenced projects
     (_GetProjectReferenceVersions, in the SDK's NuGet.Build.Tasks.Pack.targets) into exact ranges, before the nuspec
     is written. Every ProjectReference of a packable project here is a Cornflower package, so all are made exact;

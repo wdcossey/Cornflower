@@ -10,8 +10,9 @@
   </PropertyGroup>
 
   <!--
-    The one version every package shares (docs/RELEASING.md): a plain `dotnet pack` gives VersionPrefix-VersionSuffix,
-    0.0.1-alpha. A release changes these two lines and nothing else.
+    The one version every package shares (docs/RELEASING.md): a plain `dotnet pack` gives VersionPrefix-VersionSuffix.
+    A release changes these two lines and nothing else. Keep them literal and unconditional: tools/pack/check-packages.cs
+    reads them from this file.
   -->
   <PropertyGroup>
     <VersionPrefix>0.0.1</VersionPrefix>

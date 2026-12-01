@@ -46,8 +46,9 @@ jobs:
       - name: Pack
         run: dotnet pack Cornflower.sln --no-build --configuration Release --output artifacts/packages
 
+      # SourceLink maps to the clone's origin, this repository or a fork's: the runner's GITHUB_REPOSITORY.
       - name: Check the packages
-        run: dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props
+        run: dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props --repository "$GITHUB_REPOSITORY"
 
       # To try a package from a run: download the artifact and add its folder as a local NuGet source.
       - uses: actions/upload-artifact@v7
