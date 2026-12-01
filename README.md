@@ -1,5 +1,13 @@
 # Cornflower
 
+[![CI](https://github.com/wdcossey/Cornflower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wdcossey/Cornflower/actions/workflows/ci.yml)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![Avalonia 12](https://img.shields.io/badge/Avalonia-12.1-8B44AC)](https://avaloniaui.net/)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
+<!-- Shown once the first release is on nuget.org (docs/RELEASING.md, "After the first release"):
+[![NuGet](https://img.shields.io/nuget/vpre/Cornflower)](https://www.nuget.org/packages/Cornflower)
+-->
+
 A faithful reproduction of the Windows Phone design languages for
 [AvaloniaUI](https://avaloniaui.net/), mobile first. The first era is Windows Phone 8.1.
 

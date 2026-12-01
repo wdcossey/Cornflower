@@ -125,6 +125,12 @@ over what is already there, and `release` attaches the packages to a release an 
 `publish` has pushed any package of: `--skip-duplicate` would keep nuget.org's old packages beside the new ones. Fix it
 and release the next version instead.
 
+### After the first release
+
+The README's NuGet badge is commented out until the first release is on nuget.org, as shields.io shows "not found"
+before then. Once `Cornflower` can be installed from nuget.org, uncomment it in a PR. Its `vpre` form shows the newest
+version, pre-releases included; after `1.0.0`, `v` shows the newest stable one.
+
 ## What the release workflow does
 
 It runs on a `v*` tag, on GitHub-hosted runners, with only `actions/*` actions. Its token is read-only but in the
