@@ -555,10 +555,13 @@ public class Hub : TemplatedControl, ISidewaysSwipeTarget
         return true;
     }
 
-    /// <summary>A control in a section asks to be seen (keyboard focus, say): the Hub moves to its section.</summary>
+    /// <summary>
+    /// A control in a section asks to be seen (keyboard focus, say): the Hub moves to its section. Not for a list's
+    /// scroll to one of its items, which stays in the list (<see cref="ListBoxOptions.KeepsScrollInListProperty"/>, #230).
+    /// </summary>
     private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
     {
-        if (e.TargetObject is not Visual target || !IsLaidOut || _motion.IsDragging)
+        if (e.TargetObject is not Visual target || !IsLaidOut || _motion.IsDragging || ListBoxOptions.StaysInList(e) is not null)
             return;
         var section = target as HubSection ?? target.FindAncestorOfType<HubSection>();
         if (section is null || !ReferenceEquals(section.Owner, this) || IsInView(target, e.TargetRect))

@@ -98,11 +98,19 @@ public static partial class ListBoxOptions
     /// </summary>
     private static void OnRequestBringIntoView(ListBox list, RequestBringIntoViewEventArgs e)
     {
-        if (!GetKeepsScrollInList(list) || e.TargetObject is not ListBoxItem item ||
-            !ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(item), list) ||
-            ReferenceEquals(item, _keyboardFocused))
-            return;
-
-        e.Handled = true;
+        if (StaysInList(e) is { } own && ReferenceEquals(own, list))
+            e.Handled = true;
     }
+
+    /// <summary>
+    /// The list that keeps <paramref name="e"/> to itself, if it is a request for one of the items of a list that keeps
+    /// its scroll, and the keyboard hasn't just focused that item; else null. Whether its own ScrollViewer took it or
+    /// the list stopped it, nothing round the list moves for it: a control that hears handled requests (the Hub, #230)
+    /// asks here.
+    /// </summary>
+    internal static ListBox? StaysInList(RequestBringIntoViewEventArgs e) =>
+        e.TargetObject is ListBoxItem item && !ReferenceEquals(item, _keyboardFocused) &&
+        ItemsControl.ItemsControlFromItemContainer(item) is ListBox list && GetKeepsScrollInList(list)
+            ? list
+            : null;
 }
