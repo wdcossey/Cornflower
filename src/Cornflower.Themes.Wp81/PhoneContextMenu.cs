@@ -2,15 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Styling;
+using Cornflower.Controls;
 
 namespace Cornflower.Themes.Wp81;
 
 /// <summary>
-/// A plain ContextMenu with the MenuFlyout's look and motion (ADR 0007, answer 7): turned on by the ContextMenu theme's
+/// A plain ContextMenu with the MenuFlyout's look and placement (ADR 0007, answer 7): turned on by the ContextMenu theme's
 /// own setter, it puts the menu's popup on the MenuFlyout's binder (<see cref="PhoneMenuFlyout.Binder{TFlyout}"/>): the
 /// phone's popup host (the window's overlay layer, the window's width, Back), the menu below its target if it fits there,
-/// else above it, and the template's opening storyboard on <see cref="Cornflower.Controls.CornflowerClock"/>, as a
-/// MenuFlyout opens. The ContextMenu isn't the phone's, so this is a plain theme's behaviour, not a reproduction.
+/// else above it. It opens at rest at once, unless <see cref="CornflowerConfig.ContextMenuUnfolds"/> asks for the
+/// template's opening storyboard on <see cref="CornflowerClock"/>, as a MenuFlyout opens. The ContextMenu isn't the
+/// phone's, so this is a plain theme's behaviour, not a reproduction.
 /// </summary>
 /// <remarks>
 /// <para>The target is the menu's own <c>PlacementTarget</c>, else the control that owns it (the popup's parent), as a
@@ -29,7 +31,7 @@ internal static class PhoneContextMenu
     /// <summary>One binder a menu, made and let go of as the MenuFlyout's are; no flyout ever opens one.</summary>
     private static readonly PhonePopupBinders<ContextMenu, NoFlyout, PhoneMenuFlyout.Binder<NoFlyout>> Binders =
         new(IsEnabledProperty, (menu, popup) => new PhoneMenuFlyout.Binder<NoFlyout>(menu, popup,
-            _ => menu.PlacementTarget ?? popup.Parent as Control, SeparatorTheme));
+            _ => menu.PlacementTarget ?? popup.Parent as Control, static () => CornflowerConfig.ContextMenuUnfolds, SeparatorTheme));
 
     /// <summary>
     /// A Separator of the menu's own gets the MenuFlyout's, which draws nothing and is 0 tall (#150), as the menu takes the

@@ -63,7 +63,7 @@ internal static class PhoneMenuFlyout
     /// <summary>One binder a presenter, made and let go of as <see cref="PhoneFlyout"/>'s are.</summary>
     private static readonly PhonePopupBinders<MenuFlyoutPresenter, MenuFlyout, Binder<MenuFlyout>> Binders =
         new(IsEnabledProperty, (presenter, popup) => new Binder<MenuFlyout>(presenter, popup, flyout => flyout?.Target,
-            container => container switch
+            static () => true, container => container switch
             {
                 MenuItem => GetItemTheme(presenter),
                 Separator => GetSeparatorTheme(presenter),
@@ -100,8 +100,9 @@ internal static class PhoneMenuFlyout
     private static void Retheme(MenuFlyoutPresenter presenter) => Binders.Of(presenter)?.GiveThemes();
 
     /// <summary>
-    /// A menu's popup on the phone's host, placed against its target and opened by the template's storyboard: a
-    /// MenuFlyoutPresenter's, or a plain ContextMenu's, which takes the MenuFlyout's look and motion
+    /// A menu's popup on the phone's host, placed against its target and opened by the template's storyboard (or at rest,
+    /// when told not to unfold): a MenuFlyoutPresenter's, or a plain ContextMenu's, which takes the MenuFlyout's look and
+    /// placement, at rest unless <see cref="CornflowerConfig.ContextMenuUnfolds"/>
     /// (<see cref="PhoneContextMenu"/>). The menu is the presenter: its template has the MenuFlyoutPresenter's parts.
     /// </summary>
     /// <typeparam name="TFlyout">The flyout that opens the popup; for a ContextMenu, none ever does.</typeparam>
@@ -111,6 +112,7 @@ internal static class PhoneMenuFlyout
         private readonly Popup _popup;
         private readonly Func<TFlyout?, Control?> _target;
         private readonly Func<Control, ControlTheme?> _themeOf;
+        private readonly Func<bool> _unfolds;
         private readonly TemplateParts _parts;
         private readonly Dictionary<Control, (ControlTheme Theme, IDisposable Given)> _themed = [];
         private readonly ScaleTransform _outerScale = new();
@@ -131,12 +133,15 @@ internal static class PhoneMenuFlyout
         /// <param name="presenter">The menu: the popup's child, whose template has the MenuFlyoutPresenter's parts.</param>
         /// <param name="popup">Its popup.</param>
         /// <param name="target">What the menu is placed against, given the flyout that opened it (none for a ContextMenu).</param>
+        /// <param name="unfolds">Whether the menu opens with the storyboard, asked as it opens; else it opens at rest.</param>
         /// <param name="themeOf">The theme each of the menu's own containers gets, if any.</param>
-        public Binder(MenuBase presenter, Popup popup, Func<TFlyout?, Control?> target, Func<Control, ControlTheme?> themeOf)
+        public Binder(MenuBase presenter, Popup popup, Func<TFlyout?, Control?> target, Func<bool> unfolds,
+            Func<Control, ControlTheme?> themeOf)
         {
             _presenter = presenter;
             _popup = popup;
             _target = target;
+            _unfolds = unfolds;
             _themeOf = themeOf;
             // The menu's motion is its template's own: the host opens it at rest and closes it at once.
             Host = new PhonePopupHost(popup, presenter, Close, host => host.Moves = false);
@@ -263,8 +268,9 @@ internal static class PhoneMenuFlyout
             if (_top is null)
                 return;
             Place();
-            // With CornflowerConfig.Animated off the menu opens at rest.
-            if (!CornflowerConfig.Animated)
+            // With CornflowerConfig.Animated off the menu opens at rest, as does a ContextMenu that doesn't unfold
+            // (CornflowerConfig.ContextMenuUnfolds).
+            if (!CornflowerConfig.Animated || !_unfolds())
                 return;
             _start = null;
             _speed = CornflowerConfig.SpeedOf(MotionArea.Popup);

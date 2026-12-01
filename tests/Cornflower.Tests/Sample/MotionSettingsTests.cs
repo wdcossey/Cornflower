@@ -47,6 +47,7 @@ public class MotionSettingsTests
         using var config = new ConfigScope();
         CornflowerConfig.MotionSpeed = 2;
         CornflowerConfig.TiltSpeed = 4;
+        CornflowerConfig.ContextMenuUnfolds = true;
         using var scene = new Scene(new MainView());
         var page = (MainView)scene.Window.Content!;
         var animated = page.GetControl<ToggleSwitch>("AnimatedSwitch");
@@ -55,24 +56,28 @@ public class MotionSettingsTests
         var popups = areas[Array.FindIndex(MainView.Areas, a => a.Name == "popups")];
         var tilt = areas[Array.FindIndex(MainView.Areas, a => a.Name == "tilt")];
         var singleStep = page.GetControl<ToggleSwitch>("SingleStepSwitch");
+        var unfolds = page.GetControl<ToggleSwitch>("ContextMenuUnfoldsSwitch");
 
         Assert.True(animated.IsChecked);
         Assert.Equal(2d, MainView.Speeds[speed.SelectedIndex]);
         Assert.Equal(0, popups.SelectedIndex);                               // the motion speed
         Assert.Equal(4d, MainView.Speeds[tilt.SelectedIndex - 1]);
         Assert.Equal(MainView.Areas.Length, areas.Length);
+        Assert.True(unfolds.IsChecked);
 
         animated.IsChecked = false;
         speed.SelectedIndex = Array.IndexOf(MainView.Speeds, 0.5);
         popups.SelectedIndex = Array.IndexOf(MainView.Speeds, 4) + 1;
         tilt.SelectedIndex = 0;
         singleStep.IsChecked = true;
+        unfolds.IsChecked = false;
         Dispatcher.UIThread.RunJobs();
         Assert.False(CornflowerConfig.Animated);
         Assert.Equal(0.5, CornflowerConfig.MotionSpeed);
         Assert.Equal(4, CornflowerConfig.PopupSpeed);
         Assert.Null(CornflowerConfig.TiltSpeed);
         Assert.True(CornflowerConfig.Deviations.MenuFlyoutSingleStepOpen);
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);
 
         // A speed the page doesn't offer shows as none chosen (shown again as the page is placed again).
         CornflowerConfig.PopupSpeed = 3;
@@ -89,5 +94,7 @@ public class MotionSettingsTests
         Assert.Equal(1d, MainView.Speeds[speed.SelectedIndex]);
         Assert.Equal(0, popups.SelectedIndex);
         Assert.False(singleStep.IsChecked);
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);
+        Assert.False(unfolds.IsChecked);
     }
 }

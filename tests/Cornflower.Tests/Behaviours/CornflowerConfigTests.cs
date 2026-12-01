@@ -25,6 +25,7 @@ public class CornflowerConfigTests
         Assert.Null(CornflowerConfig.PivotAndHubSpeed);
         Assert.Null(CornflowerConfig.ControlSpeed);
         Assert.False(CornflowerConfig.Deviations.MenuFlyoutSingleStepOpen);
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);                   // not the phone's: it had no ContextMenu
         Assert.Equal(TimeSpan.FromMilliseconds(300), CornflowerConfig.KeyboardPanSlide);
         Assert.All(Areas, area => Assert.Equal(1, CornflowerConfig.SpeedOf(area)));
     }
@@ -62,6 +63,19 @@ public class CornflowerConfigTests
         CornflowerConfig.Reset();
 
         Assert.Equal(TimeSpan.FromMilliseconds(300), CornflowerConfig.KeyboardPanSlide);
+    }
+
+    // ContextMenuUnfolds is the app's to set, and Reset turns it off again: the plain ContextMenu opening at once.
+    [AvaloniaFact]
+    public void Reset_Turns_ContextMenuUnfolds_Off()
+    {
+        using var config = new ConfigScope();
+        CornflowerConfig.ContextMenuUnfolds = true;
+        Assert.True(CornflowerConfig.ContextMenuUnfolds);
+
+        CornflowerConfig.Reset();
+
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);
     }
 
     [AvaloniaTheory]
