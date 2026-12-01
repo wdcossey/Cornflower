@@ -26,6 +26,17 @@ public class PlainThemesTests
         "DataGrid", "DataGridCell", "DataGridColumnHeader", "DataGridRow", "DataGridRowGroupHeader", "DataGridRowHeader",
     ];
 
+    /// <summary>
+    /// The plain themes in Cornflower.Themes.Wp81.ColorPicker (#244), an assembly of its own as the DataGrid's is, so a
+    /// phone app doesn't take the Avalonia.Controls.ColorPicker package: their theme is that project's
+    /// <c>Controls/&lt;Name&gt;.axaml</c>, and every templated control the package has
+    /// (<see cref="Every_Templated_Control_In_The_ColorPicker_Package_Has_A_Plain_Theme"/>).
+    /// </summary>
+    public static readonly string[] ColorPicker =
+    [
+        "ColorPicker", "ColorPreviewer", "ColorSlider", "ColorSpectrum", "ColorView",
+    ];
+
     /// <summary>Every control with a plain theme: its theme is <c>Controls/&lt;Name&gt;.axaml</c>, its README <c>docs/controls/&lt;Name&gt;/README.md</c>.</summary>
     public static readonly string[] Plain =
     [
@@ -42,6 +53,7 @@ public class PlainThemesTests
         "PipsPager",                                                                                        // batch 8d, #241
         "TableView", "TableViewCell", "TableViewColumnHeader", "TableViewRow",                              // batch 9, #242
         .. DataGrid,                                                                                        // batch 10, #243
+        .. ColorPicker,                                                                                     // batch 11, #244
     ];
 
     /// <summary>
@@ -71,7 +83,12 @@ public class PlainThemesTests
     }
 
     private static string ThemeFile(string control) =>
-        Path.Combine(Root, "src", DataGrid.Contains(control) ? "Cornflower.Themes.Wp81.DataGrid" : "Cornflower.Themes.Wp81", "Controls", control + ".axaml");
+        Path.Combine(Root, "src", Assembly(control), "Controls", control + ".axaml");
+
+    private static string Assembly(string control) =>
+        DataGrid.Contains(control) ? "Cornflower.Themes.Wp81.DataGrid"
+        : ColorPicker.Contains(control) ? "Cornflower.Themes.Wp81.ColorPicker"
+        : "Cornflower.Themes.Wp81";
 
     /// <summary>Every <c>x:Key</c> a XAML file declares.</summary>
     internal static string[] Keys(string xaml) =>
@@ -148,6 +165,21 @@ public class PlainThemesTests
             .Select(Path.GetFileNameWithoutExtension)
             .Order(StringComparer.Ordinal);
         Assert.Equal(DataGrid.Order(StringComparer.Ordinal), themes);
+    }
+
+    [Fact]
+    public void Every_Templated_Control_In_The_ColorPicker_Package_Has_A_Plain_Theme()
+    {
+        var templated = typeof(Avalonia.Controls.ColorPicker).Assembly.GetExportedTypes()
+            .Where(type => type.IsSubclassOf(typeof(Avalonia.Controls.Primitives.TemplatedControl)) && !type.IsAbstract)
+            .Select(type => type.Name)
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(ColorPicker.Order(StringComparer.Ordinal), templated);
+        var themes = Directory.GetFiles(Path.Combine(Root, "src", "Cornflower.Themes.Wp81.ColorPicker", "Controls"), "*.axaml")
+            .Select(Path.GetFileNameWithoutExtension)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(ColorPicker.Order(StringComparer.Ordinal), themes);
     }
 
     // The rule itself, on keys made here.

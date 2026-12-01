@@ -1,0 +1,82 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="using:Avalonia.Controls.Converters"
+                    xmlns:cp="using:Cornflower.Themes.Wp81.ColorPicker">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/ColorPicker/README.md.
+
+    The phone had no colour picker. Here it is Wp81's plain DropDownButton (by type: the phone's Button with a chevron),
+    showing the colour as a swatch across the button's content area (its least width, PhoneButtonMinWidth, less its
+    padding and chevron), edged by the 1.5 line in PhoneLowBrush; an app's own Content wins. As wide as the button
+    (HorizontalAlignment Left), as Simple's. A tap opens its Flyout, which Wp81's FlyoutPresenter shows at
+    the window's top with the phone's swing and Back (PhoneFlyout), whatever the Flyout's Placement, and a tap below it
+    closes it. Inside, a ColorView in the plain ColorView's theme (by type), bound to the picker both ways (the colour
+    and the tab) and one way (the rest), so it opens on the phone's accents, as the plain ColorView does; the picker keeps
+    the colour picked when the flyout closes. ColorPicker is a ColorView, and gets no theme of its own from ColorView's,
+    so its Palette and SelectedIndex are set here too. The picker itself has no PART_HexTextBox: the view inside has.
+    No motion of its own (rule 8): the flyout's is Wp81's.
+  -->
+  <converters:ToBrushConverter x:Key="CornflowerPlainPickerSwatchConverter" />
+
+  <ControlTheme x:Key="{x:Type ColorPicker}" TargetType="ColorPicker">
+    <Setter Property="Palette">
+      <cp:PlainAccentPalette />
+    </Setter>
+    <Setter Property="SelectedIndex" Value="1" />
+    <Setter Property="HexInputAlphaPosition" Value="Trailing" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Content">
+      <Template>
+        <Border x:Name="Swatch"
+                Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainPickerSwatchConverter}}"
+                BorderBrush="{DynamicResource PhoneLowBrush}"
+                BorderThickness="{DynamicResource CornflowerPlainLineThickness}" />
+      </Template>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ColorPicker">
+        <DropDownButton x:Name="PART_DropDownButton"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+          <DropDownButton.Flyout>
+            <Flyout>
+              <ColorView x:Name="PART_ColorView"
+                         HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                         SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                         ColorModel="{Binding ColorModel, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                         ColorSpectrumComponents="{TemplateBinding ColorSpectrumComponents}"
+                         ColorSpectrumShape="{TemplateBinding ColorSpectrumShape}"
+                         HexInputAlphaPosition="{TemplateBinding HexInputAlphaPosition}"
+                         IsAccentColorsVisible="{TemplateBinding IsAccentColorsVisible}"
+                         IsAlphaEnabled="{TemplateBinding IsAlphaEnabled}"
+                         IsAlphaVisible="{TemplateBinding IsAlphaVisible}"
+                         IsColorComponentsVisible="{TemplateBinding IsColorComponentsVisible}"
+                         IsColorModelVisible="{TemplateBinding IsColorModelVisible}"
+                         IsColorPaletteVisible="{TemplateBinding IsColorPaletteVisible}"
+                         IsColorPreviewVisible="{TemplateBinding IsColorPreviewVisible}"
+                         IsColorSpectrumVisible="{TemplateBinding IsColorSpectrumVisible}"
+                         IsColorSpectrumSliderVisible="{TemplateBinding IsColorSpectrumSliderVisible}"
+                         IsComponentSliderVisible="{TemplateBinding IsComponentSliderVisible}"
+                         IsComponentTextInputVisible="{TemplateBinding IsComponentTextInputVisible}"
+                         IsHexInputVisible="{TemplateBinding IsHexInputVisible}"
+                         MaxHue="{TemplateBinding MaxHue}"
+                         MaxSaturation="{TemplateBinding MaxSaturation}"
+                         MaxValue="{TemplateBinding MaxValue}"
+                         MinHue="{TemplateBinding MinHue}"
+                         MinSaturation="{TemplateBinding MinSaturation}"
+                         MinValue="{TemplateBinding MinValue}"
+                         Palette="{TemplateBinding Palette}" />
+            </Flyout>
+          </DropDownButton.Flyout>
+        </DropDownButton>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

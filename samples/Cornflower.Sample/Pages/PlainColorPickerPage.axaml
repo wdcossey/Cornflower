@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sample="using:Cornflower.Sample"
+             xmlns:wp81cp="using:Cornflower.Themes.Wp81.ColorPicker"
+             x:Class="Cornflower.Sample.Pages.PlainColorPickerPage"
+             Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+             Foreground="{DynamicResource PhoneForegroundBrush}"
+             FontFamily="{DynamicResource PhoneFontFamilyNormal}"
+             FontSize="{DynamicResource TextStyleLargeFontSize}">
+  <!--
+    The eleventh plain themes (ADR 0007, #244): Cornflower's design, not the phone's. The ColorPicker's themes are in an
+    assembly of their own, Cornflower.Themes.Wp81.ColorPicker; an app adds Wp81ColorPickerTheme after Wp81Theme. The
+    sample adds it here, on the one page that picks colours, so the app's own styles stay as they are.
+
+    A ColorView on the phone's accents, the swatch of its colour (mauve) on the last row, below the fold: the page opens
+    at its top, as a selection never scrolls it (#220). A line shows its colour. A ColorPicker, whose flyout holds the same
+    view; a hue ColorSlider on the view's colour; and a light copy of the view.
+  -->
+  <UserControl.Styles>
+    <wp81cp:Wp81ColorPickerTheme />
+  </UserControl.Styles>
+
+  <ScrollViewer x:Name="Scroller">
+    <StackPanel Margin="19,12,19,24" Spacing="12">
+      <sample:SamplePageHeader x:Name="Header" />
+
+      <TextBlock Text="Plain themes: Cornflower's design, not the phone's. Tap a swatch to pick it, a header for the spectrum or the values."
+                 Theme="{DynamicResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+      <TextBlock x:Name="Picked" Theme="{DynamicResource BodyTextBlockStyle}" />
+
+      <ColorView x:Name="View" Margin="-19,0" />
+
+      <TextBlock Text="a picker" Theme="{DynamicResource ControlHeaderTextBlockStyle}" />
+      <ColorPicker x:Name="Picker" />
+
+      <TextBlock Text="the view's hue" Theme="{DynamicResource ControlHeaderTextBlockStyle}" />
+      <ColorSlider x:Name="Hue"
+                   ColorModel="Hsva"
+                   ColorComponent="Component1"
+                   IsPerceptive="True"
+                   HsvColor="{Binding #View.HsvColor, Mode=TwoWay}" />
+
+      <ThemeVariantScope RequestedThemeVariant="Light" Margin="-19,12,-19,0">
+        <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+                TextElement.Foreground="{DynamicResource PhoneForegroundBrush}"
+                Padding="0,6,0,12">
+          <ColorView x:Name="LightView" />
+        </Border>
+      </ThemeVariantScope>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
