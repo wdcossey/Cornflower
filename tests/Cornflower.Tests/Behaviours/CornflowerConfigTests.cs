@@ -65,6 +65,19 @@ public class CornflowerConfigTests
         Assert.Equal(TimeSpan.FromMilliseconds(300), CornflowerConfig.KeyboardPanSlide);
     }
 
+    // ContextMenuUnfolds is the app's to set, and Reset turns it off again: the plain ContextMenu opening at once.
+    [AvaloniaFact]
+    public void Reset_Turns_ContextMenuUnfolds_Off()
+    {
+        using var config = new ConfigScope();
+        CornflowerConfig.ContextMenuUnfolds = true;
+        Assert.True(CornflowerConfig.ContextMenuUnfolds);
+
+        CornflowerConfig.Reset();
+
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);
+    }
+
     [AvaloniaTheory]
     [InlineData(0)]
     [InlineData(-1)]
