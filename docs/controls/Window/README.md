@@ -33,6 +33,8 @@ overlay layers, which popups and the keyboard pan use. No border, no motion.
 ## Known gaps
 
 - What it changes for an app: a window with no background of its own is the page's colour, not Simple's grey, and text
-  with no font of its own is Selawik at 18.14, not Simple's 12: the size reaches every control that sets none (only
-  DataGrid, ColorPicker and TextSelectionHandle have no theme of Wp81's). The sample's `MainWindow` already set the
-  page's background.
+  with no font of its own is Selawik at 18.14, not Simple's 12. The size reaches every control that sets none, so what
+  Wp81 doesn't theme takes it too: the managed file dialogs (`ManagedFileChooser`, its overwrite prompt; holes ADR 0007
+  drops), whose Simple parts lay out at it, larger but whole; and a package's controls under their own Simple themes,
+  laid out for 12 (DataGrid's, ColorPicker's, until Wp81 themes them, #243, #244). The sample's `MainWindow` already set
+  the page's background.

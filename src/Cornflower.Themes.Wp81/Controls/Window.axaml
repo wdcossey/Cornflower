@@ -8,8 +8,8 @@
     each value by DynamicResource: the page's ApplicationPageBackgroundThemeBrush (PhoneBackgroundColor, as Wp81's
     ContentPage and NavigationPage use), PhoneForegroundBrush, PhoneFontFamilyNormal, and the body text's size
     (TextStyleLargeFontSize, 18.14), which reaches every control that sets none: the maintainer's review (2026-11-30)
-    found Simple's 12 too small on the phone, and only three controls (DataGrid, ColorPicker, TextSelectionHandle) still
-    have no theme of Wp81's laid out for it. The transparency fallback is the page's background too.
+    found Simple's 12 too small on the phone. What has no theme of Wp81's takes it too: the managed file dialogs (holes,
+    dropped by ADR 0007; their Simple parts lay out at it), and a package's controls under their own Simple themes. The transparency fallback is the page's background too.
 
     The template is the layout every Avalonia window needs, drawn plain: the transparency fallback, the background, the
     title bar's hit area (WindowDecorationMargin), and the VisualLayerManager round the content, which holds the adorner

@@ -69,7 +69,7 @@ Each has its test in `tests/Cornflower.Tests/Controls/FlyoutTests.cs`, against `
 | Avalonia's popup opens and closes at once | 2 | the host's bands on `CornflowerClock` (a picture of the popup, cut and turned, over the popup hidden); `PhoneFlyout` holds the flyout's `Closing` until the closing motion ends |
 | Nothing in Avalonia closes a flyout on Back | 2 | a class handler on `TopLevel.BackRequestedEvent` closes the window's topmost host and marks the request handled |
 | `Flyout` isn't a styled element: a theme can't reach it | 2 | the presenter's theme turns `PhoneFlyout` on, which finds its popup (its parent) and its flyout (as it opens) |
-| The phone's presenter is in a root of its own: its text is XAML's default 11 px "Global User Interface" | — | deliberate: ours inherits the page's text, as Avalonia's popups do; the chrome's `Foreground` is `PhoneForegroundBrush` |
+| The phone's presenter is in a root of its own: its text is XAML's default 11 px "Global User Interface" | — | deliberate: ours inherits the popup host's text (the plain `OverlayPopupHost`'s, the body's 18.14 and Selawik), as Avalonia's popups inherit their host's; the chrome's `Foreground` is `PhoneForegroundBrush` |
 | The phone rounds the ScrollBar's 53 to the nearest raw pixel (127), Avalonia's layout up (128): 189 raw rows, not 188 | — | ADR 0003's recorded deviation |
 
 ## Extensions

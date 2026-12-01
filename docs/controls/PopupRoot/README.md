@@ -33,6 +33,6 @@ round `PART_ContentPresenter`.
 ## Known gaps
 
 - **The size is the body text's, 18.14, as the window's is** (12, Simple's, until the maintainer's review of
-  2026-11-30 found a popup's text too small on the phone); a popup's own theme sets its text. Wp81's
-  Flyout README says its content "inherits the page's text"; it inherits this host's.
+  2026-11-30 found a popup's text too small on the phone); a popup's own theme sets its text. A Flyout's content takes
+  this host's, as Wp81's Flyout README says.
 - No motion of its own: a popup's motion is its theme's (Wp81's `PhonePopupHost`).
