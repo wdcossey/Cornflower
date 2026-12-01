@@ -127,7 +127,8 @@ dotnet test  Cornflower.sln
 
 ### What a contributor runs
 
-- **`dotnet test` is the gate**, on any OS, with the .NET SDK and git (which a clone has) and nothing else: every
+- **`dotnet test` is the gate**, on any OS, with .NET SDK 11 (which `global.json` pins, for the libraries' `net11.0`),
+  the .NET 10 runtime (the tests and tools run on it; SDK 10 brings it) and git, and nothing else: every
   control is checked headless against the reference's measurements, and CI runs the same suite on every pull request.
 - **The real window** (`tools/real-window/drive.ps1`) runs on a Windows PC with a display, and on Windows only for now.
 - **The device run** (`tools/android/run.ps1`) runs on any OS with `pwsh`, the .NET SDK's `android` workload and

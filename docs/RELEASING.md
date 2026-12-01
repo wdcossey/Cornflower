@@ -18,8 +18,10 @@ Five libraries pack, and nothing else:
 Each package holds an assembly for each of `net8.0`, `net9.0`, `net10.0` and `net11.0` (`CornflowerLibraryFrameworks` in
 `Directory.Build.props`, which every project under `src/` builds for), and lists its dependencies once for each. .NET 8
 and 9 went out of support in November 2026; they stay while apps still on them can take Cornflower, and a later release
-drops them, a minor version's change before `1.0.0`. Dropping one is that property's line and nothing else:
-`tools/pack/check-packages.cs` reads it, so the check follows. The SDK's warning about an out-of-support framework (NETSDK1138) is
+drops them, a minor version's change before `1.0.0`. Dropping one is that property's line in the build;
+`tools/pack/check-packages.cs` reads it, so the check follows, and the docs that name the frameworks (the README's badge
+and targets line, each package's README, this file and CLAUDE.md) change with it. The tests run on `net10.0` alone: the
+other frameworks' assemblies are built from the same sources, with no warning, but not run. The SDK's warning about an out-of-support framework (NETSDK1138) is
 off (`CheckEolTargetFramework`): SDK 11.0.100 doesn't give it for them yet, a later one will, and warnings are errors.
 
 A project packs only if its csproj says `IsPackable` true: `Directory.Build.props` makes false the default, so no tool,
@@ -78,7 +80,8 @@ unless:
 - each Cornflower dependency is an exact range at that version, and each package depends on just the Cornflower
   packages in the table above;
 - no package has release notes: only a release's pack sets them (below);
-- each symbols package has the assembly's portable pdb, with SourceLink to the repository at the commit the nuspec
+- each has an assembly and a dependency group for each of `CornflowerLibraryFrameworks`, and none for another framework;
+- each symbols package has each of those assemblies' portable pdbs, and no other framework's, with SourceLink to the repository at the commit the nuspec
   names. SourceLink maps to the clone's `origin`, so CI passes `--repository "$GITHUB_REPOSITORY"` and a fork's CI
   passes too; the nuspec's repository is this one's in any clone, from `Directory.Build.props`.
 
@@ -88,6 +91,8 @@ NuGet source: `dotnet nuget add source <folder> --name cornflower-local`.
 The `tools` job runs the check's `--self-test`, on fake packages it makes, good and broken one way at a time.
 
 ## Packing locally
+
+This needs .NET SDK 11, as `global.json` pins, and the .NET 10 runtime, which the check runs on (SDK 10 brings it).
 
 ```sh
 rm -rf artifacts/packages

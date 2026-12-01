@@ -10,7 +10,10 @@
   -->
   <PropertyGroup>
     <CornflowerLibraryFrameworks>net8.0;net9.0;net10.0;net11.0</CornflowerLibraryFrameworks>
-    <CornflowerIsLibrary>$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))</CornflowerIsLibrary>
+    <!-- Under src/ itself, whatever the case a path is written in: src-gen/ or SRC\ aren't mistaken either way. -->
+    <_CornflowerSrcDirectory>$([MSBuild]::EnsureTrailingSlash('$(MSBuildThisFileDirectory)src').ToLowerInvariant())</_CornflowerSrcDirectory>
+    <_CornflowerProjectDirectory>$([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)').ToLowerInvariant())</_CornflowerProjectDirectory>
+    <CornflowerIsLibrary>$(_CornflowerProjectDirectory.StartsWith('$(_CornflowerSrcDirectory)'))</CornflowerIsLibrary>
     <TargetFrameworks Condition="'$(CornflowerIsLibrary)' == 'true'">$(CornflowerLibraryFrameworks)</TargetFrameworks>
     <TargetFramework Condition="'$(CornflowerIsLibrary)' != 'true'">net10.0</TargetFramework>
     <CheckEolTargetFramework>false</CheckEolTargetFramework>

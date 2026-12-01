@@ -15,7 +15,8 @@
 // - depends on exactly the Cornflower packages it should, each at exactly its own version ("[0.0.1-alpha]", not
 //   ">= 0.0.1-alpha"), as a theme uses Cornflower.Controls' internals (CLAUDE.md, rule 7; Directory.Build.targets);
 // - has its assembly for each of the libraries' frameworks (CornflowerLibraryFrameworks in Directory.Build.props) and
-//   for no other, a dependency group for each, and its symbols package each assembly's portable pdb with SourceLink to
+//   for no other, a dependency group for each and no other, and its symbols package each assembly's portable pdb (and no
+//   other framework's) with SourceLink to
 //   the repository on GitHub, at the commit its nuspec names. SourceLink maps to the clone's origin, so in a fork's clone or CI, give the fork's
 //   --repository (CI passes its own); the nuspec's repository is this one's, set in Directory.Build.props, in any clone.
 // - has release notes only in a release's pack (.github/workflows/release.yml): given --tag, the tag must be v and the
@@ -271,6 +272,8 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
     var grouped = groups.Select(g => g.Attribute("targetFramework")?.Value ?? "").ToHashSet();
     foreach (var framework in frameworks.Where(f => !grouped.Contains(f)))
         yield return $"no dependency group for {framework}";
+    foreach (var other in grouped.Except(frameworks).Order(StringComparer.Ordinal))
+        yield return $"has a dependency group for {(other == "" ? "no framework" : other)}, not one of the libraries' frameworks";
     foreach (var group in groups)
     {
         var framework = group.Attribute("targetFramework")?.Value ?? "(no framework)";
@@ -311,6 +314,8 @@ static IEnumerable<string> CheckSymbols(string path, Package package, string[] f
     foreach (var framework in frameworks)
         foreach (var problem in CheckPdb(zip, $"lib/{framework}/{package.Id}.pdb", root))
             yield return problem;
+    foreach (var other in LibFolders(zip).Except(frameworks).Order(StringComparer.Ordinal))
+        yield return $"has lib/{other}/, not one of the libraries' frameworks";
 }
 
 static IEnumerable<string> CheckPdb(ZipArchive zip, string pdbPath, string root)
@@ -474,6 +479,10 @@ static int SelfTest()
             "a framework's missing dependency group fails");
         Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? f with { NoPdb = "net8.0" } : f), "no lib/net8.0/Cornflower.pdb"),
             "a framework's missing pdb fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Themes.Wp81" ? f with { ExtraGroup = "net7.0" } : f),
+            "has a dependency group for net7.0"), "a dependency group for another framework fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? f with { ExtraPdb = "net7.0" } : f), "has lib/net7.0/"),
+            "a pdb for another framework fails");
         Expect(Fails(Run(f => File.WriteAllBytes(Path.Combine(f, $"Cornflower.Themes.Wp81.{Version}.nupkg"), "PK"u8.ToArray())),
             "unreadable"), "a truncated package is reported, not thrown");
 
@@ -521,7 +530,7 @@ static void WriteFake(string folder, Package package, Fake fake, string version,
             new XElement(ns + "repository", new XAttribute("type", "git"), new XAttribute("url", RepositoryUrl),
                 fake.Commit ? new XAttribute("commit", new string('a', 40)) : null),
             new XElement(ns + "dependencies",
-                frameworks.Where(f => f != fake.NoGroup)
+                frameworks.Where(f => f != fake.NoGroup).Append(fake.ExtraGroup).OfType<string>()
                     .Select(f => new XElement(ns + "group", new XAttribute("targetFramework", f), dependencies))))));
 
     using (var zip = ZipFile.Open(Path.Combine(folder, $"{package.Id}.{version}.nupkg"), ZipArchiveMode.Create))
@@ -538,7 +547,7 @@ static void WriteFake(string folder, Package package, Fake fake, string version,
     using (var zip = ZipFile.Open(Path.Combine(folder, $"{package.Id}.{version}.snupkg"), ZipArchiveMode.Create))
     {
         Add(zip, $"{package.Id}.nuspec", Encoding.UTF8.GetBytes(nuspec.ToString()));
-        foreach (var framework in frameworks.Where(f => f != fake.NoPdb))
+        foreach (var framework in frameworks.Where(f => f != fake.NoPdb).Append(fake.ExtraPdb).OfType<string>())
             Add(zip, $"lib/{framework}/{package.Id}.pdb", Pdb(fake.SourceLink));
     }
 
@@ -582,10 +591,11 @@ partial class Program
 record Package(string Id, string Licence, string[] LicenceFiles, string[] Needs);
 
 // What a fake package is made with: good for its Package unless a case changes one thing. NoLib, NoGroup and NoPdb leave
-// out one framework's assembly, dependency group or pdb; ExtraLib adds an assembly for a framework the libraries don't have.
+// out one framework's assembly, dependency group or pdb; ExtraLib, ExtraGroup and ExtraPdb add one for a framework the
+// libraries don't have.
 record Fake(string Licence, string[] Files, string[] Needs, string? Range, (string Id, string Range)[] Others, bool Readme,
     bool Commit, string? SourceLink, string? ReleaseNotes = null, string? NoLib = null, string? ExtraLib = null,
-    string? NoGroup = null, string? NoPdb = null)
+    string? NoGroup = null, string? NoPdb = null, string? ExtraGroup = null, string? ExtraPdb = null)
 {
     // SourceLink at the commit the fake nuspec names, forty a's.
     public static Fake Good(Package package) => new(package.Licence, package.LicenceFiles, package.Needs, null, [], true, true,
