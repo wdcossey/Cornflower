@@ -32,6 +32,10 @@ reference tools stay.**
    checked against the phone; porting them could move those numbers for no one's benefit. One moves only if it has to
    change anyway, and its port reproduces the numbers it printed.
 
+Moved so far: `tools/breakage/run.js` to `run.cs` (#279), and `tools/guard/hash-reference.js` to `hash-reference.cs`
+(#289), a reference tool moved at the maintainer's pick, its port writing the same list byte for byte but the tool's
+name in its header.
+
 ## Consequences
 
 - Since #275, a contributor installs the .NET SDK (and has git, from the clone) and nothing else to run the gate.

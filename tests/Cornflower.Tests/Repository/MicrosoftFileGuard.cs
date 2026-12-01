@@ -79,8 +79,11 @@ internal static class MicrosoftFileGuard
     }
 
     /// <summary>
-    /// The text form git stores under <c>* text=auto</c>, as <c>tools/guard/hash-reference.js</c> hashes it: a
-    /// UTF-8 BOM dropped and CRLF turned into LF. Null for a binary file (a NUL in the first 8,000 bytes, git's test).
+    /// The text form git stores under <c>* text=auto</c>, as <c>tools/guard/hash-reference.cs</c> hashes it: a
+    /// UTF-8 BOM dropped and CRLF turned into LF. Null for a binary file (a NUL in the first 8,000 bytes, git's test)
+    /// and for one with nothing left. The same code as that tool's <c>TextForm</c>: both are held to
+    /// <c>tools/guard/text-form-cases.json</c>, here by <c>MicrosoftFileGuardTests</c> and there by its
+    /// <c>--self-test</c>. Change both, and the cases.
     /// </summary>
     internal static byte[]? TextForm(byte[] bytes)
     {
@@ -121,7 +124,7 @@ internal static class MicrosoftFileGuard
         }
     }
 
-    private static string FindRoot()
+    internal static string FindRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
             if (File.Exists(Path.Combine(dir.FullName, "Cornflower.sln")))

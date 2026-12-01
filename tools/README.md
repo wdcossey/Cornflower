@@ -11,7 +11,7 @@
 | [`breakage/run.cs`](../docs/performance/README.md#breakage-runs) | Breaks each behaviour in a list (JSON) on its own, in a fresh clone, and checks that a test goes red; `--self-test` checks what a timeout kills, on real processes | Anywhere with the .NET SDK and git (`dotnet run tools/breakage/run.cs`) | Anyone |
 | [`fonts/`](fonts/README.md) | Compares font metrics, weight by weight | Anywhere with Node | The maintainer: the reference setup |
 | [`tokens/`](tokens/README.md) | Writes the 8.1 theme's token files and the token tests' expected values from the SDK, and cross-checks the SDK's values against a reference app run | Anywhere with Python 3, with the SDK files and a capture | The maintainer: the reference setup |
-| `guard/hash-reference.js` | Writes the hashes of the pulled Microsoft files for the repository guard test (`tests/Cornflower.Tests/Repository/`). Run it whenever more files are pulled | Anywhere with Node, with the reference folder | The maintainer: the reference setup |
+| `guard/hash-reference.cs` | Writes the hashes of the pulled Microsoft files for the repository guard test (`tests/Cornflower.Tests/Repository/`), reading the reference folder only. Run it whenever more files are pulled: `dotnet run tools/guard/hash-reference.cs -- <reference folder> tests/Cornflower.Tests/Repository/microsoft-sha256.txt` (it writes the file itself, and refuses one inside the reference folder). `--self-test` checks it on a folder it makes, and its text form on `text-form-cases.json`, which the guard test shares | Anywhere with the .NET SDK, with the reference folder (`--self-test`: anywhere) | The maintainer: the reference setup (`--self-test`: anyone) |
 | `collect-vm.ps1` | Inventories a reference VM's SDK files, and with `-CopyReferenceFiles` copies them out | The VM (Windows only). Its output is Microsoft's files: keep it outside every repository | The maintainer: the reference setup |
 | `setres.ps1` | Sets the VM's desktop resolution (`-W 2560 -H 1440`) | The VM (Windows only) | The maintainer: the reference setup |
 
@@ -40,6 +40,7 @@ by `real-window/drive.ps1`, which runs under both. The scripts in `refapp/vm/`, 
 
 `python` in the tools' READMEs is Python 3: where the command is `python3`, as on most Linux and
 macOS systems, use that. CI parses every script with `pwsh`, compiles the Python tools, checks the
-Node tools' syntax and runs `motion/selftest.py` and `real-window/selftest.ps1`, on Linux (`tools` in
+Node tools' syntax, builds the one-file C# tools and runs their `--self-test`s (`breakage/run.cs`,
+`guard/hash-reference.cs`), and runs `motion/selftest.py` and `real-window/selftest.ps1`, on Linux (`tools` in
 `.github/workflows/ci.yml`). The test suite needs none of them: `RealWindowTests` checks what it needs of
 `real-window/drive.ps1` in C#, reading the script as text ([ADR 0008](../docs/decisions/0008-tool-languages.md), #275).
