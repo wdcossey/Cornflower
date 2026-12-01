@@ -30,8 +30,8 @@ namespace Cornflower.Themes.Wp81;
 /// <para><b>What moves.</b> The window's content, all of it, through a <see cref="TranslateTransform"/> at animation
 /// priority on the window's presenter of it, so the content's own transform (an app's, a page's motion) is left alone:
 /// a box in a <see cref="ScrollViewer"/> moves with the page, not by scrolling, as a scroll can't take a box at the end
-/// of its content up; only a part the ScrollViewer cuts off, which no move can show, is scrolled into its view first
-/// (#232, <see cref="Pan.IntoView"/>). A box in a popup (a ContentDialog's) moves nothing: #150 saw a focused TextBox's dialog stay at the
+/// of its content up; only the caret's line a ScrollViewer's new view cuts off after a new client size, which no move
+/// can show, is scrolled back into it first (#232, <see cref="Pan.IntoView"/>). A box in a popup (a ContentDialog's) moves nothing: #150 saw a focused TextBox's dialog stay at the
 /// top. The moved content is cut at the safe area's top, so it goes under the status bar unseen (the phone's system tray
 /// stays as the page slides under it), and what the move leaves bare, above and below, shows the page's background
 /// (<c>ApplicationPageBackgroundThemeBrush</c>) rather than the window's own. The safe area, the popups and the keyboard
@@ -187,10 +187,14 @@ internal static class PhoneKeyboardPan
 
         /// <summary>
         /// A new client size (a rotation's) lays the page out afresh, so the box is somewhere else: the move is worked
-        /// out afresh too, once, after what is raised with it, as a keyboard's change is. Not only through the keyboard's
-        /// <see cref="PhoneSuggestionList.IPhoneKeyboard.Changed"/>: a rotation whose insets have already told the
-        /// keyboard's new rect (Android raises them as they come, before or after the size) changes nothing the keyboard
-        /// tells, and the page would stay moved for the box where the old size had it (#232).
+        /// out afresh too, once, posted after what is raised with it, as a keyboard's change is. The new size is laid
+        /// out by then because <c>TopLevel.HandleResized</c> runs a layout pass as it sets it (the post itself, at
+        /// <see cref="DispatcherPriority.Normal"/>, runs ahead of the render pass's layout). Not only through the
+        /// keyboard's <see cref="PhoneSuggestionList.IPhoneKeyboard.Changed"/>: a rotation whose insets have already told
+        /// the keyboard's new rect (Android raises them as they come, before or after the size) changes nothing the
+        /// keyboard tells, and the page would stay moved for the box where the old size had it (#232). With the keyboard
+        /// up, the box's caret line a ScrollViewer's new view cuts off is scrolled back into it first
+        /// (<see cref="IntoView"/>).
         /// </summary>
         private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -200,6 +204,8 @@ internal static class PhoneKeyboardPan
             Dispatcher.UIThread.Post(() =>
             {
                 _resizePosted = false;
+                if (_keyboard is { IsOpen: true } && BoxWithFocus(_top) is { } box && Mover() is { } mover && mover.IsVisualAncestorOf(box))
+                    IntoView(box);
                 Update(keyboardChanged: true);
             }, DispatcherPriority.Normal);
         }
@@ -372,7 +378,6 @@ internal static class PhoneKeyboardPan
             if (covered.Height <= 0)
                 return (0, null);
             Visual target = PhoneSuggestionList.BoxWithFocus(_top) is { } suggest && suggest.IsVisualAncestorOf(box) ? suggest : box;
-            IntoView(target, box);
             if (target.TranslatePoint(default, _top) is not { } at)
                 return (0, null);
             // Where it would be were nothing moved: the page as it is now, mid-slide.
@@ -400,27 +405,37 @@ internal static class PhoneKeyboardPan
         }
 
         /// <summary>
-        /// What the move is worked out for, brought into the view of the ScrollViewers round it first: from the
-        /// control's top down to the caret's line (an AutoSuggestBox's, to its box's bottom). The move takes a
-        /// ScrollViewer with the page, so it can't show what the ScrollViewer cuts off: a rotation with the keyboard up
-        /// leaves a box that was in view below a shorter view, and nothing else brings it back, the focus staying where
-        /// it was (#232: on the Pixel the page went up its 290 for the caret, and the box stayed cut off below the
-        /// view). Avalonia's own request, as it makes for the focus coming (<c>BringIntoViewOnFocusChange</c>), so it
-        /// scrolls the least, and not at all for a part already in view (#200's and #205's reads: a box in view moves
-        /// with the page and the scroll stays); a layout pass then puts the box where the new offset has it.
+        /// The caret's line (an AutoSuggestBox's, its box) brought back into the view of every ScrollViewer round it
+        /// that cuts it off below, the least vertical scroll each: the line's bottom to the view's foot. The move takes
+        /// a ScrollViewer with the page, so it can't show what the ScrollViewer cuts off, and a rotation with the
+        /// keyboard up leaves a box that was in view below a shorter view, the focus staying where it was so that
+        /// nothing else brings it back (#232: on the Pixel the page went up its 290 for the caret, and the box stayed
+        /// cut off below the view). Only on a new client size, the one change that makes a view cut off a box the
+        /// keyboard was up for: a keyboard's change or the focus's scrolls nothing, so a page the user scrolled stays;
+        /// and a line in view scrolls nothing (#200's and #205's reads: a box in view moves with the page, the scroll
+        /// stays). Each presenter's offset is set here, down alone (a view a new size makes shorter is cut short at its
+        /// foot), from the innermost out, laid out after each change so the next reads the box where it now is. Not
+        /// Avalonia's <c>BringIntoView</c>: the first ScrollViewer that scrolls takes its request, so an outer one
+        /// would stay, and a Hub turns it into a move to the box's section.
         /// </summary>
-        private void IntoView(Visual target, TextBox box)
+        private void IntoView(TextBox box)
         {
-            if (target is not Control control)
-                return;
-            // The caret's line kept inside the box, for a box of many lines scrolled inside itself.
-            var bottom = BottomOf(box, control);
-            if (control is not AutoCompleteBox && bottom is { } end && CaretBottomOf(box, control) is { } caret)
-                bottom = Math.Min(caret, end);
-            if (bottom is null)
-                return;
-            control.BringIntoView(new Rect(0, 0, control.Bounds.Width, Math.Max(0, bottom.Value)));
-            _top.UpdateLayout();
+            var suggesting = PhoneSuggestionList.BoxWithFocus(_top) is { } suggest && suggest.IsVisualAncestorOf(box);
+            foreach (var presenter in box.GetVisualAncestors().OfType<ScrollContentPresenter>().ToList())
+            {
+                // The caret's line kept inside the box, for a box of many lines scrolled inside itself.
+                var bottom = BottomOf(box, presenter);
+                if (!suggesting && bottom is { } end && CaretBottomOf(box, presenter) is { } caret)
+                    bottom = Math.Min(caret, end);
+                var view = presenter.Viewport.Height;
+                if (bottom is not { } below || below <= view)
+                    continue;
+                var y = Math.Min(presenter.Offset.Y + below - view, Math.Max(0, presenter.Extent.Height - view));
+                if (y <= presenter.Offset.Y)
+                    continue;
+                presenter.Offset = new Vector(presenter.Offset.X, y);
+                _top.UpdateLayout();
+            }
         }
     }
 
