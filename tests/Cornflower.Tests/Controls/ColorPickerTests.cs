@@ -557,20 +557,23 @@ public class ColorPickerTests
         flyout.Hide();
         Settle();
     }
-    // #291: on the Pixel 8's 411.43-wide view the flyout's headers started at the screen's edge. The flyout focuses its
-    // first tab stop as it opens; that was the selected "palette" header, and the focus brought it into view, panning
-    // the header row 17.5 so that "spectrum" lost its margin. The flyout's view takes that focus itself, so the row
-    // opens unpanned, its first header at CornflowerPlainTabHeaderMargin as on the page's own view; Tab still reaches
-    // the headers, and brings the one it focuses into view.
+    // #291: on the Pixel 8's 411.43-wide view the flyout's headers started at the screen's edge. A Standard flyout gives
+    // its first tab stop the focus as it opens: the selected "palette" header, which the flyout's ScrollViewer brought
+    // into view, and the header row took the request, panning 17.5 so that "spectrum" lost its margin. The picker's
+    // flyout is Transient, so it opens without taking the focus: the row opens unpanned, its first header at
+    // CornflowerPlainTabHeaderMargin as on the page's own view. A tap below it still closes it.
     [AvaloniaFact]
     public void The_Flyouts_Headers_Open_At_The_Margin_On_A_Narrow_Phone()
     {
+        using var clock = new TestClock();
         var picker = new ColorPicker { Color = Colors.Orange };
         using var scene = new Scene(new StackPanel { Children = { picker } }, width: 411.43, height: 914.29, scaling: 2.625, themes: Themes);
         Settle();
 
         var flyout = Assert.IsType<Flyout>(Part<DropDownButton>(picker, "PART_DropDownButton").Flyout);
         flyout.ShowAt(picker);
+        Settle();
+        clock.At(1000);
         Settle();
         var view = Assert.IsType<ColorView>(flyout.Content);
         var tabs = Part<TabControl>(view, "PART_TabControl");
@@ -582,13 +585,14 @@ public class ColorPickerTests
 
         Assert.Equal(0, row.Offset.X);
         Near(Resource<Thickness>(view, "CornflowerPlainTabHeaderMargin").Left, headers[0].TranslatePoint(default, scene.Window)!.Value.X);
-        Assert.Same(view, scene.Window.FocusManager!.GetFocusedElement());
+        Assert.DoesNotContain(scene.Window.FocusManager!.GetFocusedElement() as Visual, view.GetVisualDescendants());
 
-        scene.Window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        var below = view.TranslatePoint(new Point(view.Bounds.Width / 2, view.Bounds.Height + 40), scene.Window)!.Value;
+        scene.Window.MouseDown(below, MouseButton.Left);
+        scene.Window.MouseUp(below, MouseButton.Left);
         Settle();
-        Assert.Same(headers[1], scene.Window.FocusManager!.GetFocusedElement());
-        Assert.True(row.Offset.X > 0, "a header the keyboard focuses isn't brought into view");
-        flyout.Hide();
+        clock.At(2000);
         Settle();
+        Assert.False(flyout.IsOpen);
     }
 }

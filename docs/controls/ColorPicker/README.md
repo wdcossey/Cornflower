@@ -29,10 +29,10 @@ tab and the colour model, and one way for the rest. Wp81's `FlyoutPresenter` sho
 the phone's swing, whatever its `Placement`; a tap below it or Back closes it, and the picker keeps the colour picked.
 The picker itself has no `PART_HexTextBox`: the view inside has.
 
-`PART_ColorView` is focusable, so the focus the flyout gives its first tab stop as it opens lands on the view, not on
-the selected tab's header. On the header, that focus brought it into view: on the Pixel 8's 411.43-wide view, the
-"palette" header didn't fit, so the header row panned 17.5 and "spectrum" lost its margin (#291). The row now opens
-unpanned, its first header at `CornflowerPlainTabHeaderMargin`, as on a page's own view. Tab still reaches the headers
-and brings the one it focuses into view.
+The flyout is `Transient`: it opens without taking the focus, and its light dismiss is unchanged. A `Standard` flyout
+gives its first tab stop the focus as it opens. That stop is the selected tab's header, and the flyout's ScrollViewer
+brings it into view. The headers' row takes that request: on the Pixel 8's 411.43-wide view, "palette" didn't fit,
+so the row panned 17.5 and "spectrum" lost its margin (#291). Now the row opens unpanned, its first header at
+`CornflowerPlainTabHeaderMargin`, as on a page's own view. A tap on a header or a part still focuses it.
 
 No motion of its own (rule 8): the flyout's is Wp81's.
