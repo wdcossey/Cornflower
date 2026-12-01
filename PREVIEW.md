@@ -177,13 +177,13 @@ indicator; above, sideways, and below, up and down.
 ## Plain themes
 
 For the controls Avalonia has and the phone never had, Cornflower's own design in the era's style
-([ADR 0007](docs/decisions/0007-plain-themes.md)): not measured, and labelled so in each README. Batches 1 to 10, 52
+([ADR 0007](docs/decisions/0007-plain-themes.md)): not measured, and labelled so in each README. Batches 1 to 11, 57
 controls: the hosts and small pieces, with a popup open in the overlay host's text at the body's 18.14; the buttons, with the
 DropDownButton's menu open; text and content; the menus, with the menu bar's `file` open and the ContextMenu in the
 MenuFlyout's look; the tabs, as the Pivot's headers without its swipe; disclosure and navigation; the dates; the
 errors under a TextBox, a PasswordBox and a ComboBox; the notification cards, one of each kind; the refresh page at
 rest (the ring shows only in a pull or a refresh); the PipsPager; a table of songs, its selected row below the
-fold; and a DataGrid of songs, from its own package, its selected row below the fold too. The dates page follows the day it is drawn (today outlined, a day beside it selected), so its pictures change by
+fold; a DataGrid of songs, from its own package, its selected row below the fold too; and a ColorView on the phone's accents, from its own package, its selected swatch below the fold. The dates page follows the day it is drawn (today outlined, a day beside it selected), so its pictures change by
 the day.
 
 <p>
@@ -237,6 +237,10 @@ the day.
 <p>
 <img src="docs/preview/dark__plain-data-grid.png" width="270" alt="Plain data grid: a DataGrid of songs in four columns, dark">
 <img src="docs/preview/light__plain-data-grid.png" width="270" alt="Plain data grid, light">
+</p>
+<p>
+<img src="docs/preview/dark__plain-color-picker.png" width="270" alt="Plain color picker: a ColorView on the phone's twenty accents, dark">
+<img src="docs/preview/light__plain-color-picker.png" width="270" alt="Plain color picker, light">
 </p>
 
 ## Not shown

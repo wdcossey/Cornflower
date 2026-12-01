@@ -106,6 +106,7 @@ src/Cornflower.Themes.Wp81/         exists          era 1: tokens and ControlThe
   Fonts/                            exists          Selawik 1.01: Selawik/ (Light, Regular, Semibold, Bold) and SelawikSemilight/
   Wp81Theme.cs                      exists          the class an app installs
 src/Cornflower.Themes.Wp81.DataGrid/ exists        plain themes for Avalonia.Controls.DataGrid (ADR 0007, #243), an assembly of its own, not in the umbrella: Wp81DataGridTheme, installed after Wp81Theme
+src/Cornflower.Themes.Wp81.ColorPicker/ exists     plain themes for Avalonia.Controls.ColorPicker (ADR 0007, #244), an assembly of its own, not in the umbrella: Wp81ColorPickerTheme, installed after Wp81Theme
 src/Cornflower/                     exists, no code the umbrella package
 src/Cornflower.Fonts.Noto/          planned         the optional fallback font package
 tests/Cornflower.Tests/             exists          Avalonia.Headless with Skia and xunit v3: harness, discovery, spikes, fonts, tokens, glyphs, controls, behaviours, sample, performance, tools, completeness, repository guards
