@@ -228,9 +228,14 @@ public class DataGridEditTests
     public void Back_In_A_Grid_Without_The_Behaviour_Is_The_Pages()
     {
         var grid = Grid();
-        PlainCellEdit.SetIsEnabled(grid, false);
         var (scene, nav, page) = OnASecondPage(grid);
         using var _ = scene;
+        // Turned off once the themes are made: PlainCellEdit's Back handler, a class handler, is added as its type is
+        // first used, and run after Wp81's (the keyboard pan's), which the themes add first. Used before any Wp81Theme
+        // was made, it ran first for the rest of the test process, and a later test's Back from a focused TextBox
+        // in a grid was the grid's, not the keyboard pan's.
+        PlainCellEdit.SetIsEnabled(grid, false);
+        Assert.False(PlainCellEdit.GetIsEnabled(grid));
         Current(grid, 1, 1);
         grid.Focus();
         Assert.True(grid.BeginEdit());
