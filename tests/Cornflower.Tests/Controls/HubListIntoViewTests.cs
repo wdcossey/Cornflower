@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Cornflower.Controls;
@@ -168,6 +169,45 @@ public class HubListIntoViewTests
         page.Settle();
 
         Assert.Equal(HubReadings.SectionWidth, page.Offset, 0.01);
+    }
+
+    // An arrow key is the keyboard too, though Avalonia's ListBox moves the focus with no method: the item it focuses
+    // brings its section.
+    [AvaloniaTheory]
+    [MemberData(nameof(Themes))]
+    public void An_Item_An_Arrow_Key_Focuses_Brings_The_Section(string theme)
+    {
+        using var page = new Page(theme, firstHeight: Scene.ReferenceHeight, selected: -1);
+        page.Item(0).Focus();
+        page.Settle();
+        Assert.Equal(0, page.Offset, 0.01);
+
+        var (key, physical) = theme == "Wp81GridViewTheme" ? (Key.Right, PhysicalKey.ArrowRight) : (Key.Down, PhysicalKey.ArrowDown);
+        page.Window.KeyPress(key, RawInputModifiers.None, physical, null);
+        page.Window.KeyRelease(key, RawInputModifiers.None, physical, null);
+        page.Settle();
+
+        Assert.Same(page.Item(1), page.Window.FocusManager!.GetFocusedElement());
+        Assert.Equal(HubReadings.SectionWidth, page.Offset, 0.01);
+    }
+
+    // A press focuses the item, and its request stays in the list as the page's does (#229): a press on an item in the
+    // second section, where it peeks in, leaves the Hub on its first. The phone's Hub under a press wasn't read.
+    [AvaloniaTheory]
+    [MemberData(nameof(Themes))]
+    public void A_Press_On_An_Item_Where_The_Section_Peeks_In_Leaves_The_Hub_On_Its_First_Section(string theme)
+    {
+        using var page = new Page(theme, firstHeight: Scene.ReferenceHeight, selected: -1,
+            item: s => new Border { Width = 300, Height = 60, Background = Brushes.Transparent, Child = new TextBlock { Text = s } });
+        var at = page.Item(0).TranslatePoint(new Point(10, 10), page.Window)!.Value;
+        Assert.InRange(at.X, 405, Scene.ReferenceWidth);                     // on screen, in the second section's edge
+
+        page.Window.MouseDown(at, MouseButton.Left);
+        page.Window.MouseUp(at, MouseButton.Left);
+        page.Settle();
+
+        Assert.Same(page.Item(0), page.Window.FocusManager!.GetFocusedElement());
+        Assert.Equal(0, page.Offset, 0.01);
     }
 
     // An item focused from code is brought into view in the list alone, as the phone's Programmatic brings nothing.

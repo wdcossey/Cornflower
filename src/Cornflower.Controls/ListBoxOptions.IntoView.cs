@@ -15,7 +15,7 @@ public static partial class ListBoxOptions
     /// <summary>
     /// Whether the list's bring-into-view of one of its items stops at the list, as on Windows Phone 8.1, where
     /// Avalonia's goes on through every ScrollViewer round it. Off by default; the Wp81 list themes (ListView, ListBox,
-    /// GridView) turn it on.
+    /// GridView) turn it on, and so do the plain PipsPager's pips and TableView.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -34,6 +34,12 @@ public static partial class ListBoxOptions
     /// focused from code (<c>Focus()</c>) or by a press is brought into view in the list alone: the phone's
     /// <c>FocusState.Programmatic</c> brings nothing into view. What stays Avalonia's, in the list itself: it scrolls to
     /// a selection at load, and to one set in code with no focus in it, where the phone's list doesn't move.
+    /// </para>
+    /// <para>
+    /// A <see cref="Hub"/> round the list, which hears handled requests, leaves such a request alone too, whether the
+    /// list stopped it or its own ScrollViewer took it (#230): the selection, <c>ScrollIntoView</c>, an item's own
+    /// <c>BringIntoView</c> and an item's focus from code or a press leave the Hub where it is, and an item the
+    /// keyboard focuses brings its section. To show a list's section, use <see cref="Hub.ScrollToSection"/>.
     /// </para>
     /// </remarks>
     public static readonly AttachedProperty<bool> KeepsScrollInListProperty =
