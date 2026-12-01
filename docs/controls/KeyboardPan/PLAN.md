@@ -91,6 +91,19 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   keyboard comes up, changes or goes (so a keyboard that grows shorter brings the page down with it). As the focus
   comes to or leaves a box (once the focus has settled) it changes the move the least, so a box already in view
   leaves the page where it is. The box the page moved for leaving the window brings the page back.
+- **A change the pane doesn't report** (#232). Android raises `StateChanged` only as the keyboard's insets start to
+  animate (Avalonia 12.1.4's `AndroidInsetsManager.OnStart`), and works `OccludedRect` out from the window's insets and
+  client size whenever it is read. A rotation with the keyboard up, or Gboard growing (its emoji panel, its suggestions
+  strip), changes the insets with no new state change: Avalonia raises the insets manager's `SafeAreaChanged`, and on
+  a rotation `ClientSize` changes, maybe after the insets. On either, `PaneKeyboard` reads the pane again, once, at
+  `DispatcherPriority.Normal` (ahead of the next frame, and after Avalonia has set the pane's state, which it sets
+  just after raising `SafeAreaChanged`); if the keyboard is found up or down, or covering another rect, it lays the
+  window out (a rotation lays the boxes out anew) and reports a change, so the page is panned afresh and the list hung
+  again. A re-read **slides** as any other change of the keyboard does (`KeyboardPanSlide`), from where the page is:
+  Android animates the keyboard's own change of height, and a rotation lays the whole window out anew, so a jump would
+  be the one motion here that doesn't follow the keyboard. The same read places the list right when the insets come
+  before the pane's change: the list placed as the insets changed read the old state, and the read, ahead of the
+  frame, finds the new one. Not checked on a device yet.
 - **The slide** runs on `CornflowerClock`'s frames, so tests step it. `CornflowerConfig.KeyboardPanSlide` (300 ms)
   is the time up, two thirds of it down; 0 or less, or `CornflowerConfig.Animated` off, and the page jumps. It is a
   time of its own: `MotionSpeed` and the areas' speeds don't scale it. Where the page goes (`ShiftOf`) is worked out
