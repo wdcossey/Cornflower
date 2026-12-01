@@ -1,8 +1,11 @@
 // Writes the SHA-256 of every Microsoft file in the reference folder, one per line, for the repository guard test
 // (tests/Cornflower.Tests/Repository/). Hashes and file names only: no content. It only reads the folder.
 //
-//   dotnet run tools/guard/hash-reference.cs -- <reference folder> > tests/Cornflower.Tests/Repository/microsoft-sha256.txt
+//   dotnet run tools/guard/hash-reference.cs -- <reference folder> tests/Cornflower.Tests/Repository/microsoft-sha256.txt
 //   dotnet run tools/guard/hash-reference.cs -- --self-test
+//
+// It writes the list file itself, rather than to a redirected stdout, which `dotnet run`'s own messages (a first-run banner,
+// a failed build) could reach; with no list file it writes to stdout. It refuses a list file inside the reference folder.
 //
 // Everything under the folder is Microsoft's, or decompiled or converted from Microsoft's files, except our own output,
 // listed in Ours: the reference app's runs (refapp/), our screenshots (vm-extras/captures/, screens-*/, grab-test-*/), the
@@ -30,9 +33,9 @@ using System.Text.RegularExpressions;
 
 if (args is ["--self-test"]) return SelfTest();
 
-if (args.Length != 1 || args[0].StartsWith("--"))
+if (args.Length is < 1 or > 2 || args[0].StartsWith("--"))
 {
-    Console.Error.WriteLine("Usage: dotnet run tools/guard/hash-reference.cs -- <reference folder>");
+    Console.Error.WriteLine("Usage: dotnet run tools/guard/hash-reference.cs -- <reference folder> [list file]");
     Console.Error.WriteLine("       dotnet run tools/guard/hash-reference.cs -- --self-test");
     return 1;
 }
@@ -43,9 +46,46 @@ if (!Directory.Exists(args[0]))
     return 1;
 }
 
-using (var stdout = Console.OpenStandardOutput())
-    stdout.Write(Encoding.UTF8.GetBytes(HashList(args[0])));
+if (args.Length == 2 && Inside(args[1], args[0]))
+{
+    Console.Error.WriteLine($"{args[1]}: inside the reference folder, which this tool only reads");
+    return 1;
+}
+
+var list = Encoding.UTF8.GetBytes(HashList(args[0]));
+if (args.Length == 2)
+{
+    File.WriteAllBytes(args[1], list);
+}
+else
+{
+    using var stdout = Console.OpenStandardOutput();
+    stdout.Write(list);
+}
 return 0;
+
+// Whether the path is the folder or under it, links resolved, as far as they exist.
+static bool Inside(string path, string folder)
+{
+    // Each part of the full path in turn, a link replaced by its target, worked out the same way.
+    static string Real(string path)
+    {
+        var full = Path.GetFullPath(path);
+        var real = Path.GetPathRoot(full)!;
+        foreach (var part in full[real.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var next = Path.Combine(real, part);
+            FileSystemInfo info = Directory.Exists(next) ? new DirectoryInfo(next) : new FileInfo(next);
+            var target = info.Exists ? info.ResolveLinkTarget(returnFinalTarget: true) : null;
+            real = target is null ? next : Real(target.FullName);
+        }
+        return Path.TrimEndingDirectorySeparator(real);
+    }
+
+    var (file, root) = (Real(path), Real(folder));
+    var comparison = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+    return file.Equals(root, comparison) || file.StartsWith(root + Path.DirectorySeparatorChar, comparison);
+}
 
 // The list's text: three lines of header, then each distinct hash and the name of the first file that gave it, by hash.
 static string HashList(string root)
@@ -116,7 +156,7 @@ static byte[]? TextForm(byte[] bytes)
 // `--self-test`: TextForm on the shared cases, then the whole list on a folder made in the temp folder, against the list
 // hash-reference.js wrote for the same folder (a top-level note, each kind of our own output, a manifest one level too deep
 // to be ours, an empty file, a BOM alone, a CRLF file under two names in folders whose ordinal and case-blind orders differ,
-// and a binary file), and the order of the walk itself.
+// and a binary file), the order of the walk itself, and that a list file inside the folder, through a link too, is refused.
 static int SelfTest()
 {
     var failures = 0;
@@ -183,6 +223,29 @@ static int SelfTest()
             "vm-extras/sdk/generic.xaml",
         ];
         Check(Walk(root, "").Select(file => file.Relative).SequenceEqual(walked), "the walk goes depth first, in ordinal order");
+
+        var outside = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName(), "list.txt");
+        Check(Inside(Path.Combine(root.FullName, "flash", "list.txt"), root.FullName)
+            && Inside(Path.Combine(root.FullName, "new", "list.txt"), root.FullName)
+            && Inside(root.FullName, root.FullName)
+            && !Inside(outside, root.FullName)
+            && !Inside(root.FullName + "-list.txt", root.FullName),
+            "a list file inside the reference folder is refused, and only one inside");
+        if (!OperatingSystem.IsWindows())
+        {
+            var link = Path.Combine(root.Parent!.FullName, root.Name + "-link");
+            Directory.CreateSymbolicLink(link, root.FullName);
+            try
+            {
+                Check(Inside(Path.Combine(link, "flash", "list.txt"), root.FullName)
+                    && Inside(Path.Combine(root.FullName, "flash", "list.txt"), link),
+                    "a list file inside it through a link is refused");
+            }
+            finally
+            {
+                File.Delete(link);
+            }
+        }
 
         const string expected =
             "# SHA-256 of the Microsoft files in the reference folder (pulled from the VM or an emulator image, or decompiled or\n"
