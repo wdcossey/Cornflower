@@ -1,7 +1,22 @@
 <Project>
 
+  <!--
+    Target frameworks. The libraries, every project under src/, build for net8.0, net9.0, net10.0 and net11.0, so a
+    package has an assembly for each. net8.0 and net9.0 went out of support in November 2026 and will be dropped in a
+    later release (docs/RELEASING.md). CheckEolTargetFramework is off: SDK 11.0.100 doesn't warn about them yet, but a
+    later SDK will (NETSDK1138), and a warning is an error here. Everything else (the sample, the tests, the tools)
+    builds for net10.0 unless its project says otherwise. Keep CornflowerLibraryFrameworks literal and unconditional:
+    tools/pack/check-packages.cs reads it from this file.
+  -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <CornflowerLibraryFrameworks>net8.0;net9.0;net10.0;net11.0</CornflowerLibraryFrameworks>
+    <CornflowerIsLibrary>$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))</CornflowerIsLibrary>
+    <TargetFrameworks Condition="'$(CornflowerIsLibrary)' == 'true'">$(CornflowerLibraryFrameworks)</TargetFrameworks>
+    <TargetFramework Condition="'$(CornflowerIsLibrary)' != 'true'">net10.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

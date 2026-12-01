@@ -15,6 +15,13 @@ Five libraries pack, and nothing else:
 | `Cornflower.Themes.Wp81.DataGrid` | `Cornflower.Themes.Wp81` at exactly its own version, Avalonia and `Avalonia.Controls.DataGrid` |
 | `Cornflower.Themes.Wp81.ColorPicker` | `Cornflower.Themes.Wp81` at exactly its own version, Avalonia and `Avalonia.Controls.ColorPicker` |
 
+Each package holds an assembly for each of `net8.0`, `net9.0`, `net10.0` and `net11.0` (`CornflowerLibraryFrameworks` in
+`Directory.Build.props`, which every project under `src/` builds for), and lists its dependencies once for each. .NET 8
+and 9 went out of support in November 2026; they stay while apps still on them can take Cornflower, and a later release
+drops them, a minor version's change before `1.0.0`. Dropping one is that property's line and nothing else:
+`tools/pack/check-packages.cs` reads it, so the check follows. The SDK's warning about an out-of-support framework (NETSDK1138) is
+off (`CheckEolTargetFramework`): SDK 11.0.100 doesn't give it for them yet, a later one will, and warnings are errors.
+
 A project packs only if its csproj says `IsPackable` true: `Directory.Build.props` makes false the default, so no tool,
 sample or test becomes a package.
 

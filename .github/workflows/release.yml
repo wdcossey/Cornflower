@@ -40,7 +40,10 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          # SDK 11 (global.json) builds; the tests and tools run on .NET 10's runtime, which the SDK 10 install brings.
+          dotnet-version: |
+            10.0.x
+            11.0.x
 
       # Refuses, before the build, a tag that isn't v and the version (as the packages are named) or isn't on main. Refs
       # reach the script through env, never written into it.
@@ -127,7 +130,7 @@ jobs:
     steps:
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - uses: actions/download-artifact@v8
         with:

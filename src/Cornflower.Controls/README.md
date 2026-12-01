@@ -17,7 +17,7 @@ dotnet add package Cornflower.Controls --prerelease
 
 The icons are [Lucide](https://lucide.dev/)'s (ISC; the ones Lucide took from Feather, MIT), packed with their licence.
 
-Targets .NET 8 and Avalonia 12.
+Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
 ## Status
 

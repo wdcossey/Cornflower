@@ -19,8 +19,8 @@
 //
 // `--self-test` checks, on real processes, what a timeout kills (see KillStrays and SelfTest below).
 
-// The repo's Directory.Build.props sets net8.0 for the libraries, which a file-based app would take too; the SDK global.json pins
-// is 10, so build for its runtime. Its other settings hold here: nullable, warnings as errors.
+// The repo's Directory.Build.props gives a project outside src/ net10.0; say so here too, so the tool runs on that runtime
+// whatever the props say. Their other settings hold here: nullable, warnings as errors.
 #:property TargetFramework=net10.0
 
 using System.Diagnostics;
