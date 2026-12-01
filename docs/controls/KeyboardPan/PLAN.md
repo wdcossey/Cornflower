@@ -78,7 +78,9 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   2 over 300 ms; down, ease-in 3.5 over 200 ms, fitted to the recording's frames, which are too far apart for more.
   It starts as the keyboard's change is reported, as the fit puts the phone's start with the keyboard's (the first
   moved frame ~32 ms in), so no delay is added. A change midway slides from where the page is.
-- **A box in a ScrollViewer moves with the page**, as #205 read: the ScrollViewer is not scrolled.
+- **A box in a ScrollViewer moves with the page**, as #205 read: the ScrollViewer is not scrolled. One exception, not
+  read on the phone (#232): a caret's line the ScrollViewer cuts off, which no move of the page can show, is first
+  scrolled back into its view after a rotation, the least scroll (see "How it works").
 - **Landscape** is the same rule with the keyboard Avalonia reports.
 
 ## How it works
@@ -107,8 +109,23 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   as gone, and the focus with it, as a rotation's insets might show it hidden for a moment. The same read places the
   list again when the insets come before the pane's change: the list placed as the insets changed read the old state,
   and the read, ahead of the frame, finds the new one. A list that placement closed for want of room (a rotation read
-  against the old keyboard) stays closed: that was so before, and is unchecked on a device. Not checked on a device
-  yet.
+  against the old keyboard) stays closed: that was so before, and is unchecked on a device.
+- **A rotation lays the page out anew** (#232, after the Pixel's check of the above). The pan also works the move
+  out afresh on the window's own `ClientSize` change, once, posted at `DispatcherPriority.Normal`. The new size is
+  laid out by then because `TopLevel.HandleResized` runs a layout pass as it sets it (the post itself runs ahead of
+  the render pass's layout). A rotation whose insets have already told the keyboard's new rect changes nothing the
+  keyboard tells, and the page would stay moved for the box where the old size had it.
+- **A box its ScrollViewer cuts off** (#232). The Pixel's `textbox` page, its `message` box focused and the phone
+  turned with the keyboard up: the page went up its 290 for the caret, worked out right from the landscape layout and
+  the landscape keyboard, and the box stayed out of sight, as the landscape view is shorter and left the box below
+  the page's ScrollViewer's view. The move takes the ScrollViewer with it, so it can't show what the ScrollViewer cuts
+  off. So on a new client size, with the keyboard up, before the move is worked out, every ScrollViewer round the box
+  that cuts the caret's line off below (an AutoSuggestBox's, its box) scrolls down the least that brings the line's
+  bottom to its view's foot, from the innermost out, each laid out before the next is read. Only then: a keyboard's
+  or the focus's change scrolls nothing, so a page the user scrolled stays where they put it, and a line in view
+  scrolls nothing, so #200's and #205's reads (a box in view moves with the page, the scroll stays) hold. The offsets
+  are set by the pan, not through Avalonia's `BringIntoView`, which the first ScrollViewer that scrolls takes (an
+  outer one would stay) and which a Hub turns into a move to the box's section.
 - **The slide** runs on `CornflowerClock`'s frames, so tests step it. `CornflowerConfig.KeyboardPanSlide` (300 ms)
   is the time up, two thirds of it down; 0 or less, or `CornflowerConfig.Animated` off, and the page jumps. It is a
   time of its own: `MotionSpeed` and the areas' speeds don't scale it. Where the page goes (`ShiftOf`) is worked out
@@ -170,6 +187,10 @@ numbers are #150's and #200's, its motion #205's.
 - The moved page is cut at the safe area's top; what the move leaves bare shows the page's background.
 - The focus moving to another box moves the page the least; off every box, the page comes back.
 - A box at the end of a ScrollViewer moves with the page; the scroll stays.
+- A rotation with the keyboard up that leaves the box below its ScrollViewer's view scrolls the least that brings the
+  caret's line into it, and the page moves for the rest, the line at the landscape keyboard's top: the insets first,
+  or the size first (#232). The caret's line of a box taller than the view, not the box's top, is brought in; each
+  ScrollViewer that cuts the line off scrolls, an outer one too; a keyboard's change leaves a page the user scrolled.
 - A box in an overlay popup moves nothing. (A popup that is a window of its own the headless platform never makes,
   so that guard has no test.)
 - A keyboard over none of the window (Windows' touch keyboard beside it) moves nothing.
@@ -195,13 +216,15 @@ numbers are #150's and #200's, its motion #205's.
   to rise is sized for where it ends.
 
 `tests/Cornflower.Tests/Sample/TextBoxPageTests.cs`: the TextBox page's last box, scrolled to and tapped, moves up over
-the keyboard and back.
+the keyboard and back; and the Pixel's steps for #232: the `message` box focused, the keyboard up, the window turned,
+and the caret's line in the page's view at the landscape keyboard's top.
 
 ## Left out, with reasons
 
 - **Moving again while the box grows or the caret moves** (a many-line box gaining a line, or the caret going down a
-  line, with the keyboard up), or as the window is laid out anew with the keyboard's rect the same. The move is worked
-  out on the keyboard's and the focus's changes only, a change the pane doesn't report (a rotation, a keyboard that
-  grows: #232) counted as the keyboard's.
-- **Scrolling a ScrollViewer instead.** See above. If a read shows the phone scrolls, the pan would scroll the nearest
-  ScrollViewer first and move the page only for what is left.
+  line, with the keyboard up), or as the page is laid out anew for any reason but a new client size. The move is
+  worked out on the keyboard's, the focus's and the client size's changes only, a change the pane doesn't report (a
+  rotation, a keyboard that grows: #232) counted as the keyboard's.
+- **Scrolling a ScrollViewer instead.** See above. A ScrollViewer scrolls only for a part it cuts off (#232). If a
+  read shows the phone scrolls for a box in view too, the pan would scroll the nearest ScrollViewer first and move the
+  page only for what is left.

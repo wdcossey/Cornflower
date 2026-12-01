@@ -281,6 +281,113 @@ public class KeyboardPanTests
         }
     }
 
+    // A rotation with the keyboard up that leaves the box below its ScrollViewer's shorter view (#232, the Pixel's
+    // `textbox` page: the page went up its 290 for the caret, and the box stayed cut off below the view, the move taking
+    // the ScrollViewer with it): the ScrollViewer scrolls the least that brings the caret's line into its view, and the
+    // page moves for what is left, the line at the keyboard's top. In either order: the insets first, or the size.
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_Rotation_That_Leaves_The_Box_Below_Its_ScrollViewers_View_Scrolls_It_Back(bool insetsFirst)
+    {
+        ScrollViewer? scroll = null;
+        using var page = new Page(wrap: c => scroll = new ScrollViewer { Content = c }, tops: 500);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        Assert.Equal(0, scroll!.Offset.Y);
+        var landscape = new Rect(0, 200, 800, 250);
+
+        if (insetsFirst)
+            page.KeyboardFake.Cover(landscape);
+        page.Window.Width = 800;
+        page.Window.Height = 450;
+        Dispatcher.UIThread.RunJobs();
+        if (!insetsFirst)
+        {
+            page.KeyboardFake.Cover(landscape);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        // In the ScrollViewer's view, the least scroll: the caret's line at the view's foot, within a raw pixel (the
+        // offset is laid out on the pixel grid).
+        Assert.Equal(scroll.Viewport.Height, CaretBottomIn(box, scroll), 1 / 2.4);
+        Assert.True(scroll.Offset.Y > 0, "the ScrollViewer didn't scroll");
+        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+    }
+
+    // The caret's line, not the box from its top: a box of many lines, the caret on its last, taller than the landscape
+    // view from its top down to the caret, still has the caret's line in the view (#232's review).
+    [AvaloniaFact]
+    public void A_Rotation_Brings_The_Caret_Line_Of_A_Tall_Box_Into_The_View()
+    {
+        ScrollViewer? scroll = null;
+        using var page = new Page(wrap: c => scroll = new ScrollViewer { Content = c }, tops: 100);
+        var box = page.Boxes[0];
+        box.AcceptsReturn = true;
+        box.Text = string.Join("\n", Enumerable.Range(1, 20).Select(n => $"line {n}"));
+        Dispatcher.UIThread.RunJobs();
+        page.Tap(box);
+        box.CaretIndex = box.Text.Length;
+        Dispatcher.UIThread.RunJobs();
+
+        page.KeyboardFake.Cover(new Rect(0, 200, 800, 250));
+        page.Window.Width = 800;
+        page.Window.Height = 450;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.Bounds.Height > 450, "the box is taller than the view");
+        Assert.Equal(scroll!.Viewport.Height, CaretBottomIn(box, scroll), 1 / 2.4);
+    }
+
+    // Every ScrollViewer round the box that cuts its caret's line off scrolls, not the first alone: the inner one's view
+    // and the page's are both shorter in landscape (the inner one laid out shorter, below a band, as a page might), and
+    // each cuts the line off in turn.
+    [AvaloniaFact]
+    public void A_Rotation_Scrolls_Each_ScrollViewer_That_Cuts_The_Line_Off()
+    {
+        ScrollViewer? outer = null, inner = null;
+        var band = new Border();
+        using var page = new Page(wrap: c => outer = new ScrollViewer
+        {
+            Content = new StackPanel { Children = { band, (inner = new ScrollViewer { Height = 800, Content = c }) } },
+        }, tops: 500);
+        var box = page.Boxes[0];
+        page.Tap(box);
+
+        page.KeyboardFake.Cover(new Rect(0, 200, 800, 250));
+        band.Height = 200;
+        inner!.Height = 400;
+        page.Window.Width = 800;
+        page.Window.Height = 450;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(inner.Offset.Y > 0, "the inner ScrollViewer didn't scroll");
+        Assert.True(outer!.Offset.Y > 0, "the page's ScrollViewer didn't scroll");
+        Assert.Equal(inner.Viewport.Height, CaretBottomIn(box, inner), 1 / 2.4);
+        Assert.Equal(outer.Viewport.Height, CaretBottomIn(box, outer), 1 / 2.4);
+        Assert.Equal(200, page.CaretBottom(box), 0.01);
+    }
+
+    // A keyboard's change scrolls nothing: a page the user scrolled with the keyboard up stays where they put it (#205:
+    // the ScrollViewer is not scrolled; only a new client size scrolls, #232).
+    [AvaloniaFact]
+    public void A_Keyboard_Change_Leaves_A_Page_The_User_Scrolled()
+    {
+        ScrollViewer? scroll = null;
+        using var page = new Page(wrap: c => scroll = new ScrollViewer { Content = c }, tops: 850);
+        page.Tap(page.Boxes[0]);
+        Assert.True(scroll!.Offset.Y > 0, "the focus brought the box into view");
+        // The page scrolled back to its top, the box below the view.
+        scroll.Offset = new Vector(0, 0);
+        Dispatcher.UIThread.RunJobs();
+
+        page.KeyboardFake.Cover(new Rect(0, 400, 450, 400));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(0, scroll.Offset.Y, 0.01);
+    }
+
     // A box whose bottom the keyboard covers but whose caret it doesn't stays (#200: what moves is the least that shows
     // the caret).
     [AvaloniaFact]
