@@ -1,13 +1,15 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Cornflower.Controls;
 
 namespace Cornflower.Themes.Wp81.DataGrid;
 
 /// <summary>
-/// A cell's edit on a phone (#290). Turned on by the plain grid's theme, two things:
+/// A cell's edit on a phone (#290, #297). Turned on by the plain grid's theme, three things:
 /// <para><b>A tap that starts an edit leaves the edit's box focused.</b> DataGrid starts an edit as a press on the
 /// current cell comes in, swaps the cell's text for its editing element and focuses that from code. For a mouse,
 /// Avalonia focuses what a press lands on before the press reaches the cell, so the box keeps the focus; for a touch or
@@ -18,6 +20,16 @@ namespace Cornflower.Themes.Wp81.DataGrid;
 /// focused: the release's focus stays where the edit put it, and the keyboard stays up, as for a tap on any
 /// TextBox. (Under a mouse the release focuses nothing, so that capture changes nothing there.) An edit started from
 /// the keyboard or code is left alone.</para>
+/// <para><b>The row an edit starts in stands still.</b> The row's tilt (the plain row's press) is put at rest as the
+/// edit starts, so a tap that edits a cell doesn't tilt its row, as a tap on a TextBox tilts nothing. The keyboard comes
+/// up with the box's focus while the press's tilt would still be showing, and Wp81's keyboard pan reads the box's place
+/// as the keyboard comes, through the tilt, which sinks the row towards its middle: once the tilt had eased back, the
+/// box was lower than the pan had moved the page for, and its caret's line ended cut by the keyboard's top (#297). Put
+/// at rest by turning the tilt off and on again, at animation priority over the theme's and an app's values, so they
+/// stand after; the next press tilts the row again. Only for an edit whose focused element is a TextBox, which the
+/// keyboard comes up for: a check box's edit, or a template column's picker, raises no keyboard and keeps the
+/// press's tilt, the only sign of the press there. An edit started from the keyboard or code has no press, and a row
+/// still returning from an earlier tap is put at rest too.</para>
 /// <para><b>Back while a cell is edited ends the edit and is taken.</b> Back while a TextBox of Wp81's has the focus is
 /// already taken by Wp81's keyboard pan, which takes the box's focus: DataGrid then commits a bound column's edit, as
 /// for any focus leaving the grid, and this commits a template column's, which DataGrid leaves open. Back while the edit is in progress with the focus elsewhere in the grid (a template column's
@@ -28,7 +40,7 @@ namespace Cornflower.Themes.Wp81.DataGrid;
 /// </summary>
 internal static class PlainCellEdit
 {
-    /// <summary>Set by a theme: a tap's edit keeps its focus, and Back while editing ends the edit.</summary>
+    /// <summary>Set by a theme: a tap's edit keeps its focus, its row stands still, and Back while editing ends the edit.</summary>
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<Avalonia.Controls.DataGrid, bool>("IsEnabled", typeof(PlainCellEdit));
 
@@ -53,12 +65,23 @@ internal static class PlainCellEdit
 
     private static void OnPreparingCellForEdit(object? sender, DataGridPreparingCellForEditEventArgs e)
     {
+        // The row at rest, at once: in a press, before a frame shows it tilted. Only for an edit in a text box, which
+        // the keyboard comes up for; a check box's edit, or a picker's, keeps the press's tilt.
+        if (Tilt.GetIsEnabled(e.Row) && EditsText(e))
+            e.Row.SetValue(Tilt.IsEnabledProperty, false, BindingPriority.Animation)?.Dispose();
         // The press goes on in what the edit focused (the TextBox; the cell, which DataGrid focuses first, for an
         // element that takes no focus).
         if (e.EditingEventArgs is PointerPressedEventArgs press
             && TopLevel.GetTopLevel(e.EditingElement)?.FocusManager?.GetFocusedElement() is { } focused)
             press.Pointer.Capture(focused);
     }
+
+    /// <summary>
+    /// Whether the edit is in a text box: whether what the edit focused (DataGrid focuses the editing element, or the
+    /// cell for one that takes no focus) is a TextBox, the one thing the keyboard comes up for and the pan moves for.
+    /// </summary>
+    private static bool EditsText(DataGridPreparingCellForEditEventArgs e) =>
+        TopLevel.GetTopLevel(e.EditingElement)?.FocusManager?.GetFocusedElement() is TextBox;
 
     private static void OnBackRequested(TopLevel top, RoutedEventArgs e)
     {

@@ -17,7 +17,8 @@
     TextStyleLargeFontSize, 18.14), set on the row, as the table's row sets it.
 
     The press is the tilt (rule 7: a row is item-sized), on PART_Root (Tilt.IsTarget) inside PART_Row, which stays
-    untilted and takes the finger across the row, with no fill. Not on the cells presenter: DataGrid moves the frozen
+    untilted and takes the finger across the row, with no fill. A press that starts an edit
+    in a TextBox leaves the row at rest (the grid's PlainCellEdit, #297). Not on the cells presenter: DataGrid moves the frozen
     parts (the row header and the cells presenter) by a RenderTransform of its own as the grid scrolls sideways.
     Selected, the row's text is PhoneAccentBrush (rule 3: a selected item's text, as the phone's list shows a
     selection), with no fill: Simple's fills it. Disabled, PhoneDisabledBrush. Invalid, nothing (Simple draws nothing either). No pointer-over look, as

@@ -34,7 +34,8 @@
     Simple's is 2 in a border's colour. No motion of its own (rule 8).
 
     An edit on a phone (#290, PlainCellEdit): a touch or pen tap that starts an edit leaves the edit's TextBox focused
-    after the release, so the keyboard comes up, and Back while a cell is edited ends the edit and stays on the page.
+    after the release, so the keyboard comes up; the row an edit in a TextBox starts in is put at rest at once, so the keyboard pan
+    reads the box's place untilted (#297); and Back while a cell is edited ends the edit and stays on the page.
   -->
   <ControlTheme x:Key="{x:Type DataGrid}" TargetType="DataGrid">
     <Setter Property="Background" Value="Transparent" />

@@ -11,6 +11,7 @@ using Avalonia.Styling;
 using Avalonia.Themes.Simple;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Cornflower.Controls;
 using Cornflower.Themes.Wp81;
 using Cornflower.Themes.Wp81.DataGrid;
 
@@ -114,7 +115,8 @@ public class DataGridEditTests
         Assert.Equal("renamed", Items(grid)[1].Name);
     }
 
-    // A tap on the current row's check box toggles it once, as a press does (DataGridCheckBoxColumn's rule).
+    // A tap on the current row's check box toggles it once, as a press does (DataGridCheckBoxColumn's rule). Its row
+    // tilts, as for any press: only an edit in a text box puts the row at rest (#297).
     [AvaloniaFact]
     public void A_Tap_On_The_Current_Check_Box_Toggles_It_Once()
     {
@@ -123,7 +125,9 @@ public class DataGridEditTests
         Current(grid, 1, 1);
 
         var at = Centre(scene, Cell(grid, 1, 1));
-        TouchUp(scene, TouchDown(scene, at), at);
+        var touch = TouchDown(scene, at);
+        Assert.NotEqual(TiltState.Rest, Tilt.Current(grid.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.IsVisible && r.Index == 1)));
+        TouchUp(scene, touch, at);
 
         var box = Assert.IsType<CheckBox>(Cell(grid, 1, 1).Content);
         Assert.True(box.IsChecked);
@@ -227,9 +231,14 @@ public class DataGridEditTests
     public void Back_In_A_Grid_Without_The_Behaviour_Is_The_Pages()
     {
         var grid = Grid();
-        PlainCellEdit.SetIsEnabled(grid, false);
         var (scene, nav, page) = OnASecondPage(grid);
         using var _ = scene;
+        // Turned off once the themes are made: PlainCellEdit's Back handler, a class handler, is added as its type is
+        // first used, and run after Wp81's (the keyboard pan's), which the themes add first. Used before any Wp81Theme
+        // was made, it ran first for the rest of the test process, and a later test's Back from a focused TextBox
+        // in a grid was the grid's, not the keyboard pan's.
+        PlainCellEdit.SetIsEnabled(grid, false);
+        Assert.False(PlainCellEdit.GetIsEnabled(grid));
         Current(grid, 1, 1);
         grid.Focus();
         Assert.True(grid.BeginEdit());
@@ -321,5 +330,70 @@ public class DataGridEditTests
 
         Back(scene);
         Assert.NotSame(page, nav.CurrentPage);
+    }
+
+    // #297: a tap that edits a cell low on the page, the keyboard coming up as the phone's does while the press's tilt
+    // would still be showing (its hold is 182.6 ms). The page moves until the box's caret line clears the keyboard's
+    // top, as for a page's own TextBox (#200), and it stays there: the row an edit starts in is put at rest at once,
+    // so the pan doesn't read the box's place through a tilt that then eases back and takes the box down under the
+    // keyboard (6.1 below its top here with the tilt).
+    [AvaloniaFact]
+    public void A_Tap_That_Edits_A_Cell_Under_The_Keyboard_Leaves_Its_Caret_Line_Above_It()
+    {
+        var keyboardOf = PhoneSuggestionList.KeyboardOf;
+        var keyboard = new AutoSuggestBoxTests.FakeKeyboard();
+        using var config = new ConfigScope();
+        CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
+        using var clock = new TestClock();
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
+        try
+        {
+            var grid = Grid();
+            using var scene = new Scene(new StackPanel { Children = { new Border { Height = 560 }, grid } }, themes: Themes);
+            Current(grid, 1, 0);
+            var root = Cell(grid, 1, 0).GetVisualAncestors().OfType<Avalonia.Controls.Primitives.DataGridFrozenGrid>().First(part => part.Name == "PART_Root");
+            Assert.True(Cell(grid, 1, 0).TranslatePoint(default, scene.Window)!.Value.Y > AutoSuggestBoxReadings.Keyboard.Top,
+                "the cell isn't under the keyboard");
+
+            var at = Centre(scene, Cell(grid, 1, 0));
+            TouchUp(scene, TouchDown(scene, at), at);
+            var box = Assert.IsType<TextBox>(Cell(grid, 1, 0).Content);
+            Assert.Same(box, Focused(scene));
+            Assert.Null(root.RenderTransform);
+            clock.At(100);
+            keyboard.Show(AutoSuggestBoxReadings.Keyboard);
+            Dispatcher.UIThread.RunJobs();
+            clock.At(1000);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Null(root.RenderTransform);
+            Assert.Equal(AutoSuggestBoxReadings.Keyboard.Top, Behaviours.KeyboardPanTests.CaretBottomIn(box, scene.Window), 0.01);
+        }
+        finally
+        {
+            PhoneSuggestionList.KeyboardOf = keyboardOf;
+        }
+    }
+
+    // The row is put at rest for the edit, not for good: the next press on it, in a cell that starts no edit, tilts it.
+    [AvaloniaFact]
+    public void The_Row_An_Edit_Started_In_Tilts_Again_At_The_Next_Press()
+    {
+        var grid = Grid(new DataGridTextColumn { Header = "artist", Width = new DataGridLength(90), Binding = new Binding(nameof(Item.Name)), IsReadOnly = true });
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 1, 0);
+        var at = Centre(scene, Cell(grid, 1, 0));
+        TouchUp(scene, TouchDown(scene, at), at);
+        Assert.IsType<TextBox>(Cell(grid, 1, 0).Content);
+        Assert.True(grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true));
+        Dispatcher.UIThread.RunJobs();
+
+        var row = grid.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.IsVisible && r.Index == 1);
+        Assert.Equal(TiltState.Rest, Tilt.Current(row));
+        var on = Centre(scene, Cell(grid, 1, 1));
+        var touch = TouchDown(scene, on);
+        Assert.IsNotType<TextBox>(Cell(grid, 1, 1).Content);
+        Assert.NotEqual(TiltState.Rest, Tilt.Current(row));
+        TouchUp(scene, touch, on);
     }
 }

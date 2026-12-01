@@ -58,7 +58,7 @@ Write the headers in lower case, as the phone's headers are: the theme shows the
 | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `Auto` |
 | `DropLocationIndicatorTemplate` | where a dragged column goes: a `CornflowerPlainLineWidth` (1.5) line in `PhoneAccentBrush` (Simple's is 2 in a border's colour) |
 | `PlainGridKeepsScroll.IsEnabled` | `True`: the focus a press gives the grid moves no `ScrollViewer` round it (below) |
-| `PlainCellEdit.IsEnabled` | `True`: a tap's edit keeps its focus, and Back while editing ends the edit (below) |
+| `PlainCellEdit.IsEnabled` | `True`: a tap's edit keeps its focus, its row stands still, and Back while editing ends the edit (below) |
 | `Template` | a border (the app's), the headers with the rule under them, the rows, two thin scroll bars |
 
 No border and no padding of its own (Simple's has a border): the page insets it. An app's `Padding` goes round the
@@ -92,6 +92,14 @@ presenter: so the release took the focus back from the box to the cell, and on A
 at once (#290). `PlainCellEdit` (internal) captures such a press to what the edit focused (any pointer's: under a mouse the release
 focuses nothing, so it changes nothing there), so the release leaves the
 focus there and the keyboard stays up, as for a tap on any `TextBox`.
+
+The row an edit starts in is put at rest as the edit starts, in the press, when the edit focused a `TextBox`, so a tap
+that edits a cell's text doesn't tilt its row, as a tap on a `TextBox` tilts nothing; the next press tilts it again. A
+check box's edit, which raises no keyboard, keeps the press's tilt. The keyboard comes up while the press's tilt
+would still be showing (its hold is 182.6 ms), and Wp81's keyboard pan reads the box's place as the keyboard comes:
+through the tilt, which sinks the row towards its middle, so once the tilt had eased back the box was lower than the
+page had moved for, and its caret's line ended cut by the keyboard's top (#297). Now the page stops with the box's
+caret line at the keyboard's top, as for a page's own `TextBox`.
 
 Back while the edit's `TextBox` has the focus is Wp81's keyboard pan's, as on any page: it takes the box's focus, and
 DataGrid commits a bound column's edit as the focus leaves the grid; a template column's, which DataGrid leaves open
