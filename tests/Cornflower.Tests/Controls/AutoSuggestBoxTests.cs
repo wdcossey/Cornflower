@@ -166,14 +166,13 @@ public class AutoSuggestBoxTests
         /// <summary>
         /// Android's order as the keyboard comes up (Avalonia 12.1.4's <c>AndroidInsetsManager.OnApplyWindowInsets</c>):
         /// the insets change, then the pane's state is set, with no change raised; the pane says so later, as its
-        /// animation starts.
+        /// animation starts. Runs no jobs: the test says which.
         /// </summary>
         public void InsetsBeforeState(Rect at)
         {
             OccludedRect = at;
             InsetsChanged?.Invoke(this, EventArgs.Empty);
             State = InputPaneState.Open;
-            Dispatcher.UIThread.RunJobs();
         }
 
         private void Say(InputPaneState state, Rect at)
@@ -372,6 +371,8 @@ public class AutoSuggestBoxTests
         Assert.Equal(Scene.ReferenceHeight - KeyboardGap - ListTop, stage.List.MaxHeight, 0.01);
 
         keyboard.InsetsBeforeState(Keyboard);
+        // The jobs that run before the next frame is drawn: the render pass's priority and above.
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.Render);
 
         Assert.Equal(Keyboard.Top - KeyboardGap - ListTop, stage.List.MaxHeight, 0.01);
     }
