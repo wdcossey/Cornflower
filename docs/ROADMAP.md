@@ -458,7 +458,7 @@ control.
 
 ## Releases
 
-- First alpha packaging: the five libraries pack at `0.0.1-alpha`, each Cornflower dependency exact, with READMEs, symbols and SourceLink, checked by CI ([RELEASING.md](RELEASING.md)); publishing is the maintainer's decision, not set up.
+- First alpha packaging: the five libraries pack at `0.0.1-alpha`, each Cornflower dependency exact, with READMEs, symbols and SourceLink, checked by CI ([RELEASING.md](RELEASING.md)). Publishing: a `v*` tag on main runs `release.yml`, which waits for the maintainer's approval in the `nuget` environment, pushes to nuget.org and makes a GitHub pre-release. Versions go 0.0.1-alpha, then 0.1.0-beta, then 1.0.0-rc. The first alpha follows the fixes for #297, #298 and #232.
 
 ## Order of eras
 

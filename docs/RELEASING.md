@@ -1,6 +1,7 @@
 # Releasing
 
-How Cornflower's packages are versioned, built and checked. Nothing here publishes a package.
+How Cornflower's packages are versioned, built, checked and published. Only a `v*` tag, approved by the maintainer,
+publishes anything.
 
 ## The packages
 
@@ -69,6 +70,7 @@ unless:
   commit it was built from;
 - each Cornflower dependency is an exact range at that version, and each package depends on just the Cornflower
   packages in the table above;
+- no package has release notes: only a release's pack sets them (below);
 - each symbols package has the assembly's portable pdb, with SourceLink to the repository at the commit the nuspec
   names. SourceLink maps to the clone's `origin`, so CI passes `--repository "$GITHUB_REPOSITORY"` and a fork's CI
   passes too; the nuspec's repository is this one's in any clone, from `Directory.Build.props`.
@@ -91,7 +93,73 @@ fork's clone, add `--repository <owner>/<name>` (the fork's), which its SourceLi
 Git. Locally the SourceLink points at the commit checked out, which GitHub has only once it
 is pushed.
 
-## Publishing
+## Cutting a release
 
-Not set up yet: how, when and with what credential packages go to nuget.org is the maintainer's decision. Until then no
-workflow, tag or key publishes anything.
+A release is a commit that sets the version, then a tag on it. `.github/workflows/release.yml` does the rest, once the
+maintainer approves it.
+
+1. **Set the version in a PR.** Change `VersionPrefix` and `VersionSuffix` in `Directory.Build.props` (for the second
+   alpha, `0.0.1` and `alpha.2`) and nothing else; merge it once CI is green.
+2. **Dry run, if you like** (below), on `main`.
+3. **Tag the merge on `main` and push the tag.** The tag is `v` and the version exactly as the packages are named:
+   `v0.0.1-alpha`, not `v0.0.1.0-alpha` or `0.0.1-alpha`. `dotnet run tools/pack/check-packages.cs -- --version
+   Directory.Build.props` prints that version.
+
+   ```sh
+   git fetch origin
+   git tag -a v0.0.1-alpha origin/main -m "Cornflower 0.0.1-alpha"
+   git push origin v0.0.1-alpha
+   ```
+
+4. **Approve the run.** The tag starts the Release workflow. Once `pack` passes, `publish` waits for the `nuget`
+   environment's reviewer: in the run, *Review deployments*, tick `nuget`, *Approve and deploy*. Nothing reaches
+   nuget.org before that; *Reject* ends the run there.
+5. `publish` pushes the packages and `release` makes the GitHub Release. nuget.org validates and indexes a new package
+   before it can be installed, which can take a while.
+
+If `pack` refuses the tag (not the version, or not on `main`), nothing was published: delete the tag
+(`git push origin :refs/tags/v0.0.1-alpha`, then `git tag -d v0.0.1-alpha`), fix what it said, and tag again. Once
+`publish` has pushed a version, that version is nuget.org's for good: it can be unlisted, never pushed again with other
+contents. If a later step fails, re-run the failed jobs of the same run: `--skip-duplicate` lets `publish` run again
+over what is already there, and `release` attaches the packages to a release an earlier try made. Never re-tag a version
+`publish` has pushed any package of: `--skip-duplicate` would keep nuget.org's old packages beside the new ones. Fix it
+and release the next version instead.
+
+## What the release workflow does
+
+It runs on a `v*` tag, on GitHub-hosted runners, with only `actions/*` actions. Its token is read-only but in the
+`release` job. A tag or ref reaches a script only through `env`, never written into it.
+
+- **`pack`** checks out the tag with its history, and refuses a tag that isn't `v` and `Directory.Build.props`' version
+  (`check-packages.cs --version`) or whose commit isn't on `main`. Then the same gate as CI: restore, build and test in
+  Release. It packs with each package's release notes (`PackageReleaseNotes`) the link to the tag's GitHub Release,
+  `https://github.com/wdcossey/Cornflower/releases/tag/v<version>`, runs `check-packages.cs` with `--tag`, which also
+  holds the tag to the version and every package's release notes to that link, and keeps the packages as the run's
+  `packages` artifact.
+- **`publish`** runs in the `nuget` environment, so it waits for the maintainer's approval and is the only job that can
+  read the environment's `NUGET_API_KEY`. It pushes each `.nupkg`, dependencies first, with `dotnet nuget push
+  --skip-duplicate`; the `.snupkg` beside each goes to nuget.org's symbol server with it. The key is never written out.
+- **`release`**, the only job with `contents: write`, makes the tag's GitHub Release with `gh release create
+  --verify-tag --generate-notes` (the notes from the PRs merged since the last tag), marked `--prerelease` when the
+  version has a suffix, with the ten packages attached.
+
+## A dry run
+
+Run the Release workflow by hand (*Actions*, *Release*, *Run workflow*, on a branch: `main`, or any other once the
+workflow is on `main`). It is `pack` alone, as the tag `v` and the branch's version would be: the tests, the packages with
+their release notes, the check, the artifact. `publish` and `release` are skipped, so nothing is approved, pushed or
+released. On a branch that isn't on `main` it warns that a tag there would be refused.
+
+## Setting up, once (the maintainer)
+
+Nothing in the repository creates these; the workflow fails at `publish` without them.
+
+1. **The key, on nuget.org:** *API Keys*, *Create*: a name (`Cornflower release`), an expiry (365 days at most), scope
+   *Push* with *Push new packages and package versions* (the first release creates the five packages), and glob pattern
+   `Cornflower*`. Copy it once shown.
+2. **The environment, on GitHub:** *Settings*, *Environments*, *New environment*, named `nuget`:
+   - *Required reviewers*: yourself. Leave *Prevent self-review* off, as you push the tag you approve.
+   - *Deployment branches and tags*: *Selected branches and tags*, one rule of type *Tag*, `v*`.
+   - *Environment secrets*: `NUGET_API_KEY`, the key. An environment secret, not a repository one, so no other job can
+     read it.
+3. **When the key expires** (nuget.org emails before it does): make a new one the same way and replace the secret.

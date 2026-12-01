@@ -2,7 +2,8 @@
 // (docs/RELEASING.md). It reads the folder only.
 //
 //   dotnet pack Cornflower.sln --configuration Release --output artifacts/packages
-//   dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props [--repository <owner>/<name>]
+//   dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props [--repository <owner>/<name>] [--tag <tag>]
+//   dotnet run tools/pack/check-packages.cs -- --version Directory.Build.props
 //   dotnet run tools/pack/check-packages.cs -- --self-test
 //
 // It fails unless the folder holds exactly the five libraries' packages and their symbols packages, nothing else (no tool,
@@ -16,7 +17,12 @@
 // - has its assembly, and its symbols package the assembly's portable pdb with SourceLink to the repository on GitHub, at
 //   the commit its nuspec names. SourceLink maps to the clone's origin, so in a fork's clone or CI, give the fork's
 //   --repository (CI passes its own); the nuspec's repository is this one's, set in Directory.Build.props, in any clone.
+// - has release notes only in a release's pack (.github/workflows/release.yml): given --tag, the tag must be v and the
+//   version, and each package's release notes the link to that tag's GitHub Release; without it, a package has none.
 // Other dependencies (Avalonia and the rest) aren't checked: they stay ">=", as the SDK writes them.
+//
+// `--version` prints the version Directory.Build.props gives, as the packages are named, for the release workflow's tag
+// check.
 //
 // `--self-test` builds a good folder of fake packages, checks that it passes, then breaks it one way at a time and checks
 // that each fails; CI runs it.
@@ -35,13 +41,38 @@ using System.Xml.Linq;
 
 if (args is ["--self-test"]) return SelfTest();
 
-var sourceRepository = DefaultRepository;
-if (args.Length == 4 && args[2] == "--repository" && Regex.IsMatch(args[3], "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
-    (sourceRepository, args) = (args[3], args[..2]);
-
-if (args.Length != 2 || args[0].StartsWith("--"))
+if (args is ["--version", var versionProps])
 {
-    Console.Error.WriteLine("Usage: dotnet run tools/pack/check-packages.cs -- <packages folder> <Directory.Build.props> [--repository <owner>/<name>]");
+    try
+    {
+        Console.WriteLine(VersionOf(versionProps));
+        return 0;
+    }
+    catch (Exception e) when (e is IOException or InvalidDataException or System.Xml.XmlException or FormatException or OverflowException)
+    {
+        Console.Error.WriteLine($"{versionProps}: {e.Message}");
+        return 1;
+    }
+}
+
+var sourceRepository = DefaultRepository;
+string? tag = null;
+var positional = new List<string>();
+for (var i = 0; i < args.Length; i++)
+{
+    if (args[i] == "--repository" && i + 1 < args.Length && Regex.IsMatch(args[i + 1], "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
+        sourceRepository = args[++i];
+    else if (args[i] == "--tag" && i + 1 < args.Length && !args[i + 1].StartsWith("--"))
+        tag = args[++i];
+    else
+        positional.Add(args[i]);
+}
+args = [.. positional];
+
+if (args.Length != 2 || args.Any(a => a.StartsWith("--")))
+{
+    Console.Error.WriteLine("Usage: dotnet run tools/pack/check-packages.cs -- <packages folder> <Directory.Build.props> [--repository <owner>/<name>] [--tag <tag>]");
+    Console.Error.WriteLine("       dotnet run tools/pack/check-packages.cs -- --version <Directory.Build.props>");
     Console.Error.WriteLine("       dotnet run tools/pack/check-packages.cs -- --self-test");
     return 1;
 }
@@ -63,7 +94,7 @@ catch (Exception e) when (e is IOException or InvalidDataException or System.Xml
     return 1;
 }
 
-var problems = Check(args[0], version, sourceRepository);
+var problems = Check(args[0], version, sourceRepository, tag);
 foreach (var problem in problems)
     Console.Error.WriteLine(problem);
 Console.WriteLine(problems.Count == 0
@@ -113,9 +144,14 @@ static string Normalise(string version)
 }
 
 // Every problem with the folder's packages, or none. SourceLink is expected to map to the repository given (owner/name).
-static List<string> Check(string folder, string version, string sourceRepository)
+// Given the release's tag, it must be v and the version, and each package's release notes link to that tag's release.
+static List<string> Check(string folder, string version, string sourceRepository, string? tag = null)
 {
     var problems = new List<string>();
+
+    if (tag is not null && tag != $"v{version}")
+        problems.Add($"the tag {tag} isn't v{version}, the version Directory.Build.props gives");
+    var releaseNotes = tag is null ? null : ReleaseUrl(tag);
 
     var expected = Packages.SelectMany(p => new[] { $"{p.Id}.{version}.nupkg", $"{p.Id}.{version}.snupkg" }).ToHashSet();
     var found = Directory.EnumerateFiles(folder)
@@ -138,7 +174,7 @@ static List<string> Check(string folder, string version, string sourceRepository
             Read(nupkg, () =>
             {
                 commit = CommitOf(nupkg);
-                return CheckPackage(nupkg, package, version);
+                return CheckPackage(nupkg, package, version, releaseNotes);
             });
 
         var snupkg = Path.Combine(folder, $"{package.Id}.{version}.snupkg");
@@ -162,7 +198,7 @@ static List<string> Check(string folder, string version, string sourceRepository
     return problems;
 }
 
-static IEnumerable<string> CheckPackage(string path, Package package, string version)
+static IEnumerable<string> CheckPackage(string path, Package package, string version, string? releaseNotes)
 {
     using var zip = ZipFile.OpenRead(path);
     var nuspec = Nuspec(zip);
@@ -197,6 +233,12 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
     if (string.IsNullOrEmpty(Metadata("description")))
         yield return "no description";
 
+    // Set at pack time by the release workflow alone, so a package from CI or a local pack has none.
+    if (Metadata("releaseNotes") is var notes && notes != releaseNotes)
+        yield return releaseNotes is null
+            ? $"has release notes '{notes}', which only a release's pack sets (--tag)"
+            : $"release notes are '{notes}', not {releaseNotes}";
+
     var repository = MetadataElement("repository");
     if (repository?.Attribute("url")?.Value != RepositoryUrl)
         yield return $"repository is '{repository?.Attribute("url")?.Value}', not {RepositoryUrl}";
@@ -230,6 +272,9 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
             yield return $"{framework}: depends on {id}, which it shouldn't";
     }
 }
+
+// The GitHub Release a tag's packages link to in their release notes: this repository's, as the nuspec's repository is.
+static string ReleaseUrl(string tag) => $"{RepositoryUrl}/releases/tag/{tag}";
 
 // The commit a package's nuspec names, or null.
 static string? CommitOf(string nupkg)
@@ -324,14 +369,14 @@ static int SelfTest()
         // A folder made fresh for each case, good but for what the case breaks.
         var n = 0;
         List<string> Run(Action<string>? breakIt = null, Func<Package, Fake, Fake>? fake = null, string version = Version,
-            string repository = DefaultRepository)
+            string repository = DefaultRepository, string? tag = null)
         {
             var folder = Path.Combine(root.FullName, $"case{n++}");
             Directory.CreateDirectory(folder);
             foreach (var package in Packages)
                 WriteFake(folder, package, fake?.Invoke(package, Fake.Good(package)) ?? Fake.Good(package), Version);
             breakIt?.Invoke(folder);
-            return Check(folder, version, repository);
+            return Check(folder, version, repository, tag);
         }
 
         var good = Run();
@@ -382,6 +427,24 @@ static int SelfTest()
             "a fork's SourceLink fails without it");
         Expect(Fails(Run(f => File.WriteAllBytes(Path.Combine(f, $"Cornflower.Themes.Wp81.{Version}.nupkg"), "PK"u8.ToArray())),
             "unreadable"), "a truncated package is reported, not thrown");
+
+        // A release's pack: the tag is v and the version, and every package links to its release.
+        Fake Notes(Fake f, string tag) => f with { ReleaseNotes = ReleaseUrl(tag) };
+        Expect(ReleaseUrl("v0.0.1-alpha") == "https://github.com/wdcossey/Cornflower/releases/tag/v0.0.1-alpha",
+            "a release's notes link to its GitHub Release");
+        var released = Run(fake: (p, f) => Notes(f, $"v{Version}"), tag: $"v{Version}");
+        Expect(released.Count == 0, "a release's packages pass with its tag" + string.Concat(released.Select(p => "\n       " + p)));
+        Expect(Fails(Run(fake: (p, f) => Notes(f, "v0.0.2-alpha"), tag: "v0.0.2-alpha"), "the tag v0.0.2-alpha isn't"),
+            "a tag of another version fails");
+        Expect(Fails(Run(fake: (p, f) => Notes(f, "v0.0.1.0-alpha"), tag: "v0.0.1.0-alpha"), "the tag v0.0.1.0-alpha isn't"),
+            "a tag that isn't the version as the packages are named fails");
+        Expect(Fails(Run(fake: (p, f) => Notes(f, Version), tag: Version), $"the tag {Version} isn't"),
+            "a tag without its v fails");
+        Expect(Fails(Run(tag: $"v{Version}"), "release notes are ''"), "a release's packages without release notes fail");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? Notes(f, "v0.0.1-alpha.2") : Notes(f, $"v{Version}"), tag: $"v{Version}"),
+            "v0.0.1-alpha.2"), "a package linking to another release fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? Notes(f, $"v{Version}") : f), "only a release's pack"),
+            "release notes without a tag fail");
     }
     finally
     {
@@ -405,6 +468,7 @@ static void WriteFake(string folder, Package package, Fake fake, string version)
             new XElement(ns + "license", new XAttribute("type", "expression"), fake.Licence),
             fake.Readme ? new XElement(ns + "readme", "README.md") : null,
             new XElement(ns + "description", "A package."),
+            fake.ReleaseNotes is null ? null : new XElement(ns + "releaseNotes", fake.ReleaseNotes),
             new XElement(ns + "repository", new XAttribute("type", "git"), new XAttribute("url", RepositoryUrl),
                 fake.Commit ? new XAttribute("commit", new string('a', 40)) : null),
             new XElement(ns + "dependencies",
@@ -468,7 +532,7 @@ record Package(string Id, string Licence, string[] LicenceFiles, string[] Needs)
 
 // What a fake package is made with: good for its Package unless a case changes one thing.
 record Fake(string Licence, string[] Files, string[] Needs, string? Range, (string Id, string Range)[] Others, bool Readme,
-    bool Commit, string? SourceLink)
+    bool Commit, string? SourceLink, string? ReleaseNotes = null)
 {
     // SourceLink at the commit the fake nuspec names, forty a's.
     public static Fake Good(Package package) => new(package.Licence, package.LicenceFiles, package.Needs, null, [], true, true,

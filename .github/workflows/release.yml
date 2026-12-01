@@ -1,0 +1,183 @@
+name: Release
+
+# A release (docs/RELEASING.md): a v* tag on main, at the version Directory.Build.props gives, packs, checks and publishes
+# the five libraries to nuget.org, then makes the tag's GitHub Release. Publishing waits for the maintainer's approval in
+# the nuget environment, which holds the key. Run by hand (workflow_dispatch), it is a dry run: it packs and checks the
+# branch's packages as the tag would and stops there, never reaching the publish or release jobs.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# The token stays read-only; only the release job, which makes the GitHub Release, gets contents: write.
+permissions:
+  contents: read
+
+# One run per tag at a time, never cancelled half-way through a publish.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  # The same gate as CI's build-test, at the tag, then the packages with their release notes, checked and kept.
+  pack:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      # The whole history, to check that the tag is on main.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Refuses, before the build, a tag that isn't v and the version (as the packages are named) or isn't on main. Refs
+      # reach the script through env, never written into it.
+      - name: The tag is the version, on main
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(dotnet run tools/pack/check-packages.cs -- --version Directory.Build.props | tail -n 1)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Directory.Build.props gives '$version', not a version"
+            exit 1
+          fi
+          if [ "$EVENT" = push ]; then
+            tag=$REF_NAME
+            if [ "$tag" != "v$version" ]; then
+              echo "::error::The tag $tag isn't v$version, the version Directory.Build.props gives. Delete the tag, and tag the commit that sets the version."
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+              echo "::error::The tag $tag isn't on main. Tag a commit on main."
+              exit 1
+            fi
+          else
+            tag="v$version"
+            echo "::notice::A dry run: packs and checks the packages as $tag would, and publishes nothing."
+            if ! git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+              echo "::warning::This commit isn't on main: a tag here would be refused."
+            fi
+          fi
+          case "$version" in
+            *-*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
+          {
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore Cornflower.sln
+
+      - name: Build
+        run: dotnet build Cornflower.sln --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test Cornflower.sln --no-build --configuration Release --logger "trx" --results-directory TestResults
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: test-results
+          path: TestResults
+
+      # Each package's release notes link to the tag's GitHub Release, this repository's (as the nuspec's repository is,
+      # from Directory.Build.props), set here only: CI's packages have none.
+      - name: Pack
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: dotnet pack Cornflower.sln --no-build --configuration Release --output artifacts/packages -p:PackageReleaseNotes="https://github.com/wdcossey/Cornflower/releases/tag/$TAG"
+
+      # CI's check, and with --tag: the tag is v and the version, and every package links to its release.
+      - name: Check the packages
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props --repository "$GITHUB_REPOSITORY" --tag "$TAG"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+          if-no-files-found: error
+
+  # Waits for the maintainer's approval in the nuget environment, whose secret is the key. Each .nupkg is pushed with the
+  # .snupkg beside it, which dotnet nuget push sends to nuget.org's symbol server. --skip-duplicate makes a re-run safe.
+  publish:
+    needs: pack
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: nuget
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      # Dependencies first. The key comes from the environment through env, and is never written out.
+      - name: Push to nuget.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::The nuget environment has no NUGET_API_KEY secret (docs/RELEASING.md, \"Setting up\")."
+            exit 1
+          fi
+          for id in Cornflower.Controls Cornflower.Themes.Wp81 Cornflower.Themes.Wp81.DataGrid Cornflower.Themes.Wp81.ColorPicker Cornflower; do
+            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done
+
+  # The tag's GitHub Release, once the packages are on nuget.org: notes generated from the merged PRs, marked pre-release
+  # for a version with a suffix, the packages attached.
+  release:
+    needs: [pack, publish]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.pack.outputs.tag }}
+          PRERELEASE: ${{ needs.pack.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$PRERELEASE" = true ]; then
+            flags+=(--prerelease)
+          fi
+          # A re-run after the release was made but its uploads broke attaches the packages again, replacing any there.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$TAG" --generate-notes "${flags[@]}"
+          fi
