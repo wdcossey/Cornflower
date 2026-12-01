@@ -32,6 +32,9 @@
     keyboard or code moves (an edit's TextBox) still brings its element into view. A column dragged to a new place
     shows where it goes as a CornflowerPlainLineWidth line in PhoneAccentBrush (rule 3: the accent for state), where
     Simple's is 2 in a border's colour. No motion of its own (rule 8).
+
+    An edit on a phone (#290, PlainCellEdit): a touch or pen tap that starts an edit leaves the edit's TextBox focused
+    after the release, so the keyboard comes up, and Back while a cell is edited ends the edit and stays on the page.
   -->
   <ControlTheme x:Key="{x:Type DataGrid}" TargetType="DataGrid">
     <Setter Property="Background" Value="Transparent" />
@@ -41,6 +44,7 @@
     <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     <Setter Property="dg:PlainGridKeepsScroll.IsEnabled" Value="True" />
+    <Setter Property="dg:PlainCellEdit.IsEnabled" Value="True" />
     <Setter Property="DropLocationIndicatorTemplate">
       <Template>
         <Rectangle Width="{DynamicResource CornflowerPlainLineWidth}"
