@@ -38,7 +38,7 @@ internal static class PlainCellCheckBox
     // The value each fitted CheckBox holds, to take away when the cell lets it go or is turned off.
     private static readonly ConditionalWeakTable<CheckBox, IDisposable> Fitted = new();
 
-    /// <summary>The press on its way into a cell that wasn't current, unhandled, while it is routed.</summary>
+    /// <summary>The press on its way into a cell that wasn't current, while it is routed.</summary>
     private static PointerPressedEventArgs? _fresh;
 
     static PlainCellCheckBox()
@@ -77,9 +77,9 @@ internal static class PlainCellCheckBox
             Fitted.Add(box, value);
     }
 
-    /// <summary>A press coming into a cell: one DataGrid will see, on a cell that isn't current yet.</summary>
+    /// <summary>A press coming into a cell that isn't current yet (one DataGrid handles no other way, or not at all).</summary>
     private static void OnPressing(object? sender, PointerPressedEventArgs e) =>
-        _fresh = sender is DataGridCell cell && !e.Handled && !IsCurrent(cell) ? e : null;
+        _fresh = sender is DataGridCell cell && !IsCurrent(cell) ? e : null;
 
     /// <summary>
     /// The press DataGrid has seen: if it made the cell current with its left button (or a touch), on its CheckBox,
