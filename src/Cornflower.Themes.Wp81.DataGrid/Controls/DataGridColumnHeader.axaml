@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cf="using:Cornflower.Controls">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/DataGridColumnHeader/README.md.
+
+    A column's header is a table's (Controls/TableViewColumnHeader.axaml in Cornflower.Themes.Wp81, #242): small print
+    (plan rule 2: a column header in ControlContextualInfoTextBlockStyle's keys), the PART_ContentPresenter in Wp81's
+    Wp81HeaderContentPresenterTheme (by DynamicResource: PhoneFontFamilyNormal at TextStyleMediumFontSize, 16, Normal,
+    in PhoneMidBrush, with the phone's 1.33 em line for its text), where Simple's is the body's colour on a filled
+    strip; no fill. Its text is as the app writes it (the phone's headers are lower case because apps wrote them so).
+    CornflowerPlainTableHeaderPadding puts the cells' 9.5 after it, so it starts where its column's cells do, and 4.8
+    above and below, at the left unless an app's HorizontalContentAlignment says otherwise. No separator between headers
+    (no grid lines): DataGrid's own edge still resizes a column, as it does in Simple's. The strip has the row's rule
+    under it (Controls/DataGrid.axaml).
+
+    The sort glyph (a column the app lets sort, sorted by a tap on its header): a LucideIcon (Cornflower.Controls, 20,
+    stroked in the header's PhoneMidBrush), ChevronUp ascending and ChevronDown descending, CornflowerPlainChevronMargin
+    (9.5) after the text, as a button's chevron stands after its content; nothing while unsorted. Not tilted (rule 7: a
+    header is dragged to reorder its column, and what is dragged has none); its sort glyph is the feedback. The copy a
+    reorder drags (:dragIndicator) is a header as any other. The corner headers (PART_TopLeftCornerHeader,
+    PART_TopRightCornerHeader) are headers with no content, so they draw nothing.
+  -->
+  <ControlTheme x:Key="{x:Type DataGridColumnHeader}" TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource PhoneMidBrush}" />
+    <Setter Property="Padding" Value="{DynamicResource CornflowerPlainTableHeaderPadding}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="HeaderBorder"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}">
+          <StackPanel Margin="{TemplateBinding Padding}"
+                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                      Orientation="Horizontal">
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Theme="{DynamicResource Wp81HeaderContentPresenterTheme}"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              VerticalAlignment="Center" />
+            <cf:LucideIcon x:Name="SortIcon"
+                           Kind="ChevronUp"
+                           Margin="{DynamicResource CornflowerPlainChevronMargin}"
+                           VerticalAlignment="Center"
+                           IsVisible="False" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:sortascending /template/ cf|LucideIcon#SortIcon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:sortdescending /template/ cf|LucideIcon#SortIcon">
+      <Setter Property="IsVisible" Value="True" />
+      <Setter Property="Kind" Value="ChevronDown" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sample="using:Cornflower.Sample"
+             xmlns:pages="using:Cornflower.Sample.Pages"
+             xmlns:wp81dg="using:Cornflower.Themes.Wp81.DataGrid"
+             x:Class="Cornflower.Sample.Pages.PlainDataGridPage"
+             Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+             Foreground="{DynamicResource PhoneForegroundBrush}"
+             FontFamily="{DynamicResource PhoneFontFamilyNormal}"
+             FontSize="{DynamicResource TextStyleLargeFontSize}">
+  <!--
+    The tenth plain themes (ADR 0007, #243): Cornflower's design, not the phone's. The DataGrid's themes are in an
+    assembly of their own, Cornflower.Themes.Wp81.DataGrid; an app adds Wp81DataGridTheme after Wp81Theme. The sample
+    adds it here, on the one page that shows a grid, so the app's own styles stay as they are.
+
+    A DataGrid of twenty songs in four columns: the title, which a tap on the current cell edits; the artist; the time,
+    right-aligned, the one column a tap on its header sorts; and a check box. The fifteenth is selected at load, below
+    the fold: the page opens at its top, as a selection never scrolls it (#220, #251, #252, #264). The grid has no
+    height of its own, so it scrolls with the page. A line shows the selected row. Then the first ten songs grouped by
+    artist, in the light theme, in a grid with a height of its own, its headers staying while its rows scroll.
+  -->
+  <UserControl.Styles>
+    <wp81dg:Wp81DataGridTheme />
+  </UserControl.Styles>
+
+  <ScrollViewer x:Name="Scroller">
+    <StackPanel Margin="19,12,19,24" Spacing="12">
+      <sample:SamplePageHeader x:Name="Header" />
+
+      <TextBlock Text="Plain themes: Cornflower's design, not the phone's. Tap a row to select it, a title again to edit it, the time's header to sort."
+                 Theme="{DynamicResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+      <TextBlock x:Name="Selection" Theme="{DynamicResource BodyTextBlockStyle}" />
+
+      <DataGrid x:Name="Songs" x:DataType="pages:PlainGridSong" SelectionMode="Single">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="title" Width="*" Binding="{Binding Title}" CanUserSort="False" />
+          <DataGridTextColumn Header="artist" Width="100" Binding="{Binding Artist}" IsReadOnly="True" CanUserSort="False" />
+          <DataGridTextColumn Header="time" Width="72" Binding="{Binding Time}" IsReadOnly="True" />
+          <DataGridCheckBoxColumn Header="liked" Width="64" Binding="{Binding Liked}" CanUserSort="False" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <ThemeVariantScope RequestedThemeVariant="Light" Margin="-19,12,-19,0">
+        <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+                TextElement.Foreground="{DynamicResource PhoneForegroundBrush}"
+                Padding="19,6,19,12">
+          <DataGrid x:Name="LightSongs" x:DataType="pages:PlainGridSong" Height="320" SelectionMode="Single" IsReadOnly="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="title" Width="*" Binding="{Binding Title}" />
+              <DataGridTextColumn Header="time" Width="72" Binding="{Binding Time}" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+      </ThemeVariantScope>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

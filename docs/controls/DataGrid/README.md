@@ -1,0 +1,97 @@
+# DataGrid
+
+Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+
+Status: themed, plain ([ADR 0007](../../decisions/0007-plain-themes.md)), [#243](https://github.com/wdcossey/Cornflower/issues/243) · its look on the Pixel owed (no timings)
+
+The `DataGrid` of the `Avalonia.Controls.DataGrid` package (12.1.2, MIT), themed by type in
+`src/Cornflower.Themes.Wp81.DataGrid/Controls/DataGrid.axaml`. The phone had no grid: an 8.1 app showed one as a
+`ListView` whose item template was a `Grid`. It reads as the plain [`TableView`](../TableView/README.md), so the
+two read alike: [`DataGridRow`](../DataGridRow/README.md)s with the rule under each, in the body's type, under a
+strip of [`DataGridColumnHeader`](../DataGridColumnHeader/README.md)s in small print, with no box and no grid lines.
+
+## What an app adds
+
+The theme is in an assembly of its own, `Cornflower.Themes.Wp81.DataGrid` (its package of the same name), so a phone
+app that doesn't use the grid doesn't take the `Avalonia.Controls.DataGrid` package. The umbrella `Cornflower`
+package doesn't reference it. An app references the package and adds `Wp81DataGridTheme` after `Wp81Theme`, whose
+resources and part themes it uses:
+
+```xml
+<Application xmlns:wp81="using:Cornflower.Themes.Wp81"
+             xmlns:wp81dg="using:Cornflower.Themes.Wp81.DataGrid">
+  <Application.Styles>
+    <SimpleTheme />
+    <wp81:Wp81Theme />
+    <wp81dg:Wp81DataGridTheme />
+  </Application.Styles>
+</Application>
+```
+
+That is all: the package's own `Themes/Simple.xaml` or `Themes/Fluent.xaml` isn't needed, as the theme gives each
+of the package's six templated controls a template. Don't add them as well: their `DataGridCellTextBlockTheme` and
+`DataGridCellTextBoxTheme`, which the text column finds by key, would reach the cells, and an edit would be in
+Simple's `TextBox`, not Wp81's.
+
+## Usage
+
+```xml
+<DataGrid ItemsSource="{Binding Files}" SelectedIndex="0">
+  <DataGrid.Columns>
+    <DataGridTextColumn Header="name" Width="*" Binding="{Binding Name}" />
+    <DataGridTextColumn Header="size" Width="90" Binding="{Binding Size}" IsReadOnly="True" />
+    <DataGridCheckBoxColumn Header="done" Width="72" Binding="{Binding Done}" />
+  </DataGrid.Columns>
+</DataGrid>
+```
+
+Write the headers in lower case, as the phone's headers are: the theme shows them as written.
+
+## What it sets
+
+| Property | Value |
+|---|---|
+| `Background` | `Transparent`, over the page (Simple's headers sit on a filled strip) |
+| `Foreground` | `PhoneForegroundBrush`, which the rows inherit |
+| `RowBackground` | `Transparent`, which each row binds, as Simple's does: an app's own still reaches the rows |
+| `HeadersVisibility` | `Column`, as Simple's |
+| `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `Auto` |
+| `DropLocationIndicatorTemplate` | where a dragged column goes: a `CornflowerPlainLineWidth` (1.5) line in `PhoneAccentBrush` (Simple's is 2 in a border's colour) |
+| `PlainGridKeepsScroll.IsEnabled` | `True`: the focus a press gives the grid moves no `ScrollViewer` round it (below) |
+| `Template` | a border (the app's), the headers with the rule under them, the rows, two thin scroll bars |
+
+No border and no padding of its own (Simple's has a border): the page insets it. An app's `Padding` goes round the
+headers and the rows both, so they stay lined up. `GridLinesVisibility` draws nothing: the templates have no grid
+lines, and the rows' rules are the only lines, as in Metro's lists.
+
+## A selection never moves the page
+
+DataGrid brings its current row into view in its own rows only (`ScrollIntoView`), never by a request up the tree, so
+a selection at load or from code moves no `ScrollViewer` round the grid, nor the grid's own rows. A press, though,
+focuses the grid, and a `ScrollViewer` brings a focused element into view: a tap on a row half off the page's edge
+would scroll the page by that half. `PlainGridKeepsScroll` (internal) stops that request at the grid, as Wp81's lists
+stop theirs (`ListBoxOptions.KeepsScrollInList`, #220). Focus the keyboard or code moves (an edit's `TextBox`) still
+brings its element into view.
+
+## The template's parts
+
+- `PART_Border`: bound to the app's `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding`.
+- `PART_HeaderRule`: the row's rule (`CornflowerPlainRuleThickness`, 0,0,0,1.5, in `PhoneLowBrush`) under the
+  header strip, shown while the column headers are.
+- `PART_TopLeftCornerHeader`, `PART_ColumnHeadersPresenter`, `PART_TopRightCornerHeader`: the headers. The corners
+  have no content and draw nothing.
+- `PART_RowsPresenter`: the rows, which DataGrid lays out and scrolls itself; a touch drag scrolls them (a
+  `ScrollGestureRecognizer`, as Simple's). A grid with no height, on a page in a `ScrollViewer`, shows every row and
+  scrolls with the page; one with a height keeps its headers while its rows scroll.
+- `PART_VerticalScrollbar`, `PART_HorizontalScrollbar` (and `PART_FrozenColumnScrollBarSpacer`): Wp81's
+  `ScrollBar`s by type, the phone's thin indicators, `ScrollBarMinThemeWidth` (7) across, in a column and a row of
+  their own (DataGrid makes room for a bar by its `Width`, as Simple's sets it).
+
+## Known gaps
+
+- On a phone, DataGrid's own keyboard and mouse habits stay: a double tap on a group's heading opens and closes it,
+  a second tap on the current cell edits it, and a header dragged sideways reorders its column.
+- A check box column's boxes are disabled but in the current cell (DataGrid's own), so they show Wp81's disabled
+  look until a row's box is the current cell.
+- The cells' text takes the font's own line, not the phone's 1.33 em: the text column makes a `TextBlock` the theme
+  can only reach through `PhoneTextLine`, internal to `Cornflower.Themes.Wp81`. One line in a 57.5 row looks the same.

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Cornflower.Themes.Wp81\Cornflower.Themes.Wp81.csproj" />
+    <ProjectReference Include="..\..\src\Cornflower.Themes.Wp81.DataGrid\Cornflower.Themes.Wp81.DataGrid.csproj" />
   </ItemGroup>
 
   <ItemGroup>

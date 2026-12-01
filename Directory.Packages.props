@@ -13,6 +13,10 @@
     <PackageVersion Include="Avalonia.Android"       Version="$(AvaloniaVersion)" />
     <PackageVersion Include="Avalonia.Desktop"       Version="$(AvaloniaVersion)" />
 
+    <!-- Versioned apart from Avalonia (MIT): 12.1.2, the newest 12.1.x, needs Avalonia 12.1.0 or later. For
+         Cornflower.Themes.Wp81.DataGrid alone, which the umbrella package doesn't reference. -->
+    <PackageVersion Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+
     <!-- Avalonia.Headless.XUnit 12 is built on xunit v3 (extensibility core 3.2.2): keep these in step with it -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk"  Version="17.12.0" />
     <PackageVersion Include="xunit.v3"                Version="3.2.2" />

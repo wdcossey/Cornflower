@@ -184,4 +184,12 @@
     (TextControlHeaderMarginThemeThickness), round a line of small print, as the tooltip's (CornflowerPlainToolTipPadding).
   -->
   <Thickness x:Key="CornflowerPlainTableHeaderPadding">0,4.8,9.5,4.8</Thickness>
+
+  <!--
+    The room between the parts of a DataGrid's group heading (DataGridRowGroupHeader, #243, in
+    Cornflower.Themes.Wp81.DataGrid): its property's name, its key and its count, when the app shows the first and the
+    last, stand 9.5 apart, as a table's columns do (CornflowerPlainTableCellPadding). No token fitted: the others of 9.5
+    are paddings and margins on one side, and this is a panel's spacing.
+  -->
+  <x:Double x:Key="CornflowerPlainDataGridGroupHeaderSpacing">9.5</x:Double>
 </ResourceDictionary>

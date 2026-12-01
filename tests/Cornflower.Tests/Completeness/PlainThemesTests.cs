@@ -15,6 +15,17 @@ public class PlainThemesTests
     public const string Label =
         "Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.";
 
+    /// <summary>
+    /// The plain themes in Cornflower.Themes.Wp81.DataGrid (#243), an assembly of its own so a phone app doesn't take the
+    /// Avalonia.Controls.DataGrid package: their theme is that project's <c>Controls/&lt;Name&gt;.axaml</c>. Every
+    /// templated control the package has (<see cref="Every_Templated_Control_In_The_DataGrid_Package_Has_A_Plain_Theme"/>),
+    /// as the package's controls aren't holes (<c>HolesTests</c> reads Avalonia.Controls and Avalonia.Dialogs).
+    /// </summary>
+    public static readonly string[] DataGrid =
+    [
+        "DataGrid", "DataGridCell", "DataGridColumnHeader", "DataGridRow", "DataGridRowGroupHeader", "DataGridRowHeader",
+    ];
+
     /// <summary>Every control with a plain theme: its theme is <c>Controls/&lt;Name&gt;.axaml</c>, its README <c>docs/controls/&lt;Name&gt;/README.md</c>.</summary>
     public static readonly string[] Plain =
     [
@@ -30,6 +41,7 @@ public class PlainThemesTests
         "RefreshContainer", "RefreshVisualizer",                                                            // batch 8c, #241
         "PipsPager",                                                                                        // batch 8d, #241
         "TableView", "TableViewCell", "TableViewColumnHeader", "TableViewRow",                              // batch 9, #242
+        .. DataGrid,                                                                                        // batch 10, #243
     ];
 
     /// <summary>
@@ -59,7 +71,7 @@ public class PlainThemesTests
     }
 
     private static string ThemeFile(string control) =>
-        Path.Combine(Root, "src", "Cornflower.Themes.Wp81", "Controls", control + ".axaml");
+        Path.Combine(Root, "src", DataGrid.Contains(control) ? "Cornflower.Themes.Wp81.DataGrid" : "Cornflower.Themes.Wp81", "Controls", control + ".axaml");
 
     /// <summary>Every <c>x:Key</c> a XAML file declares.</summary>
     internal static string[] Keys(string xaml) =>
@@ -121,6 +133,21 @@ public class PlainThemesTests
 
         Assert.Contains("CornflowerPlainLineThickness", keys);
         Assert.All(keys, key => Assert.True(IsToken(key), $"{key} in Tokens/Plain.axaml: a plain token is CornflowerPlain..., not WinRT-shaped."));
+    }
+
+    [Fact]
+    public void Every_Templated_Control_In_The_DataGrid_Package_Has_A_Plain_Theme()
+    {
+        var templated = typeof(Avalonia.Controls.DataGrid).Assembly.GetExportedTypes()
+            .Where(type => type.IsSubclassOf(typeof(Avalonia.Controls.Primitives.TemplatedControl)) && !type.IsAbstract)
+            .Select(type => type.Name)
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(DataGrid.Order(StringComparer.Ordinal), templated);
+        var themes = Directory.GetFiles(Path.Combine(Root, "src", "Cornflower.Themes.Wp81.DataGrid", "Controls"), "*.axaml")
+            .Select(Path.GetFileNameWithoutExtension)
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(DataGrid.Order(StringComparer.Ordinal), themes);
     }
 
     // The rule itself, on keys made here.
