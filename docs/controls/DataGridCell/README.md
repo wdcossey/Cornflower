@@ -14,10 +14,9 @@ element in a row, as the plain [`TableViewCell`](../TableViewCell/README.md).
 |---|---|
 | `Background` | `Transparent` |
 | `Padding` | `CornflowerPlainTableCellPadding`, 0,0,9.5,0: the first column's text lines up with the page's and with its header's, and the columns stand 9.5 apart |
-| `HorizontalContentAlignment` | `Stretch`, as Simple's: an editing `TextBox` takes the column's width |
 | `VerticalContentAlignment` | `Center`, in the row's height |
 | `PlainCellCheckBox.IsEnabled` | `True`: a check box column's `CheckBox` takes no `MinWidth` |
-| `Template` | `PART_ContentPresenter`, the column's element |
+| `Template` | `PART_ContentPresenter`, the column's element, stretched across the column (a `ContentControl`'s own `HorizontalContentAlignment`), so an editing `TextBox` takes the column's width |
 
 No grid lines and no box: the row's rule is the only line, and the template has no `PART_RightGridLine`. Selected,
 current and focused, nothing of its own: the row shows a selection. A column's own `CellTheme`, or the grid's,

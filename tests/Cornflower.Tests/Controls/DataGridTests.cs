@@ -171,7 +171,8 @@ public class DataGridTests
         Assert.Equal(18.14, text.FontSize);
         Assert.Equal(Resource<FontFamily>(item, "PhoneFontFamilyNormal"), text.FontFamily);
         Assert.Same(Resource<IBrush>(item, "PhoneForegroundBrush"), text.Foreground);
-        // Centred in the row's height.
+        // Centred in the row's height, at its own line's height.
+        Assert.InRange(text.Bounds.Height, 1, 30);
         Near((57.5 - 1.5 - text.Bounds.Height) / 2, text.TranslatePoint(default, row)!.Value.Y);
 
         Assert.True(Tilt.GetIsEnabled(item));
@@ -319,8 +320,11 @@ public class DataGridTests
         Assert.Equal("#0", text.Text);
         Assert.Equal(18.14, text.FontSize);
         Assert.Same(Resource<IBrush>(header, "PhoneForegroundBrush"), text.Foreground);
+        Assert.InRange(text.Bounds.Height, 1, 30);
         Near((57.5 - 1.5 - text.Bounds.Height) / 2, text.TranslatePoint(default, Row(grid, 0))!.Value.Y);
         Near(text.Bounds.Width + 9.5, X(Text(Cells(Row(grid, 0))[0]), Row(grid, 0)));
+        // The column headers stay over their cells: the empty corner header over the row headers has no padding.
+        Near(X(Text(Cells(Row(grid, 0))[0]), grid), X(Presenter(Headers(grid)[0]).Child!, grid));
 
         grid.SelectedIndex = 0;
         Dispatcher.UIThread.RunJobs();
@@ -424,8 +428,11 @@ public class DataGridTests
         Assert.NotEqual(TiltState.Rest, Tilt.Current(heading));
         Release(scene, at);
 
+        Assert.False(expander.Focusable);
+        Assert.False(expander.IsTabStop);
         Release(scene, Press(scene, expander));
         Assert.DoesNotContain(":expanded", heading.Classes);
+        Assert.Same(grid, Assert.IsAssignableFrom<Avalonia.Input.IFocusManager>(scene.Window.FocusManager).GetFocusedElement());
         Assert.Equal(LucideIconKind.ChevronRight, chevron.Kind);
     }
 
@@ -514,6 +521,8 @@ public class DataGridTests
         var bar = Part<ScrollBar>(grid, "PART_VerticalScrollbar");
         Assert.True(bar.IsVisible);
         Near(7, bar.Bounds.Width);
+        // The bar's column is the bar's: the empty corner header over it has no padding.
+        Near(360 - 7, Part<DataGridRowsPresenter>(grid, "PART_RowsPresenter").Bounds.Width);
         Assert.Contains(bar.GetVisualDescendants().OfType<Thumb>(), thumb => thumb.Theme == Resource<ControlTheme>(grid, "Wp81ScrollBarPanningThumbTheme"));
 
         grid.ScrollIntoView(((List<Item>)grid.ItemsSource!)[15], null);

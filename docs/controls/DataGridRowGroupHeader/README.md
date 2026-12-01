@@ -26,7 +26,8 @@ The `Avalonia.Controls.DataGrid` package's `DataGridRowGroupHeader`, themed by t
 - `PART_IndentSpacer`: sized by DataGrid for a nested group.
 - `PART_ExpanderButton`: opens and closes the group, in `Wp81PlainHeaderToggleButtonTheme` (the tree's chevron's
   part theme), `CornflowerPlainTreeViewItemIndent` (38.5) wide, a fingertip, holding a `LucideIcon` (`Chevron`):
-  `ChevronDown` while `:expanded`, `ChevronRight` closed. A double tap on the heading opens and closes it too
+  `ChevronDown` while `:expanded`, `ChevronRight` closed. Not focusable, so a tap on it leaves the grid the focus
+  and its keys. A double tap on the heading opens and closes it too
   (DataGrid's own).
 - `PART_HeadingPresenter`: the heading's text, in `Wp81PlainGroupHeaderTheme` (the GroupBox's heading:
   `PhoneFontFamilySemiLight` at 23.73 in `PhoneMidBrush`, its character spacing), as the plan's rule 2 names a

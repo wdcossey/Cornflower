@@ -79,7 +79,7 @@ brings its element into view.
 - `PART_HeaderRule`: the row's rule (`CornflowerPlainRuleThickness`, 0,0,0,1.5, in `PhoneLowBrush`) under the
   header strip, shown while the column headers are.
 - `PART_TopLeftCornerHeader`, `PART_ColumnHeadersPresenter`, `PART_TopRightCornerHeader`: the headers. The corners
-  have no content and draw nothing.
+  have no content and no padding, so they draw nothing and the bar's column is the bar's width.
 - `PART_RowsPresenter`: the rows, which DataGrid lays out and scrolls itself; a touch drag scrolls them (a
   `ScrollGestureRecognizer`, as Simple's). A grid with no height, on a page in a `ScrollViewer`, shows every row and
   scrolls with the page; one with a height keeps its headers while its rows scroll.

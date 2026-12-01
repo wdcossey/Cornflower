@@ -19,7 +19,8 @@
     The headers stay above the rows, which scroll inside the grid on its own scroll bars (DataGrid lays out and scrolls
     its rows itself, with no ScrollViewer): Wp81's ScrollBars by type (Controls/ScrollBar.axaml), the phone's thin
     indicators, shown while there is something to scroll, in a column and a row of their own, ScrollBarMinThemeWidth
-    (7) across, a ScrollBar's least (DataGrid makes room for a bar by its Width, as Simple's sets it). A touch drag on the rows scrolls them (the
+    (7) across, a ScrollBar's least (DataGrid makes room for a bar by its Width, as Simple's sets it). The corner headers have no content and no
+    padding, so the bar's column is the bar's width. A touch drag on the rows scrolls them (the
     ScrollGestureRecognizer, as Simple's). Where the grid has no height of its own, on a page in a ScrollViewer, it shows
     every row and scrolls with the page.
 
@@ -62,11 +63,12 @@
                     BorderBrush="{DynamicResource PhoneLowBrush}"
                     BorderThickness="{DynamicResource CornflowerPlainRuleThickness}"
                     IsVisible="{Binding #PART_ColumnHeadersPresenter.IsVisible}" />
-            <DataGridColumnHeader Name="PART_TopLeftCornerHeader" />
+            <DataGridColumnHeader Name="PART_TopLeftCornerHeader" Padding="0" />
             <DataGridColumnHeadersPresenter Name="PART_ColumnHeadersPresenter"
                                             Grid.Column="1" />
             <DataGridColumnHeader Name="PART_TopRightCornerHeader"
-                                  Grid.Column="2" />
+                                  Grid.Column="2"
+                                  Padding="0" />
 
             <DataGridRowsPresenter Name="PART_RowsPresenter"
                                    Grid.Row="1"

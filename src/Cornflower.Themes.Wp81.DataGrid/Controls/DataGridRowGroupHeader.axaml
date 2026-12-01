@@ -17,7 +17,8 @@
     Before the text, PART_IndentSpacer (DataGrid sizes it for a nested group) and PART_ExpanderButton, which opens and
     closes the group: Wp81PlainHeaderToggleButtonTheme (the tree's chevron's part theme, #239), CornflowerPlainTreeViewItemIndent
     (38.5) wide, a fingertip, holding a LucideIcon ChevronRight closed and ChevronDown open, in the heading's colour, as
-    the tree's chevron. A double tap on the heading opens and closes it too (DataGrid's own). PART_RowHeader keeps the row
+    the tree's chevron. Not focusable, as the package's own templates have it, so a tap
+    on it leaves the grid the focus and its keys. A double tap on the heading opens and closes it too (DataGrid's own). PART_RowHeader keeps the row
     headers' column while they show, and draws nothing. The press is the tilt (rule 7: the heading is item-sized), on
     PART_TiltTarget inside the untilted root, which takes the finger across the heading; not on PART_Root, whose
     frozen parts DataGrid moves by a RenderTransform of its own. No motion of its own (rule 8): a group opens and
@@ -42,6 +43,8 @@
                             Grid.Row="1"
                             Grid.Column="2"
                             Width="{DynamicResource CornflowerPlainTreeViewItemIndent}"
+                            Focusable="False"
+                            IsTabStop="False"
                             Theme="{DynamicResource Wp81PlainHeaderToggleButtonTheme}"
                             HorizontalContentAlignment="Center">
                 <cf:LucideIcon x:Name="Chevron" Kind="ChevronRight" />

@@ -10,7 +10,7 @@
     no box, as Metro's lists had none: the row's rule is the only line, and the template has no PART_RightGridLine, so
     GridLinesVisibility draws nothing. CornflowerPlainTableCellPadding puts 9.5 after the content and nothing before
     it, so the first column's text lines up with the page's and with its header's, and the columns stand 9.5 apart.
-    Stretched across the column, so an editing element (Wp81's TextBox, by type) takes the column's width; a check box
+    Stretched across the column (a ContentControl's own HorizontalContentAlignment), so an editing element (Wp81's TextBox, by type) takes the column's width; a check box
     column's CheckBox (Wp81's, by type) takes no MinWidth (PlainCellCheckBox), as it has no text (Wp81's is 168 at the
     least), so DataGrid centres the box in its column; a text
     column's TextBlock takes the row's type and no theme of the grid's (DataGridCellTextBlockTheme is Simple's, which
@@ -20,7 +20,6 @@
   <ControlTheme x:Key="{x:Type DataGridCell}" TargetType="DataGridCell">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Padding" Value="{DynamicResource CornflowerPlainTableCellPadding}" />
-    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="dg:PlainCellCheckBox.IsEnabled" Value="True" />
     <Setter Property="Template">
