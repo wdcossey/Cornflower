@@ -79,6 +79,8 @@
       <StackPanel x:Name="AreaSpeeds" Spacing="6" />
       <ToggleSwitch x:Name="SingleStepSwitch" cf:ControlHeader.Header="menu flyout opens in one step (a deviation)"
                     IsCheckedChanged="OnSingleStepChanged" />
+      <ToggleSwitch x:Name="ContextMenuUnfoldsSwitch" cf:ControlHeader.Header="context menu unfolds (plain)"
+                    IsCheckedChanged="OnContextMenuUnfoldsChanged" />
       <Button x:Name="PhoneMotionButton" Content="the phone's" Click="OnPhoneMotion" />
     </StackPanel>
   </ScrollViewer>

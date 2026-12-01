@@ -9,8 +9,8 @@
     and motion, labelled plain, as ContextMenu isn't the phone's: the MenuFlyoutPresenter theme's setters, by the same
     keys (its type and foreground are the items' own, the MenuItem theme's: the same), and its template's parts (Controls/MenuFlyoutPresenter.axaml), so the MenuFlyout's binder places and opens it
     (PhoneContextMenu, on PhoneMenuFlyout's binder and the PhonePopupHost): the window's overlay layer and width, below
-    its target if it fits there, else above it, the opening storyboard on CornflowerClock, closed at once, Back. Its
-    items are the plain MenuItem's (MenuItem.axaml), in one icon column (a shared size group); its Separators are a
+    its target if it fits there, else above it, opened at rest at once (the opening storyboard on CornflowerClock only
+    with CornflowerConfig.ContextMenuUnfolds), closed at once, Back. Its items are the plain MenuItem's (MenuItem.axaml), in one icon column (a shared size group); its Separators are a
     MenuFlyout's, nothing (Wp81MenuFlyoutSeparatorTheme, given by PhoneContextMenu). No ScrollViewer: a menu longer than the window is cut off, as a MenuFlyout.
     Focusable, as Simple's, so the keys reach its items as it opens.
   -->

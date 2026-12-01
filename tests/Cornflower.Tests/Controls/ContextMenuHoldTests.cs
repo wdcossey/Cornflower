@@ -37,7 +37,7 @@ public class ContextMenuHoldTests
     }
 
     // Avalonia opens a ContextMenu on a long press (a touch hold, as on Android): it opens on the MenuFlyout's binder,
-    // below the held control, with the MenuFlyout's motion.
+    // below the held control, at rest at once (CornflowerConfig.ContextMenuUnfolds is off by default).
     [AvaloniaFact]
     public void A_Long_Press_Opens_It_Below_The_Held_Control()
     {
@@ -49,9 +49,8 @@ public class ContextMenuHoldTests
         try
         {
             Assert.True(stage.Menu.IsOpen);
-            Assert.True(PhoneContextMenu.IsOpening(stage.Menu));
+            Assert.False(PhoneContextMenu.IsOpening(stage.Menu));
             Assert.True(stage.Popup.IsUsingOverlayLayer);
-            stage.At(stage.Clock.Now.TotalMilliseconds + 600);
             var bounds = stage.Bounds();
             Assert.Equal(0, bounds.X);
             Assert.Equal(Scene.ReferenceWidth, bounds.Width);

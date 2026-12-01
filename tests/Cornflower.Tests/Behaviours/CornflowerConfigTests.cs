@@ -25,6 +25,7 @@ public class CornflowerConfigTests
         Assert.Null(CornflowerConfig.PivotAndHubSpeed);
         Assert.Null(CornflowerConfig.ControlSpeed);
         Assert.False(CornflowerConfig.Deviations.MenuFlyoutSingleStepOpen);
+        Assert.False(CornflowerConfig.ContextMenuUnfolds);                   // not the phone's: it had no ContextMenu
         Assert.Equal(TimeSpan.FromMilliseconds(300), CornflowerConfig.KeyboardPanSlide);
         Assert.All(Areas, area => Assert.Equal(1, CornflowerConfig.SpeedOf(area)));
     }

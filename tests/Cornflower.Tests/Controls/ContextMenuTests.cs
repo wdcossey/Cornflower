@@ -181,10 +181,31 @@ public class ContextMenuTests
         Assert.Equal(targetTop, bounds.Bottom, 3);
     }
 
-    // The MenuFlyout's opening: the line below the target spreads over 380 ms, then the menu unfolds down until 500 ms.
+    // By default it opens at rest at once (CornflowerConfig.ContextMenuUnfolds, the maintainer's review): no motion, its
+    // whole height and both borders in the first frame, which a MenuFlyout opened the same way doesn't have.
     [AvaloniaFact]
-    public void It_Opens_With_The_MenuFlyouts_Motion()
+    public void By_Default_It_Opens_At_Rest_At_Once()
     {
+        using var stage = new Stage();
+        stage.Open();
+        var outer = stage.Part<Border>("OuterBorder");
+
+        Assert.True(stage.Menu.IsOpen);
+        Assert.False(PhoneContextMenu.IsOpening(stage.Menu));
+        Assert.Null(outer.RenderTransform);
+        Assert.Null(stage.Part<StackPanel>("InnerBorder").RenderTransform);
+        Assert.Equal(new Thickness(0, 1.5), outer.BorderThickness);
+        var targetBottom = stage.Button.TranslatePoint(new Point(0, stage.Button.Bounds.Height), stage.Scene.Window)!.Value.Y;
+        Assert.Equal(targetBottom, stage.Bounds().Y, 3);
+    }
+
+    // With CornflowerConfig.ContextMenuUnfolds, the MenuFlyout's opening: the line below the target spreads over 380 ms,
+    // then the menu unfolds down until 500 ms.
+    [AvaloniaFact]
+    public void With_ContextMenuUnfolds_It_Opens_With_The_MenuFlyouts_Motion()
+    {
+        using var config = new ConfigScope();
+        CornflowerConfig.ContextMenuUnfolds = true;
         using var stage = new Stage();
         stage.Open();
         var outer = stage.Part<Border>("OuterBorder");
@@ -208,10 +229,11 @@ public class ContextMenuTests
     }
 
     [AvaloniaFact]
-    public void With_Animated_Off_It_Opens_At_Rest()
+    public void With_Animated_Off_It_Opens_At_Rest_Even_Unfolding()
     {
         using var config = new ConfigScope();
         CornflowerConfig.Animated = false;
+        CornflowerConfig.ContextMenuUnfolds = true;
         using var stage = new Stage();
         stage.Open();
 
@@ -266,15 +288,19 @@ public class ContextMenuTests
         Assert.Empty(separator.GetVisualChildren());
     }
 
-    // It opens again, placed against its target and moving, as the first time.
+    // It opens again, placed against its target; ContextMenuUnfolds is read as it opens, so set between two openings it
+    // unfolds the second.
     [AvaloniaFact]
-    public void It_Opens_Again_Placed_And_Moving()
+    public void It_Opens_Again_Placed_And_Reads_ContextMenuUnfolds_As_It_Opens()
     {
+        using var config = new ConfigScope();
         using var stage = new Stage(targetTop: 200);
-        stage.OpenAtRest();
+        stage.Open();
+        Assert.False(PhoneContextMenu.IsOpening(stage.Menu));
         stage.Menu.Close();
         Dispatcher.UIThread.RunJobs();
 
+        CornflowerConfig.ContextMenuUnfolds = true;
         stage.Open();
         Assert.True(PhoneContextMenu.IsOpening(stage.Menu));
         stage.At(stage.Clock.Now.TotalMilliseconds + 600);

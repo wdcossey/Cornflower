@@ -111,6 +111,7 @@ public partial class MainView : UserControl
             // A speed the page doesn't offer (an app's own) shows as none chosen, so any choice changes it.
             _areaBoxes[i].SelectedIndex = Areas[i].Get() is { } own ? Array.IndexOf(Speeds, own) is >= 0 and var at ? at + 1 : -1 : 0;
         this.GetControl<ToggleSwitch>("SingleStepSwitch").IsChecked = CornflowerConfig.Deviations.MenuFlyoutSingleStepOpen;
+        this.GetControl<ToggleSwitch>("ContextMenuUnfoldsSwitch").IsChecked = CornflowerConfig.ContextMenuUnfolds;
         _showing = false;
     }
 
@@ -130,6 +131,12 @@ public partial class MainView : UserControl
     {
         if (!_showing && sender is ToggleSwitch { IsChecked: { } on })
             CornflowerConfig.Deviations.MenuFlyoutSingleStepOpen = on;
+    }
+
+    private void OnContextMenuUnfoldsChanged(object? sender, RoutedEventArgs e)
+    {
+        if (!_showing && sender is ToggleSwitch { IsChecked: { } on })
+            CornflowerConfig.ContextMenuUnfolds = on;
     }
 
     /// <summary>Every setting back to the phone's: <see cref="CornflowerConfig"/>'s defaults.</summary>

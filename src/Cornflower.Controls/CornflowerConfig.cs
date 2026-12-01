@@ -184,6 +184,16 @@ public static class CornflowerConfig
         set => _keyboardPanSlide = value;
     }
 
+    /// <summary>
+    /// Whether a ContextMenu, under Wp81's plain theme (ADR 0007), opens with the MenuFlyout's unfold: the line by its
+    /// target spreading, then the menu unfolding, over the MenuFlyout's 500 ms at <see cref="PopupSpeed"/>. Default
+    /// <see langword="false"/>: it opens at rest at once, as an unfold the finger waits through made the menu slow to
+    /// use (the maintainer's review, 2026-11-30). Not a <see cref="Deviations">deviation</see>: the phone had no
+    /// ContextMenu, so neither is the phone's. A MenuFlyout always unfolds, as the phone's does.
+    /// </summary>
+    /// <remarks>Read when the menu opens. With <see cref="Animated"/> off it opens at rest whatever this is.</remarks>
+    public static bool ContextMenuUnfolds { get; set; }
+
     /// <summary>The phone's <see cref="KeyboardPanSlide"/>: the page's slide up, about 0.3 s in #205's recording.</summary>
     internal static TimeSpan PhoneKeyboardPanSlide => TimeSpan.FromMilliseconds(300);
 
@@ -222,13 +232,14 @@ public static class CornflowerConfig
         return own ?? _motionSpeed;
     }
 
-    /// <summary>Every setting back to the phone's: the defaults, the deviations off.</summary>
+    /// <summary>Every setting back to its default: the phone's, the deviations off, the ContextMenu opening at once.</summary>
     public static void Reset()
     {
         _animated = true;
         _motionSpeed = 1;
         _popupSpeed = _pageSpeed = _tiltSpeed = _pivotAndHubSpeed = _controlSpeed = null;
         _keyboardPanSlide = PhoneKeyboardPanSlide;
+        ContextMenuUnfolds = false;
         Deviations.MenuFlyoutSingleStepOpen = false;
         Changed?.Invoke();
     }
