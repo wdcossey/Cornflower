@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -40,7 +41,7 @@ public class KeyboardPanTests
         {
             if (!slide)
                 CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
-            PhoneSuggestionList.KeyboardOf = _ => KeyboardFake;
+            PhoneSuggestionList.KeyboardOf = KeyboardFake.For;
             var canvas = new Canvas { Height = 900 };
             foreach (var top in tops)
             {
@@ -184,6 +185,100 @@ public class KeyboardPanTests
         // 0.55 and 0.97 less.
         Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window), 1.5);
         Assert.Equal(keyboardTop, page.CaretBottom(box), 0.01);
+    }
+
+    // #232: a keyboard that grows with no new state change (Gboard's emoji panel, its suggestions strip), which only the
+    // window's insets report on Android, moves the page again, worked out afresh: up for the taller one, and back down to
+    // the least move for the shorter.
+    [AvaloniaFact]
+    public void A_Keyboard_That_Grows_Or_Shrinks_Moves_The_Page_Again()
+    {
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        var taller = new Rect(0, Keyboard.Top - 100, Keyboard.Width, Keyboard.Height + 100);
+
+        page.KeyboardFake.Cover(taller);
+        Assert.Equal(taller.Top, page.CaretBottom(box), 0.01);
+
+        page.KeyboardFake.Cover(Keyboard);
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+    }
+
+    // #232's review: a keyboard that stays up but comes to cover nothing (Gboard turned floating) brings the page back,
+    // once the pane has had a rect of its own; an empty rect before that is the pane not caught up, and the end rect
+    // it reported stands.
+    [AvaloniaFact]
+    public void A_Keyboard_That_Comes_To_Cover_Nothing_Brings_The_Page_Back()
+    {
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        var rest = page.InWindow(box);
+        page.Tap(box);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+
+        page.KeyboardFake.Cover(Keyboard);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+
+        Assert.True(page.KeyboardFake.IsOpen);
+        Assert.Equal(rest, page.InWindow(box));
+
+        // Its next change starts over: an empty rect stands for the pane not caught up again.
+        page.KeyboardFake.Hide();
+        page.Tap(box);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+    }
+
+    // #232's review: the insets showing the keyboard down with no word from the pane (a moment of a rotation's, maybe)
+    // don't take the box's focus or bring the page down; only the pane's own change does (#197).
+    [AvaloniaFact]
+    public void The_Insets_Alone_Showing_The_Keyboard_Down_Take_Nothing()
+    {
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var shift = PhoneKeyboardPan.ShiftOf(page.Window);
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.IsFocused);
+        Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window));
+    }
+
+    // #232: a rotation with the keyboard up. The window's new size is read as a change of the keyboard's, as Android's
+    // insets can come before the new size (and the pane's rect is worked out from it), and the page is moved for the
+    // boxes as the new size lays them out: here a box in a band at the window's foot, 350 higher in landscape than in
+    // portrait, so its caret ends at the landscape keyboard's top, not where the portrait layout would put it.
+    [AvaloniaFact]
+    public void A_Rotation_With_The_Keyboard_Up_Moves_The_Page_For_The_New_Layout()
+    {
+        using var page = new Page(wrap: AtTheFoot, tops: 50);
+        var box = page.Boxes[0];
+        // The band 500 down in portrait, 150 in landscape: the box 350 higher.
+        var portrait = page.InWindow(box).Y;
+        page.Tap(box);
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        var landscape = new Rect(0, 200, 800, 250);
+
+        page.KeyboardFake.Cover(landscape, insets: false);
+        page.Window.Width = 800;
+        page.Window.Height = 450;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+        Assert.Equal(portrait - 350, page.InWindow(box).Y + PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
+        Assert.True(PhoneKeyboardPan.ShiftOf(page.Window) > 0, "the landscape keyboard covers the caret");
+
+        static Control AtTheFoot(Control canvas)
+        {
+            canvas.Height = double.NaN;
+            Grid.SetRow(canvas, 1);
+            return new Grid { RowDefinitions = new RowDefinitions("*,300"), Children = { canvas } };
+        }
     }
 
     // A box whose bottom the keyboard covers but whose caret it doesn't stays (#200: what moves is the least that shows
@@ -836,7 +931,7 @@ public class KeyboardPanTests
     {
         var keyboardOf = PhoneSuggestionList.KeyboardOf;
         var keyboard = new FakeKeyboard();
-        PhoneSuggestionList.KeyboardOf = _ => keyboard;
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
         try
         {
             var box = new TextBox { Width = 300 };

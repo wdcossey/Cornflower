@@ -36,7 +36,8 @@ namespace Cornflower.Themes.Wp81;
 /// (<c>ApplicationPageBackgroundThemeBrush</c>) rather than the window's own. The safe area, the popups and the keyboard
 /// stay where they are; the AutoSuggestBox's list is hung from its box
 /// again as the page moves (<see cref="Moved"/>).</para>
-/// <para><b>When.</b> As the keyboard comes up, changes or goes (worked out afresh), as the focus comes to or leaves a
+/// <para><b>When.</b> As the keyboard comes up, changes or goes (worked out afresh; a change the pane doesn't report, a
+/// rotation's or a keyboard's that grows, is read again from the window's insets and size, #232), as the focus comes to or leaves a
 /// box (the least change from where the page is), as an AutoSuggestBox's list opens or closes, and as the box the page
 /// moved for leaves the window.</para>
 /// <para><b>The slide</b> (#205's recording, about 30 frames a second). The page slides on <see cref="CornflowerClock"/>

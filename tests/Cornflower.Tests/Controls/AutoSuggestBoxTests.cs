@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -42,7 +43,7 @@ public class AutoSuggestBoxTests
             if (!slide)
                 CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
             if (keyboard is not null)
-                PhoneSuggestionList.KeyboardOf = _ => keyboard;
+                PhoneSuggestionList.KeyboardOf = keyboard.For;
             Box = new AutoCompleteBox { PlaceholderText = Placeholder };
             ControlHeader.SetHeader(Box, Header);
             Slot = new Grid { Margin = atTop ? new Thickness(AutoSuggestBoxReadings.Slot.Left, -Margin.Top, AutoSuggestBoxReadings.Slot.Right, 0) : AutoSuggestBoxReadings.Slot, Children = { Box } };
@@ -125,32 +126,63 @@ public class AutoSuggestBoxTests
         }
     }
 
-    /// <summary>A keyboard a test brings up and puts down, as Avalonia's input pane on a phone.</summary>
-    internal sealed class FakeKeyboard : PhoneSuggestionList.IPhoneKeyboard
+    /// <summary>
+    /// A keyboard a test brings up, puts down and changes, as Avalonia's input pane and insets manager on Android: read
+    /// by the theme's own <see cref="PhoneSuggestionList.PaneKeyboard"/>, put in as <see cref="PhoneSuggestionList.KeyboardOf"/>
+    /// by <see cref="For"/>.
+    /// </summary>
+    internal sealed class FakeKeyboard : PhoneSuggestionList.IPlatformPane
     {
-        public bool IsOpen { get; private set; }
+        public InputPaneState State { get; private set; }
 
-        public Rect Occluded { get; private set; }
+        public Rect OccludedRect { get; private set; }
 
-        public event EventHandler? Changed;
+        public bool IsOpen => State == InputPaneState.Open;
 
-        public void Show(Rect at)
+        public event EventHandler<InputPaneStateEventArgs>? StateChanged;
+
+        public event EventHandler? InsetsChanged;
+
+        /// <summary>The window's keyboard, as the theme reads it.</summary>
+        public PhoneSuggestionList.IPhoneKeyboard For(TopLevel top) => new PhoneSuggestionList.PaneKeyboard(this, top);
+
+        /// <summary>The pane's change, as its animation starts: up, ending at <paramref name="at"/>.</summary>
+        public void Show(Rect at) => Say(InputPaneState.Open, at);
+
+        public void Hide() => Say(InputPaneState.Closed, default);
+
+        /// <summary>
+        /// A rotation's, or a keyboard's that grows, with the keyboard up (#232): what it covers changes, and the window's
+        /// insets say so (<paramref name="insets"/>), as Android's do; the pane raises no change.
+        /// </summary>
+        public void Cover(Rect at, bool insets = true)
         {
-            IsOpen = true;
-            Occluded = at;
-            Changed?.Invoke(this, EventArgs.Empty);
+            OccludedRect = at;
+            if (insets)
+                InsetsChanged?.Invoke(this, EventArgs.Empty);
             Dispatcher.UIThread.RunJobs();
         }
 
-        public void Hide()
+        /// <summary>
+        /// Android's order as the keyboard comes up (Avalonia 12.1.4's <c>AndroidInsetsManager.OnApplyWindowInsets</c>):
+        /// the insets change, then the pane's state is set, with no change raised; the pane says so later, as its
+        /// animation starts. Runs no jobs: the test says which.
+        /// </summary>
+        public void InsetsBeforeState(Rect at, InputPaneState state = InputPaneState.Open)
         {
-            IsOpen = false;
-            Occluded = default;
-            Changed?.Invoke(this, EventArgs.Empty);
-            Dispatcher.UIThread.RunJobs();
+            OccludedRect = at;
+            InsetsChanged?.Invoke(this, EventArgs.Empty);
+            State = state;
         }
 
-        public void Dispose() { }
+        private void Say(InputPaneState state, Rect at)
+        {
+            var start = OccludedRect;
+            State = state;
+            OccludedRect = at;
+            StateChanged?.Invoke(this, new InputPaneStateEventArgs(state, start, at));
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     private static T Part<T>(Visual of, string name) where T : Control =>
@@ -308,6 +340,42 @@ public class AutoSuggestBoxTests
         stage.Box.MaxDropDownHeight = 200;
         stage.Settle();
         Assert.Equal(200, stage.InWindow(stage.List).Height, 0.01);
+    }
+
+    // #232: a keyboard that grows with the list open and no new state change (reported by the window's insets alone, as
+    // on Android) hangs the list down to the new keyboard's top.
+    [AvaloniaFact]
+    public void A_Keyboard_That_Grows_Hangs_The_List_Down_To_Its_New_Top()
+    {
+        var keyboard = new FakeKeyboard();
+        using var stage = new Stage(atTop: true, keyboard: keyboard);
+        keyboard.Show(Keyboard);
+        stage.Open(12);
+        var taller = new Rect(0, Keyboard.Top - 100, Keyboard.Width, Keyboard.Height + 100);
+
+        keyboard.Cover(taller);
+        stage.Settle();
+
+        Assert.Equal(taller.Top - KeyboardGap, stage.InWindow(stage.List).Bottom, 0.01);
+    }
+
+    // #232: on Android the insets change as the keyboard comes up before the pane's state is set, and the pane says so
+    // later still, as its animation starts. The list is hung for the keyboard before the frame is drawn, with no wait for
+    // the pane. (The list's own placement on the insets manager's SafeAreaChanged, which reads the old state, isn't run
+    // here: a headless window has no insets manager. This holds the read that places it again.)
+    [AvaloniaFact]
+    public void The_List_Is_Hung_For_A_Keyboard_Whose_Insets_Come_Before_Its_State()
+    {
+        var keyboard = new FakeKeyboard();
+        using var stage = new Stage(atTop: true, keyboard: keyboard);
+        stage.Open(12);
+        Assert.Equal(Scene.ReferenceHeight - KeyboardGap - ListTop, stage.List.MaxHeight, 0.01);
+
+        keyboard.InsetsBeforeState(Keyboard);
+        // The jobs that run before the next frame is drawn: the render pass's priority and above.
+        Dispatcher.UIThread.RunJobs(DispatcherPriority.Render);
+
+        Assert.Equal(Keyboard.Top - KeyboardGap - ListTop, stage.List.MaxHeight, 0.01);
     }
 
     // A keyboard that covers nothing, or leaves less than one suggestion's room (a box low on a page that, unlike the phone's, doesn't

@@ -5,6 +5,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Reactive;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Cornflower.Controls;
 
@@ -59,10 +60,11 @@ internal static class PhoneSuggestionList
     private const double Rounding = 1e-6;
 
     /// <summary>
-    /// The platform's keyboard of a top level: Avalonia's <see cref="TopLevel.InputPane"/>, or none. A test replaces it,
-    /// as no headless top level has one.
+    /// The platform's keyboard of a top level: Avalonia's <see cref="TopLevel.InputPane"/> with its insets manager, or
+    /// none. A test replaces it, as no headless top level has one, with a <see cref="PaneKeyboard"/> on a pane of its own.
     /// </summary>
-    internal static Func<TopLevel, IPhoneKeyboard?> KeyboardOf = top => top.InputPane is { } pane ? new PaneKeyboard(pane) : null;
+    internal static Func<TopLevel, IPhoneKeyboard?> KeyboardOf = top =>
+        top.InputPane is { } pane ? new PaneKeyboard(new AvaloniaPane(pane, top.InsetsManager), top) : null;
 
     private static readonly AttachedProperty<Hold?> HoldProperty =
         AvaloniaProperty.RegisterAttached<AutoCompleteBox, Hold?>("Hold", typeof(PhoneSuggestionList));
@@ -332,7 +334,10 @@ internal static class PhoneSuggestionList
         }
     }
 
-    /// <summary>The platform keyboard, as the list needs it: up or not, what it covers, and when that changes.</summary>
+    /// <summary>
+    /// The platform keyboard, as the list and the page's pan need it: up or not, what it covers, and when either changes,
+    /// whether the platform's pane says so or not.
+    /// </summary>
     internal interface IPhoneKeyboard : IDisposable
     {
         bool IsOpen { get; }
@@ -343,16 +348,65 @@ internal static class PhoneSuggestionList
         event EventHandler? Changed;
     }
 
-    /// <summary>Avalonia's input pane as an <see cref="IPhoneKeyboard"/>.</summary>
-    private sealed class PaneKeyboard : IPhoneKeyboard
+    /// <summary>
+    /// What <see cref="PaneKeyboard"/> reads of the platform: Avalonia's input pane, and when the window's insets change.
+    /// An interface of its own, as C# can't implement <see cref="IInputPane"/> or <see cref="IInsetsManager"/> (both
+    /// <c>[NotClientImplementable]</c>), and a test's keyboard is one.
+    /// </summary>
+    internal interface IPlatformPane
     {
-        private readonly IInputPane _pane;
-        private Rect _end;
+        InputPaneState State { get; }
 
-        public PaneKeyboard(IInputPane pane)
+        Rect OccludedRect { get; }
+
+        event EventHandler<InputPaneStateEventArgs>? StateChanged;
+
+        /// <summary>The window's insets have changed (Android's every <c>OnApplyWindowInsets</c>), the keyboard's among them.</summary>
+        event EventHandler? InsetsChanged;
+    }
+
+    /// <summary>
+    /// Avalonia's input pane as an <see cref="IPhoneKeyboard"/>, read again when the pane may have changed without saying
+    /// so (#232).
+    /// </summary>
+    /// <remarks>
+    /// <para>Android raises <see cref="IInputPane.StateChanged"/> only as the keyboard's insets start to animate
+    /// (<c>AndroidInsetsManager.OnStart</c>, Avalonia 12.1.4, API 31 and later), with where it ends; its
+    /// <see cref="IInputPane.OccludedRect"/> is worked out from the window's insets and client size whenever it is read. A
+    /// rotation with the keyboard up, or Gboard growing (its emoji panel, its suggestions strip), changes the insets with
+    /// no new state change: Avalonia raises the insets manager's <see cref="IInsetsManager.SafeAreaChanged"/> (from every
+    /// <c>OnApplyWindowInsets</c>), and the window's <see cref="TopLevel.ClientSize"/> changes on a rotation, maybe after
+    /// the insets. On either, the pane is read again, once, after whatever else is being raised with it: Avalonia raises
+    /// <c>SafeAreaChanged</c> before it sets the pane's new <see cref="IInputPane.State"/> in the same call. The read is
+    /// at <see cref="DispatcherPriority.Normal"/>, ahead of the next frame; if the keyboard is found up, or up and
+    /// covering another rect, than was last told, <see cref="Changed"/> is raised (a keyboard found down is left to the
+    /// pane's own change), so the list is hung and the page panned for the keyboard
+    /// as it is. A new client size has already been laid out by then (<c>TopLevel.HandleResized</c> runs a layout pass
+    /// as it sets it), so the boxes are read where the new size puts them.</para>
+    /// <para>The same read places the list right when the insets come before the pane's change (#232's second point):
+    /// the list, placed as the insets changed, read the pane's old state then; the read finds the new one, ahead of the
+    /// frame, and the list is placed again.</para>
+    /// </remarks>
+    internal sealed class PaneKeyboard : IPhoneKeyboard
+    {
+        private readonly IPlatformPane _pane;
+        private readonly IDisposable _clientSize;
+        private Rect _end;
+        private (bool Open, Rect Occluded) _told;
+        private bool _readPosted;
+        private bool _disposed;
+
+        /// <summary>The pane has had a rect of its own since its last change: an empty one is then what it covers.</summary>
+        private bool _paneHasOne;
+
+        public PaneKeyboard(IPlatformPane pane, TopLevel top)
         {
             _pane = pane;
             _pane.StateChanged += OnStateChanged;
+            _pane.InsetsChanged += OnInsetsChanged;
+            _clientSize = top.GetPropertyChangedObservable(TopLevel.ClientSizeProperty)
+                .Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs>(_ => ReadSoon()));
+            _told = Now;
         }
 
         public bool IsOpen => _pane.State == InputPaneState.Open;
@@ -365,12 +419,97 @@ internal static class PhoneSuggestionList
 
         public event EventHandler? Changed;
 
-        public void Dispose() => _pane.StateChanged -= OnStateChanged;
+        /// <summary>What a reader is told: up or not, and what it covers while it is.</summary>
+        private (bool, Rect) Now => IsOpen ? (true, Occluded) : (false, default);
+
+        public void Dispose()
+        {
+            _disposed = true;
+            _pane.StateChanged -= OnStateChanged;
+            _pane.InsetsChanged -= OnInsetsChanged;
+            _clientSize.Dispose();
+        }
 
         private void OnStateChanged(object? sender, InputPaneStateEventArgs e)
         {
             _end = e.NewState == InputPaneState.Open ? e.EndRect : default;
+            _paneHasOne = false;
+            _told = Now;
             Changed?.Invoke(this, EventArgs.Empty);
         }
+
+        private void OnInsetsChanged(object? sender, EventArgs e) => ReadSoon();
+
+        private void ReadSoon()
+        {
+            if (_readPosted)
+                return;
+            _readPosted = true;
+            Dispatcher.UIThread.Post(Read, DispatcherPriority.Normal);
+        }
+
+        /// <summary>
+        /// The pane as it is now, told if it differs from what was last told. Up, its own rect stands for the end rect
+        /// (a rotation's or a grown keyboard's makes that stale) once it has had one, an empty one then included (a
+        /// keyboard turned floating covers nothing); before that, an empty one is the pane not caught up with its own
+        /// change yet, and the end rect stands. Down is not told: only the pane's own change takes the keyboard as gone
+        /// (and the focus with it), as Android can report the keyboard hidden for a moment in a rotation's insets.
+        /// </summary>
+        private void Read()
+        {
+            _readPosted = false;
+            if (_disposed)
+                return;
+            if (!IsOpen)
+            {
+                _paneHasOne = false;
+                return;
+            }
+            var covered = _pane.OccludedRect;
+            if (covered.Height > 0 || _paneHasOne)
+            {
+                _end = covered;
+                _paneHasOne = true;
+            }
+            var now = Now;
+            if (now == _told)
+                return;
+            _told = now;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Avalonia's input pane and the window's insets manager, as an <see cref="IPlatformPane"/>.</summary>
+    private sealed class AvaloniaPane(IInputPane pane, IInsetsManager? insets) : IPlatformPane
+    {
+        private EventHandler? _insetsChanged;
+
+        public InputPaneState State => pane.State;
+
+        public Rect OccludedRect => pane.OccludedRect;
+
+        public event EventHandler<InputPaneStateEventArgs>? StateChanged
+        {
+            add => pane.StateChanged += value;
+            remove => pane.StateChanged -= value;
+        }
+
+        public event EventHandler? InsetsChanged
+        {
+            add
+            {
+                if (_insetsChanged is null && insets is not null)
+                    insets.SafeAreaChanged += OnSafeAreaChanged;
+                _insetsChanged += value;
+            }
+            remove
+            {
+                _insetsChanged -= value;
+                if (_insetsChanged is null && insets is not null)
+                    insets.SafeAreaChanged -= OnSafeAreaChanged;
+            }
+        }
+
+        private void OnSafeAreaChanged(object? sender, SafeAreaChangedArgs e) => _insetsChanged?.Invoke(this, EventArgs.Empty);
     }
 }

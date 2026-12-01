@@ -73,7 +73,7 @@ public class TextBoxPageTests
     {
         var keyboardOf = PhoneSuggestionList.KeyboardOf;
         var keyboard = new AutoSuggestBoxTests.FakeKeyboard();
-        PhoneSuggestionList.KeyboardOf = _ => keyboard;
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
         // Where it goes, not how it slides there (KeyboardPanTests).
         using var config = new ConfigScope();
         CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
