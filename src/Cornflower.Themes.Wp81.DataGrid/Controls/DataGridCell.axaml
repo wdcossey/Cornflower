@@ -12,7 +12,7 @@
     it, so the first column's text lines up with the page's and with its header's, and the columns stand 9.5 apart.
     Stretched across the column (a ContentControl's own HorizontalContentAlignment), so an editing element (Wp81's TextBox, by type) takes the column's width; a check box
     column's CheckBox (Wp81's, by type) takes no MinWidth (PlainCellCheckBox), as it has no text (Wp81's is 168 at the
-    least), so DataGrid centres the box in its column; a text
+    least), so DataGrid centres the box in its column, and one tap on the box toggles it (PlainCellCheckBox, #298); a text
     column's TextBlock takes the row's type and no theme of the grid's (DataGridCellTextBlockTheme is Simple's, which
     an app doesn't add). Selected, current and focused, nothing of its own: the row shows a selection. A column's own
     CellTheme, or the grid's, replaces this one.

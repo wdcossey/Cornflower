@@ -353,7 +353,8 @@ public class DataGridTests
         Assert.Equal("renamed", items[1].Name);
     }
 
-    // A check box column's CheckBox is Wp81's, fitted to its cell (no 168 MinWidth), centred in it, and toggles the item.
+    // A check box column's CheckBox is Wp81's, fitted to its cell (no 168 MinWidth), centred in it, and one tap on it
+    // toggles the item (#298).
     [AvaloniaFact]
     public void A_Check_Box_Cell_Holds_Wp81s_CheckBox_Inside_The_Cell()
     {
@@ -368,8 +369,7 @@ public class DataGridTests
         Assert.InRange(X(box, cell), 0, cell.Bounds.Width);
         Near((cell.Bounds.Width - 9.5 - box.Bounds.Width) / 2, X(box, cell));
 
-        Release(scene, Press(scene, cell));
-        Release(scene, Press(scene, Assert.IsType<CheckBox>(cell.Content)));
+        Release(scene, Press(scene, box));
         Assert.True(grid.CommitEdit());
         Dispatcher.UIThread.RunJobs();
         Assert.True(items[1].Done);
@@ -559,6 +559,77 @@ public class DataGridTests
 
         Assert.IsType<TextBox>(cell.Content);
         Assert.True(page.Offset.Y < offset, "the edit wasn't brought into view");
+    }
+
+    // One tap on a check box cell's box toggles it (#298) and, as no keyboard comes up for it, keeps the page still: with
+    // the grid focused (as a first tap leaves it), the box of a row half off the page's top, whose edit DataGrid focuses
+    // the cell of from code, isn't brought into view.
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Box_Half_Off_The_Page_Toggles_It_And_Leaves_The_Page_Where_It_Is(string pointer)
+    {
+        var grid = Grid(20, checkBoxes: true);
+        var page = OnAPage(grid);
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        grid.SelectedIndex = 0;
+        grid.CurrentColumn = grid.Columns[0];
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 600 + 30 + 59 * 3 + 30);
+        Dispatcher.UIThread.RunJobs();
+        var offset = page.Offset.Y;
+
+        var box = Assert.IsType<CheckBox>(Cells(Row(grid, 3))[2].Content);
+        var at = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height - 10), scene.Window)!.Value;
+        if (pointer == "touch")
+        {
+            var touch = scene.Window.TouchBegin(at);
+            Dispatcher.UIThread.RunJobs();
+            scene.Window.TouchEnd(touch, at);
+            Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Release(scene, at);
+        }
+
+        Assert.Equal(3, grid.SelectedIndex);
+        Assert.True(Assert.IsType<CheckBox>(Cells(Row(grid, 3))[2].Content).IsChecked);
+        Assert.Equal(offset, page.Offset.Y);
+    }
+
+    // A finger that starts a pan on a box toggles nothing: a touch's box edit waits for its tap, which a pan never is.
+    [AvaloniaFact]
+    public void A_Pan_That_Starts_On_A_Box_Toggles_Nothing()
+    {
+        var grid = Grid(20, checkBoxes: true);
+        var page = OnAPage(grid);
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 600);
+        Dispatcher.UIThread.RunJobs();
+        var offset = page.Offset.Y;
+
+        var box = Assert.IsType<CheckBox>(Cells(Row(grid, 1))[2].Content);
+        var at = box.TranslatePoint(new Point(box.Bounds.Width / 2, box.Bounds.Height / 2), scene.Window)!.Value;
+        var touch = scene.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        for (var step = 1; step <= 6; step++)
+        {
+            scene.Window.TouchMove(touch, at - new Point(0, 10 * step));
+            Dispatcher.UIThread.RunJobs();
+        }
+        scene.Window.TouchEnd(touch, at - new Point(0, 60));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(page.Offset.Y > offset, "the page didn't pan");
+        Assert.False(Assert.IsType<CheckBox>(Cells(Row(grid, 1))[2].Content).IsChecked);
+        Assert.DoesNotContain(":edited", Cells(Row(grid, 1))[2].Classes);
+        Assert.False(((List<Item>)grid.ItemsSource!)[1].Done);
     }
 
     // The press is the pointer's only while it is routed: after a tap, the grid focused again from code is still brought
