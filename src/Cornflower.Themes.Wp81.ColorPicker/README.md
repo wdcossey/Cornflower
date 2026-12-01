@@ -32,7 +32,7 @@ Add its theme after `Wp81Theme`, in your `App.axaml`:
 
 Don't add the ColorPicker package's own `Simple.xaml` or `Fluent.xaml`: this theme templates all five controls.
 
-Targets .NET 8 and Avalonia 12.
+Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
 ## Status
 

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- Libraries target net8.0 (Directory.Build.props). Tests run on the current runtime:
+    <!-- Libraries target net8.0 to net11.0 (Directory.Build.props); the tests run on net10.0, the LTS, against its build:
          xunit.v3 test projects are executables and need the SDK's own apphost pack. -->
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>

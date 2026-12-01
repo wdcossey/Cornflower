@@ -38,7 +38,7 @@ Two more packages theme Avalonia's DataGrid and ColorPicker, for an app that use
 [Cornflower.Themes.Wp81.ColorPicker](https://www.nuget.org/packages/Cornflower.Themes.Wp81.ColorPicker). This package
 doesn't include them.
 
-Targets .NET 8 and Avalonia 12.
+Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
 ## Status
 

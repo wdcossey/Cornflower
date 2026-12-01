@@ -1,7 +1,7 @@
 # Cornflower
 
 [![CI](https://github.com/wdcossey/Cornflower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wdcossey/Cornflower/actions/workflows/ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![.NET 8 | 9 | 10 | 11](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4)](https://dotnet.microsoft.com/download/dotnet)
 [![Avalonia 12](https://img.shields.io/badge/Avalonia-12.1-8B44AC)](https://avaloniaui.net/)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 <!-- Shown once the first release is on nuget.org (docs/RELEASING.md, "After the first release"):
@@ -116,7 +116,7 @@ under [`docs/controls/`](docs/controls/) has its own `Status:` line; the [roadma
 | `Cornflower.Themes.Wp81.DataGrid` | Plain themes for Avalonia's DataGrid, for an app that uses one: add `Wp81DataGridTheme` after `Wp81Theme` (not in `Cornflower`) |
 | `Cornflower.Themes.Wp81.ColorPicker` | Plain themes for Avalonia's ColorPicker and its parts, for an app that picks colours: add `Wp81ColorPickerTheme` after `Wp81Theme` (not in `Cornflower`) |
 
-Targets .NET 8, Avalonia 12.
+Targets .NET 8, 9, 10 and 11, with Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
 ## Building
 
@@ -127,7 +127,8 @@ dotnet test  Cornflower.sln
 
 ### What a contributor runs
 
-- **`dotnet test` is the gate**, on any OS, with the .NET SDK and git (which a clone has) and nothing else: every
+- **`dotnet test` is the gate**, on any OS, with .NET SDK 11 (which `global.json` pins, for the libraries' `net11.0`),
+  the .NET 10 runtime (the tests and tools run on it; SDK 10 brings it) and git, and nothing else: every
   control is checked headless against the reference's measurements, and CI runs the same suite on every pull request.
 - **The real window** (`tools/real-window/drive.ps1`) runs on a Windows PC with a display, and on Windows only for now.
 - **The device run** (`tools/android/run.ps1`) runs on any OS with `pwsh`, the .NET SDK's `android` workload and

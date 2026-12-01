@@ -37,7 +37,7 @@ The accent is `SystemColorControlAccentColor`: define it in your `Application.Re
 The bundled font is [Selawik](https://github.com/microsoft/Selawik) 1.01 (SIL Open Font License 1.1), packed with its
 licence. No Microsoft font or template ships.
 
-Targets .NET 8 and Avalonia 12.
+Targets .NET 8, 9, 10 and 11, and Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
 ## Status
 

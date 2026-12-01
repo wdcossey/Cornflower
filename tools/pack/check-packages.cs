@@ -14,8 +14,10 @@
 // - names the repository and the commit it was built from;
 // - depends on exactly the Cornflower packages it should, each at exactly its own version ("[0.0.1-alpha]", not
 //   ">= 0.0.1-alpha"), as a theme uses Cornflower.Controls' internals (CLAUDE.md, rule 7; Directory.Build.targets);
-// - has its assembly, and its symbols package the assembly's portable pdb with SourceLink to the repository on GitHub, at
-//   the commit its nuspec names. SourceLink maps to the clone's origin, so in a fork's clone or CI, give the fork's
+// - has its assembly for each of the libraries' frameworks (CornflowerLibraryFrameworks in Directory.Build.props) and
+//   for no other, a dependency group for each and no other, and its symbols package each assembly's portable pdb (and no
+//   other framework's) with SourceLink to
+//   the repository on GitHub, at the commit its nuspec names. SourceLink maps to the clone's origin, so in a fork's clone or CI, give the fork's
 //   --repository (CI passes its own); the nuspec's repository is this one's, set in Directory.Build.props, in any clone.
 // - has release notes only in a release's pack (.github/workflows/release.yml): given --tag, the tag must be v and the
 //   version, and each package's release notes the link to that tag's GitHub Release; without it, a package has none.
@@ -27,8 +29,8 @@
 // `--self-test` builds a good folder of fake packages, checks that it passes, then breaks it one way at a time and checks
 // that each fails; CI runs it.
 
-// The repo's Directory.Build.props sets net8.0 for the libraries, which a file-based app would take too; the SDK global.json
-// pins is 10, so build for its runtime. Its other settings hold here: nullable, warnings as errors.
+// The repo's Directory.Build.props gives a project outside src/ net10.0; say so here too, so the tool runs on that runtime
+// whatever the props say. Their other settings hold here: nullable, warnings as errors.
 #:property TargetFramework=net10.0
 
 using System.Collections.Immutable;
@@ -84,9 +86,11 @@ if (!Directory.Exists(args[0]))
 }
 
 string version;
+string[] frameworks;
 try
 {
     version = VersionOf(args[1]);
+    frameworks = FrameworksOf(args[1]);
 }
 catch (Exception e) when (e is IOException or InvalidDataException or System.Xml.XmlException or FormatException or OverflowException)
 {
@@ -94,7 +98,7 @@ catch (Exception e) when (e is IOException or InvalidDataException or System.Xml
     return 1;
 }
 
-var problems = Check(args[0], version, sourceRepository, tag);
+var problems = Check(args[0], version, frameworks, sourceRepository, tag);
 foreach (var problem in problems)
     Console.Error.WriteLine(problem);
 Console.WriteLine(problems.Count == 0
@@ -107,22 +111,33 @@ return problems.Count == 0 ? 0 : 1;
 static string VersionOf(string props)
 {
     var root = XDocument.Load(props).Root ?? throw new InvalidDataException("empty");
-    string? Property(string name)
-    {
-        var elements = root.Descendants().Where(e => e.Name.LocalName == name).ToList();
-        if (elements.Count > 1 || elements.Any(e => e.Attribute("Condition") is not null || e.Parent?.Attribute("Condition") is not null))
-            throw new InvalidDataException($"{name} is set more than once or under a condition: set it once, plainly");
-        var value = elements.SingleOrDefault()?.Value.Trim();
-        if (value?.Contains("$(") == true)
-            throw new InvalidDataException($"{name} is made from another property: set it as a literal");
-        return value;
-    }
-
-    var prefix = Property("VersionPrefix");
+    var prefix = LiteralProperty(root, "VersionPrefix");
     if (string.IsNullOrEmpty(prefix))
         throw new InvalidDataException("no VersionPrefix");
-    var suffix = Property("VersionSuffix");
+    var suffix = LiteralProperty(root, "VersionSuffix");
     return Normalise(string.IsNullOrEmpty(suffix) ? prefix : $"{prefix}-{suffix}");
+}
+
+// The frameworks every library builds for, CornflowerLibraryFrameworks, read as a literal as the version is.
+static string[] FrameworksOf(string props)
+{
+    var root = XDocument.Load(props).Root ?? throw new InvalidDataException("empty");
+    var frameworks = (LiteralProperty(root, "CornflowerLibraryFrameworks") ?? "")
+        .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    return frameworks.Length > 0 ? frameworks : throw new InvalidDataException("no CornflowerLibraryFrameworks");
+}
+
+// A property set once, unconditionally, as a literal, or null if it isn't set: one set under a condition, or from another
+// property, is refused rather than guessed at.
+static string? LiteralProperty(XElement root, string name)
+{
+    var elements = root.Descendants().Where(e => e.Name.LocalName == name).ToList();
+    if (elements.Count > 1 || elements.Any(e => e.Attribute("Condition") is not null || e.Parent?.Attribute("Condition") is not null))
+        throw new InvalidDataException($"{name} is set more than once or under a condition: set it once, plainly");
+    var value = elements.SingleOrDefault()?.Value.Trim();
+    if (value?.Contains("$(") == true)
+        throw new InvalidDataException($"{name} is made from another property: set it as a literal");
+    return value;
 }
 
 // A version as NuGet writes it in a package's name: three numbers at least, a fourth only if it isn't 0, no leading zeros,
@@ -143,9 +158,10 @@ static string Normalise(string version)
     return string.Join('.', parts) + label;
 }
 
-// Every problem with the folder's packages, or none. SourceLink is expected to map to the repository given (owner/name).
-// Given the release's tag, it must be v and the version, and each package's release notes link to that tag's release.
-static List<string> Check(string folder, string version, string sourceRepository, string? tag = null)
+// Every problem with the folder's packages, or none. Each package is expected to hold the frameworks given and no others.
+// SourceLink is expected to map to the repository given (owner/name). Given the release's tag, it must be v and the
+// version, and each package's release notes link to that tag's release.
+static List<string> Check(string folder, string version, string[] frameworks, string sourceRepository, string? tag = null)
 {
     var problems = new List<string>();
 
@@ -174,12 +190,12 @@ static List<string> Check(string folder, string version, string sourceRepository
             Read(nupkg, () =>
             {
                 commit = CommitOf(nupkg);
-                return CheckPackage(nupkg, package, version, releaseNotes);
+                return CheckPackage(nupkg, package, version, frameworks, releaseNotes);
             });
 
         var snupkg = Path.Combine(folder, $"{package.Id}.{version}.snupkg");
         if (File.Exists(snupkg))
-            Read(snupkg, () => CheckSymbols(snupkg, package, sourceRepository, commit));
+            Read(snupkg, () => CheckSymbols(snupkg, package, frameworks, sourceRepository, commit));
     }
 
     // A package that can't be read (a truncated zip, a nuspec that isn't XML) is a problem too, and the rest are checked.
@@ -198,7 +214,7 @@ static List<string> Check(string folder, string version, string sourceRepository
     return problems;
 }
 
-static IEnumerable<string> CheckPackage(string path, Package package, string version, string? releaseNotes)
+static IEnumerable<string> CheckPackage(string path, Package package, string version, string[] frameworks, string? releaseNotes)
 {
     using var zip = ZipFile.OpenRead(path);
     var nuspec = Nuspec(zip);
@@ -245,13 +261,19 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
     if (repository?.Attribute("commit")?.Value is not { } commit || !Regex.IsMatch(commit, "^[0-9a-f]{40}$"))
         yield return "no commit in the repository element";
 
-    if (Entry(zip, $"lib/{Framework}/{package.Id}.dll") is not { Length: > 0 })
-        yield return $"no lib/{Framework}/{package.Id}.dll";
+    foreach (var framework in frameworks)
+        if (Entry(zip, $"lib/{framework}/{package.Id}.dll") is not { Length: > 0 })
+            yield return $"no lib/{framework}/{package.Id}.dll";
+    foreach (var other in LibFolders(zip).Except(frameworks).Order(StringComparer.Ordinal))
+        yield return $"has lib/{other}/, not one of the libraries' frameworks ({string.Join(", ", frameworks)})";
 
-    // Each target framework's group lists the dependencies again; there is one framework, but check every group.
+    // Each target framework's group lists the dependencies again: one group for each framework, and each checked.
     var groups = MetadataElement("dependencies")?.Elements().Where(e => e.Name.LocalName == "group").ToList() ?? [];
-    if (groups.Count == 0)
-        groups = [MetadataElement("dependencies") ?? new XElement("dependencies")];
+    var grouped = groups.Select(g => g.Attribute("targetFramework")?.Value ?? "").ToHashSet();
+    foreach (var framework in frameworks.Where(f => !grouped.Contains(f)))
+        yield return $"no dependency group for {framework}";
+    foreach (var other in grouped.Except(frameworks).Order(StringComparer.Ordinal))
+        yield return $"has a dependency group for {(other == "" ? "no framework" : other)}, not one of the libraries' frameworks";
     foreach (var group in groups)
     {
         var framework = group.Attribute("targetFramework")?.Value ?? "(no framework)";
@@ -285,11 +307,19 @@ static string? CommitOf(string nupkg)
 
 // The symbols package holds the assembly's portable pdb, whose SourceLink maps the sources to the repository on GitHub, at
 // the commit the package's nuspec names, when it names one.
-static IEnumerable<string> CheckSymbols(string path, Package package, string sourceRepository, string? commit)
+static IEnumerable<string> CheckSymbols(string path, Package package, string[] frameworks, string sourceRepository, string? commit)
 {
     var root = $"https://raw.githubusercontent.com/{sourceRepository}/{commit}{(commit is null ? "" : "/")}";
     using var zip = ZipFile.OpenRead(path);
-    var pdbPath = $"lib/{Framework}/{package.Id}.pdb";
+    foreach (var framework in frameworks)
+        foreach (var problem in CheckPdb(zip, $"lib/{framework}/{package.Id}.pdb", root))
+            yield return problem;
+    foreach (var other in LibFolders(zip).Except(frameworks).Order(StringComparer.Ordinal))
+        yield return $"has lib/{other}/, not one of the libraries' frameworks";
+}
+
+static IEnumerable<string> CheckPdb(ZipArchive zip, string pdbPath, string root)
+{
     if (Entry(zip, pdbPath) is not { } pdb)
     {
         yield return $"no {pdbPath}";
@@ -328,6 +358,13 @@ static XDocument? Nuspec(ZipArchive zip)
     return XDocument.Load(stream);
 }
 
+// The framework folders under lib/ that hold anything.
+static IEnumerable<string> LibFolders(ZipArchive zip) => zip.Entries
+    .Select(e => e.FullName.Split('/'))
+    .Where(parts => parts.Length > 2 && parts[0] == "lib")
+    .Select(parts => parts[1])
+    .Distinct();
+
 // An entry's bytes, by its path in the package (NuGet writes '/'), or null.
 static byte[]? Entry(ZipArchive zip, string path)
 {
@@ -350,6 +387,7 @@ static int SelfTest()
     }
 
     const string Version = "0.0.1-alpha";
+    string[] Frameworks = ["net8.0", "net9.0", "net10.0", "net11.0"];
     var root = Directory.CreateTempSubdirectory("check-packages-");
     try
     {
@@ -366,6 +404,14 @@ static int SelfTest()
         File.WriteAllText(props, "<Project><PropertyGroup><VersionPrefix>$(Major).0.0</VersionPrefix></PropertyGroup></Project>");
         Expect(Throws(() => VersionOf(props)), "a VersionPrefix made from another property is refused");
 
+        // The frameworks, from the same file.
+        File.WriteAllText(props, "<Project><PropertyGroup><CornflowerLibraryFrameworks>net8.0;net9.0;net10.0;net11.0</CornflowerLibraryFrameworks><TargetFrameworks Condition=\"'$(X)' == 'true'\">$(CornflowerLibraryFrameworks)</TargetFrameworks></PropertyGroup></Project>");
+        Expect(FrameworksOf(props).SequenceEqual(Frameworks), "the frameworks are CornflowerLibraryFrameworks, in order");
+        File.WriteAllText(props, "<Project><PropertyGroup Condition=\"'$(X)' == ''\"><CornflowerLibraryFrameworks>net10.0</CornflowerLibraryFrameworks></PropertyGroup></Project>");
+        Expect(Throws(() => FrameworksOf(props)), "CornflowerLibraryFrameworks under a condition is refused");
+        File.WriteAllText(props, "<Project><PropertyGroup><VersionPrefix>1.0.0</VersionPrefix></PropertyGroup></Project>");
+        Expect(Throws(() => FrameworksOf(props)), "no CornflowerLibraryFrameworks is refused");
+
         // A folder made fresh for each case, good but for what the case breaks.
         var n = 0;
         List<string> Run(Action<string>? breakIt = null, Func<Package, Fake, Fake>? fake = null, string version = Version,
@@ -374,9 +420,9 @@ static int SelfTest()
             var folder = Path.Combine(root.FullName, $"case{n++}");
             Directory.CreateDirectory(folder);
             foreach (var package in Packages)
-                WriteFake(folder, package, fake?.Invoke(package, Fake.Good(package)) ?? Fake.Good(package), Version);
+                WriteFake(folder, package, fake?.Invoke(package, Fake.Good(package)) ?? Fake.Good(package), Version, Frameworks);
             breakIt?.Invoke(folder);
-            return Check(folder, version, repository, tag);
+            return Check(folder, version, Frameworks, repository, tag);
         }
 
         var good = Run();
@@ -425,6 +471,18 @@ static int SelfTest()
             "a fork's SourceLink passes with the fork's --repository");
         Expect(Fails(Run(fake: (p, f) => f with { SourceLink = fork }), "doesn't map"),
             "a fork's SourceLink fails without it");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Controls" ? f with { NoLib = "net9.0" } : f), "no lib/net9.0/"),
+            "a framework's missing assembly fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Controls" ? f with { ExtraLib = "net7.0" } : f), "has lib/net7.0/"),
+            "an assembly for another framework fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Themes.Wp81" ? f with { NoGroup = "net11.0" } : f), "no dependency group for net11.0"),
+            "a framework's missing dependency group fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? f with { NoPdb = "net8.0" } : f), "no lib/net8.0/Cornflower.pdb"),
+            "a framework's missing pdb fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Themes.Wp81" ? f with { ExtraGroup = "net7.0" } : f),
+            "has a dependency group for net7.0"), "a dependency group for another framework fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? f with { ExtraPdb = "net7.0" } : f), "has lib/net7.0/"),
+            "a pdb for another framework fails");
         Expect(Fails(Run(f => File.WriteAllBytes(Path.Combine(f, $"Cornflower.Themes.Wp81.{Version}.nupkg"), "PK"u8.ToArray())),
             "unreadable"), "a truncated package is reported, not thrown");
 
@@ -456,7 +514,7 @@ static int SelfTest()
 }
 
 // A fake package and its symbols package, as the SDK writes them, from what Fake says.
-static void WriteFake(string folder, Package package, Fake fake, string version)
+static void WriteFake(string folder, Package package, Fake fake, string version, string[] frameworks)
 {
     XNamespace ns = "http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd";
     var dependencies = fake.Needs.Select(id => (Id: id, Range: fake.Range ?? $"[{version}]")).Concat(fake.Others)
@@ -472,12 +530,14 @@ static void WriteFake(string folder, Package package, Fake fake, string version)
             new XElement(ns + "repository", new XAttribute("type", "git"), new XAttribute("url", RepositoryUrl),
                 fake.Commit ? new XAttribute("commit", new string('a', 40)) : null),
             new XElement(ns + "dependencies",
-                new XElement(ns + "group", new XAttribute("targetFramework", "net8.0"), dependencies)))));
+                frameworks.Where(f => f != fake.NoGroup).Append(fake.ExtraGroup).OfType<string>()
+                    .Select(f => new XElement(ns + "group", new XAttribute("targetFramework", f), dependencies))))));
 
     using (var zip = ZipFile.Open(Path.Combine(folder, $"{package.Id}.{version}.nupkg"), ZipArchiveMode.Create))
     {
         Add(zip, $"{package.Id}.nuspec", Encoding.UTF8.GetBytes(nuspec.ToString()));
-        Add(zip, $"lib/{Framework}/{package.Id}.dll", [0x4d, 0x5a]);
+        foreach (var framework in frameworks.Where(f => f != fake.NoLib).Append(fake.ExtraLib).OfType<string>())
+            Add(zip, $"lib/{framework}/{package.Id}.dll", [0x4d, 0x5a]);
         if (fake.Readme)
             Add(zip, "README.md", "# A package\n"u8.ToArray());
         foreach (var file in fake.Files)
@@ -487,7 +547,8 @@ static void WriteFake(string folder, Package package, Fake fake, string version)
     using (var zip = ZipFile.Open(Path.Combine(folder, $"{package.Id}.{version}.snupkg"), ZipArchiveMode.Create))
     {
         Add(zip, $"{package.Id}.nuspec", Encoding.UTF8.GetBytes(nuspec.ToString()));
-        Add(zip, $"lib/{Framework}/{package.Id}.pdb", Pdb(fake.SourceLink));
+        foreach (var framework in frameworks.Where(f => f != fake.NoPdb).Append(fake.ExtraPdb).OfType<string>())
+            Add(zip, $"lib/{framework}/{package.Id}.pdb", Pdb(fake.SourceLink));
     }
 
     static void Add(ZipArchive zip, string path, byte[] bytes)
@@ -513,7 +574,6 @@ static byte[] Pdb(string? sourceLink)
 // The five libraries: each one's licence expression, the licence files it carries, and the Cornflower packages it needs.
 partial class Program
 {
-    const string Framework = "net8.0";
     const string RepositoryUrl = "https://github.com/wdcossey/Cornflower";
     const string DefaultRepository = "wdcossey/Cornflower";
     static readonly Guid SourceLinkKind = new("CC110556-A091-4D38-9FEC-25AB9A351A6A");
@@ -530,9 +590,12 @@ partial class Program
 
 record Package(string Id, string Licence, string[] LicenceFiles, string[] Needs);
 
-// What a fake package is made with: good for its Package unless a case changes one thing.
+// What a fake package is made with: good for its Package unless a case changes one thing. NoLib, NoGroup and NoPdb leave
+// out one framework's assembly, dependency group or pdb; ExtraLib, ExtraGroup and ExtraPdb add one for a framework the
+// libraries don't have.
 record Fake(string Licence, string[] Files, string[] Needs, string? Range, (string Id, string Range)[] Others, bool Readme,
-    bool Commit, string? SourceLink, string? ReleaseNotes = null)
+    bool Commit, string? SourceLink, string? ReleaseNotes = null, string? NoLib = null, string? ExtraLib = null,
+    string? NoGroup = null, string? NoPdb = null, string? ExtraGroup = null, string? ExtraPdb = null)
 {
     // SourceLink at the commit the fake nuspec names, forty a's.
     public static Fake Good(Package package) => new(package.Licence, package.LicenceFiles, package.Needs, null, [], true, true,

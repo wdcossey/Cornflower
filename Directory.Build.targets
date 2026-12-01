@@ -38,13 +38,15 @@
 
   <!--
     A packable project's README.md, beside its csproj, is its package's page on nuget.org (a missing one fails the pack,
-    NU5039). Here rather than in Directory.Build.props, as a project sets IsPackable after the props are read.
+    NU5039). Here rather than in Directory.Build.props, as a project sets IsPackable after the props are read. Included
+    afresh, not updated: a library's outer build, which packs for all its frameworks, has no default None items to update.
   -->
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
-    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Remove="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
   <!--
