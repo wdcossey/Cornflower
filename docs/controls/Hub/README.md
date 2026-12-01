@@ -66,7 +66,13 @@ Avalonia's ScrollViewer doesn't; it taps interactive headers.
 - **The finger**: a section's ScrollViewer keeps a drag up or down, and a Slider or ToggleSwitch its drag, through
   Avalonia's gesture arbitration; a press on moving sections holds them.
 - **`SectionHeaderClick`**: a tap or click on an interactive section's header.
-- **Keyboard focus**: a control in a section off screen brought into view moves the Hub to its section, at once.
+- **Keyboard focus**: a control in a section off screen brought into view moves the Hub to its section, at once. A
+  Wp81 list's request for one of its items (its selection, at load or from code, `ScrollIntoView`, an item's own
+  `BringIntoView`, and an item focused from code or by a press) stays in the list and leaves the Hub where it is, as a
+  page round the list stays on the phone (`ListBoxOptions.KeepsScrollInList`, #220, #230); so do the plain PipsPager's
+  pips and TableView's rows, which keep their scroll too. An item the keyboard focuses (Tab, an arrow key) still brings
+  its section; `ScrollToSection` shows a list's section from code. A press on an item where its section peeks in
+  leaves the Hub too, as a press's focus leaves a page round the list (#229); the phone's Hub under a press wasn't read.
 - **Where it opens**: on `DefaultSectionIndex` the first time it is laid out with sections; shown again (a page cached
   and navigated back to), where it was.
 

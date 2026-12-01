@@ -15,7 +15,7 @@ public static partial class ListBoxOptions
     /// <summary>
     /// Whether the list's bring-into-view of one of its items stops at the list, as on Windows Phone 8.1, where
     /// Avalonia's goes on through every ScrollViewer round it. Off by default; the Wp81 list themes (ListView, ListBox,
-    /// GridView) turn it on.
+    /// GridView) turn it on, and so do the plain PipsPager's pips and TableView.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -34,6 +34,12 @@ public static partial class ListBoxOptions
     /// focused from code (<c>Focus()</c>) or by a press is brought into view in the list alone: the phone's
     /// <c>FocusState.Programmatic</c> brings nothing into view. What stays Avalonia's, in the list itself: it scrolls to
     /// a selection at load, and to one set in code with no focus in it, where the phone's list doesn't move.
+    /// </para>
+    /// <para>
+    /// A <see cref="Hub"/> round the list, which hears handled requests, leaves such a request alone too, whether the
+    /// list stopped it or its own ScrollViewer took it (#230): the selection, <c>ScrollIntoView</c>, an item's own
+    /// <c>BringIntoView</c> and an item's focus from code or a press leave the Hub where it is, and an item the
+    /// keyboard focuses brings its section. To show a list's section, use <see cref="Hub.ScrollToSection"/>.
     /// </para>
     /// </remarks>
     public static readonly AttachedProperty<bool> KeepsScrollInListProperty =
@@ -98,11 +104,19 @@ public static partial class ListBoxOptions
     /// </summary>
     private static void OnRequestBringIntoView(ListBox list, RequestBringIntoViewEventArgs e)
     {
-        if (!GetKeepsScrollInList(list) || e.TargetObject is not ListBoxItem item ||
-            !ReferenceEquals(ItemsControl.ItemsControlFromItemContainer(item), list) ||
-            ReferenceEquals(item, _keyboardFocused))
-            return;
-
-        e.Handled = true;
+        if (StaysInList(e) is { } own && ReferenceEquals(own, list))
+            e.Handled = true;
     }
+
+    /// <summary>
+    /// The list that keeps <paramref name="e"/> to itself, if it is a request for one of the items of a list that keeps
+    /// its scroll, and the keyboard hasn't just focused that item; else null. Whether its own ScrollViewer took it or
+    /// the list stopped it, nothing round the list moves for it: a control that hears handled requests (the Hub, #230)
+    /// asks here.
+    /// </summary>
+    internal static ListBox? StaysInList(RequestBringIntoViewEventArgs e) =>
+        e.TargetObject is ListBoxItem item && !ReferenceEquals(item, _keyboardFocused) &&
+        ItemsControl.ItemsControlFromItemContainer(item) is ListBox list && GetKeepsScrollInList(list)
+            ? list
+            : null;
 }
