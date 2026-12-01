@@ -28,8 +28,8 @@
     rows only (ScrollIntoView, ScrollSlotIntoView), never by a request up the tree, so a selection at load or from code
     moves no ScrollViewer round it, as the tests hold; and the focus a press gives the grid would bring what was
     pressed into view on the page, so a tap on a row half off the page's edge would move it, which PlainGridKeepsScroll
-    stops at the grid, as Wp81's lists stop theirs (KeepsScrollInList). Focus the keyboard or code moves (an edit's
-    TextBox) still brings its element into view. A column dragged to a new place shows where it goes as a
+    stops at the grid, as Wp81's lists stop theirs (KeepsScrollInList), a touch's tap as a mouse's (#288). Focus the
+    keyboard or code moves (an edit's TextBox) still brings its element into view. A column dragged to a new place shows where it goes as a
     CornflowerPlainLineWidth line in PhoneAccentBrush (rule 3: the accent for state), where Simple's is 2 in a border's
     colour. No motion of its own (rule 8).
   -->

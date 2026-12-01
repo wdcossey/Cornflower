@@ -73,6 +73,12 @@ would scroll the page by that half. `PlainGridKeepsScroll` (internal) stops that
 stop theirs (`ListBoxOptions.KeepsScrollInList`, #220). Focus the keyboard or code moves (an edit's `TextBox`) still
 brings its element into view.
 
+A press's focus counts as the pointer's whichever way it comes (#288). A cell's own press handler focuses the grid
+with no method as the press is routed. Under a mouse, Avalonia has focused the cell on the press just before; under a
+touch or a pen it focuses only on the release, so the grid's own focus came first and the page brought the whole grid
+into view, its top at the page's top, on a tap on any row. So a focus moved while a press is routed in the grid is
+stopped too.
+
 ## The template's parts
 
 - `PART_Border`: bound to the app's `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding`.
