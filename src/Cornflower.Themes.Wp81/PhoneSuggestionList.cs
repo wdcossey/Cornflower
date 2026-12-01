@@ -379,8 +379,9 @@ internal static class PhoneSuggestionList
     /// the insets. On either, the pane is read again, once, after whatever else is being raised with it: Avalonia raises
     /// <c>SafeAreaChanged</c> before it sets the pane's new <see cref="IInputPane.State"/> in the same call. The read is
     /// at <see cref="DispatcherPriority.Normal"/>, ahead of the next frame; if the keyboard is found up or down, or
-    /// covering another rect, the window is laid out (a rotation lays its boxes out anew) and <see cref="Changed"/>
-    /// raised, so the list is hung and the page panned for the keyboard as it is.</para>
+    /// covering another rect, <see cref="Changed"/> is raised, so the list is hung and the page panned for the keyboard
+    /// as it is. A new client size has already been laid out by then (<c>TopLevel.HandleResized</c> runs a layout pass
+    /// as it sets it), so the boxes are read where the new size puts them.</para>
     /// <para>The same read places the list right when the insets come before the pane's change (#232's second point):
     /// the list, placed as the insets changed, read the pane's old state then; the read finds the new one, ahead of the
     /// frame, and the list is placed again.</para>
@@ -388,7 +389,6 @@ internal static class PhoneSuggestionList
     internal sealed class PaneKeyboard : IPhoneKeyboard
     {
         private readonly IPlatformPane _pane;
-        private readonly TopLevel _top;
         private readonly IDisposable _clientSize;
         private Rect _end;
         private (bool Open, Rect Occluded) _told;
@@ -398,7 +398,6 @@ internal static class PhoneSuggestionList
         public PaneKeyboard(IPlatformPane pane, TopLevel top)
         {
             _pane = pane;
-            _top = top;
             _pane.StateChanged += OnStateChanged;
             _pane.InsetsChanged += OnInsetsChanged;
             _clientSize = top.GetPropertyChangedObservable(TopLevel.ClientSizeProperty)
@@ -459,7 +458,6 @@ internal static class PhoneSuggestionList
             if (now == _told)
                 return;
             _told = now;
-            _top.UpdateLayout();
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }

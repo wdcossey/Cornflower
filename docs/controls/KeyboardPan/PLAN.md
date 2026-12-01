@@ -97,11 +97,12 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   strip), changes the insets with no new state change: Avalonia raises the insets manager's `SafeAreaChanged`, and on
   a rotation `ClientSize` changes, maybe after the insets. On either, `PaneKeyboard` reads the pane again, once, at
   `DispatcherPriority.Normal` (ahead of the next frame, and after Avalonia has set the pane's state, which it sets
-  just after raising `SafeAreaChanged`); if the keyboard is found up or down, or covering another rect, it lays the
-  window out (a rotation lays the boxes out anew) and reports a change, so the page is panned afresh and the list hung
-  again. A re-read **slides** as any other change of the keyboard does (`KeyboardPanSlide`), from where the page is:
-  Android animates the keyboard's own change of height, and a rotation lays the whole window out anew, so a jump would
-  be the one motion here that doesn't follow the keyboard. The same read places the list right when the insets come
+  just after raising `SafeAreaChanged`; a new client size is laid out by then, as `TopLevel.HandleResized` runs a
+  layout pass); if the keyboard is found up or down, or covering another rect, it reports a change, so the page is
+  panned afresh for the boxes where the window now lays them out, and the list hung again. A re-read **slides** as
+  any other change of the keyboard does (`KeyboardPanSlide`), from where the page is: Android animates the keyboard's
+  own change of height, and a rotation lays the whole window out anew, so a jump would be the one motion here that
+  doesn't follow the keyboard. The same read places the list right when the insets come
   before the pane's change: the list placed as the insets changed read the old state, and the read, ahead of the
   frame, finds the new one. Not checked on a device yet.
 - **The slide** runs on `CornflowerClock`'s frames, so tests step it. `CornflowerConfig.KeyboardPanSlide` (300 ms)
