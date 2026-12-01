@@ -36,4 +36,37 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    A packable project's README.md, beside its csproj, is its package's page on nuget.org (a missing one fails the pack,
+    NU5039). Here rather than in Directory.Build.props, as a project sets IsPackable after the props are read.
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Update="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <!--
+    Lock-step dependencies. A ProjectReference packs as a dependency on ">= its version"; this makes each one exact,
+    "[<version>]", so an app can't mix a theme with another version of Cornflower.Controls, whose internals it uses
+    (CLAUDE.md, rule 7). It rewrites the versions NuGet's pack reads from the referenced projects
+    (_GetProjectReferenceVersions, in the SDK's NuGet.Build.Tasks.Pack.targets) into exact ranges, before the nuspec
+    is written. Every ProjectReference of a packable project here is a Cornflower package, so all are made exact;
+    PackageReferences (Avalonia and the rest) are left as they are. tools/pack/check-packages.cs fails CI if NuGet
+    renames the target and the ranges go back to ">=".
+  -->
+  <Target Name="CornflowerExactProjectReferenceVersions"
+          AfterTargets="_GetProjectReferenceVersions"
+          Condition="'$(IsPackable)' == 'true'">
+    <ItemGroup>
+      <_CornflowerExactVersions Include="@(_ProjectReferencesWithVersions)">
+        <ProjectVersion>[%(_ProjectReferencesWithVersions.ProjectVersion)]</ProjectVersion>
+      </_CornflowerExactVersions>
+      <_ProjectReferencesWithVersions Remove="@(_ProjectReferencesWithVersions)" />
+      <_ProjectReferencesWithVersions Include="@(_CornflowerExactVersions)" />
+      <_CornflowerExactVersions Remove="@(_CornflowerExactVersions)" />
+    </ItemGroup>
+  </Target>
+
 </Project>

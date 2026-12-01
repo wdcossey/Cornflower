@@ -16,7 +16,7 @@
        licence, which travels with them in the package. -->
   <ItemGroup>
     <EmbeddedResource Include="Icons/lucide.br" LogicalName="Cornflower.Controls.Icons.lucide.br" />
-    <None Include="Icons/LICENSE" Pack="true" PackagePath="icons/Lucide/LICENSE" />
+    <None Include="Icons/LICENSE" Pack="true" PackagePath="icons/Lucide/" />
   </ItemGroup>
 
   <ItemGroup>

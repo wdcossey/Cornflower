@@ -456,6 +456,10 @@ prove the pipeline before anything is batched:
 If a step can't be done, the gap is in Tier 0 and is fixed there, not worked around in the
 control.
 
+## Releases
+
+- First alpha packaging: the five libraries pack at `0.0.1-alpha`, each Cornflower dependency exact, with READMEs, symbols and SourceLink, checked by CI ([RELEASING.md](RELEASING.md)); publishing is the maintainer's decision, not set up.
+
 ## Order of eras
 
 1. Era 1 to depth: the Tier 1 controls finished and compared, before anything else.

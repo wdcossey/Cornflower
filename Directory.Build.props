@@ -9,6 +9,32 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
+  <!--
+    The one version every package shares (docs/RELEASING.md): a plain `dotnet pack` gives VersionPrefix-VersionSuffix.
+    A release changes these two lines and nothing else. Keep them literal and unconditional: tools/pack/check-packages.cs
+    reads them from this file.
+  -->
+  <PropertyGroup>
+    <VersionPrefix>0.0.1</VersionPrefix>
+    <VersionSuffix>alpha</VersionSuffix>
+  </PropertyGroup>
+
+  <!--
+    Packing. Nothing packs unless its project says IsPackable true: only the five libraries under src/ do, so no tool,
+    sample or test becomes a package by accident. Each package has a symbols package (.snupkg) beside it and SourceLink
+    in its pdbs (the SDK's own, for GitHub), and is built with deterministic paths on CI. Each packable project's
+    README.md is its package page, and a Cornflower package depends on exactly its own version of the others: both in
+    Directory.Build.targets.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <!-- NuGet metadata shared by the packable projects under src/ -->
   <PropertyGroup>
     <Authors>William Cossey</Authors>
