@@ -120,8 +120,10 @@ maintainer approves it.
 If `pack` refuses the tag (not the version, or not on `main`), nothing was published: delete the tag
 (`git push origin :refs/tags/v0.0.1-alpha`, then `git tag -d v0.0.1-alpha`), fix what it said, and tag again. Once
 `publish` has pushed a version, that version is nuget.org's for good: it can be unlisted, never pushed again with other
-contents. If a later step fails, re-run the failed jobs: `--skip-duplicate` lets `publish` run again over what is
-already there.
+contents. If a later step fails, re-run the failed jobs of the same run: `--skip-duplicate` lets `publish` run again
+over what is already there, and `release` attaches the packages to a release an earlier try made. Never re-tag a version
+`publish` has pushed any package of: `--skip-duplicate` would keep nuget.org's old packages beside the new ones. Fix it
+and release the next version instead.
 
 ## What the release workflow does
 

@@ -174,5 +174,10 @@ jobs:
           if [ "$PRERELEASE" = true ]; then
             flags+=(--prerelease)
           fi
-          gh release create "$TAG" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$TAG" --generate-notes "${flags[@]}"
+          # A re-run after the release was made but its uploads broke attaches the packages again, replacing any there.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" packages/*.nupkg packages/*.snupkg --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$TAG" --generate-notes "${flags[@]}"
+          fi
