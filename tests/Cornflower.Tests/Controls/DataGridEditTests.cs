@@ -396,4 +396,191 @@ public class DataGridEditTests
         Assert.NotEqual(TiltState.Rest, Tilt.Current(row));
         TouchUp(scene, touch, on);
     }
+
+    // #298, the maintainer's decision: on a phone, one tap on a check box cell's box toggles it, in any row, current or
+    // not, where DataGrid's own two steps first make the cell current and toggle only at the next tap.
+
+    private static CheckBox Box(DataGrid grid, int row) => Assert.IsType<CheckBox>(Cell(grid, row, 1).Content);
+
+    private static void Tap(Scene scene, Point at, string pointer)
+    {
+        if (pointer == "touch")
+        {
+            TouchUp(scene, TouchDown(scene, at), at);
+            return;
+        }
+        scene.Window.MouseDown(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    // In the check box cell, left of the box: the cell's, not the CheckBox's.
+    private static Point Beside(Scene scene, DataGrid grid, int row)
+    {
+        var cell = Cell(grid, row, 1);
+        var at = cell.TranslatePoint(new Point(1, cell.Bounds.Height / 2), scene.Window)!.Value;
+        var box = Box(grid, row);
+        Assert.False(new Rect(box.Bounds.Size).Contains(scene.Window.TranslatePoint(at, box)!.Value));
+        return at;
+    }
+
+    // One tap on the box of a row that isn't current selects the row and toggles the box once; the value reaches the
+    // item as the edit ends (here, a tap on another row), as any check box edit of DataGrid's.
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void One_Tap_On_The_Box_Of_A_Row_That_Isnt_Current_Toggles_It_And_Selects_The_Row(string pointer)
+    {
+        var grid = Grid();
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 0);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), pointer);
+
+        Assert.Equal(2, grid.SelectedIndex);
+        Assert.Same(grid.Columns[1], grid.CurrentColumn);
+        Assert.True(Box(grid, 2).IsChecked);
+        Assert.Contains(":edited", Cell(grid, 2, 1).Classes);
+        Tap(scene, Centre(scene, Cell(grid, 0, 0)), pointer);
+        Assert.Equal(0, grid.SelectedIndex);
+        Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
+        Assert.Equal([false, false, true], Items(grid).Select(item => item.Liked));
+    }
+
+    // A second tap on the box toggles it back, and the item keeps what it was.
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Second_Tap_On_The_Box_Toggles_It_Back(string pointer)
+    {
+        var grid = Grid();
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 0);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), pointer);
+        Assert.True(Box(grid, 2).IsChecked);
+        Tap(scene, Centre(scene, Box(grid, 2)), pointer);
+
+        Assert.False(Box(grid, 2).IsChecked);
+        Assert.True(grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true));
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(Items(grid)[2].Liked);
+    }
+
+    // A tap beside the box, in its cell, keeps DataGrid's two steps: the first selects the row and makes the cell
+    // current, the second starts the cell's edit, and neither toggles.
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_Beside_The_Box_Selects_The_Row_And_Toggles_Nothing(string pointer)
+    {
+        var grid = Grid();
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 0);
+
+        Tap(scene, Beside(scene, grid, 2), pointer);
+        Assert.Equal(2, grid.SelectedIndex);
+        Assert.Contains(":current", Cell(grid, 2, 1).Classes);
+        Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
+        Assert.False(Box(grid, 2).IsChecked);
+
+        Tap(scene, Beside(scene, grid, 2), pointer);
+        Assert.Contains(":edited", Cell(grid, 2, 1).Classes);
+        Assert.False(Box(grid, 2).IsChecked);
+        Assert.True(grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true));
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(Items(grid)[2].Liked);
+    }
+
+    // A right click on the box, which DataGrid makes the cell current with too, toggles nothing.
+    [AvaloniaFact]
+    public void A_Right_Click_On_The_Box_Toggles_Nothing()
+    {
+        var grid = Grid();
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 0);
+
+        var at = Centre(scene, Box(grid, 2));
+        scene.Window.MouseDown(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.MouseUp(at, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains(":current", Cell(grid, 2, 1).Classes);
+        Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
+        Assert.False(Box(grid, 2).IsChecked);
+    }
+
+    // A press the app handles before the grid sees it changes nothing, on a current cell too (DataGrid starts no edit).
+    [AvaloniaFact]
+    public void A_Press_The_App_Handles_First_Toggles_Nothing()
+    {
+        var grid = Grid();
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 2, 1);
+        grid.AddHandler(InputElement.PointerPressedEvent, (_, e) => e.Handled = true, RoutingStrategies.Tunnel);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), "touch");
+
+        Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
+        Assert.False(Box(grid, 2).IsChecked);
+    }
+
+    // A tap on the current cell's box is DataGrid's own: the edit begins once, and an app that cancels it sees it once.
+    [AvaloniaFact]
+    public void A_Tap_On_The_Current_Cells_Box_Begins_The_Edit_Once()
+    {
+        var grid = Grid();
+        var beginnings = 0;
+        grid.BeginningEdit += (_, e) =>
+        {
+            beginnings++;
+            e.Cancel = true;
+        };
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 2, 1);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), "touch");
+
+        Assert.Equal(1, beginnings);
+        Assert.False(Box(grid, 2).IsChecked);
+    }
+
+    // A press the app handles in CellPointerPressed, which DataGrid makes no cell current with, starts no edit anywhere,
+    // the current cell's included.
+    [AvaloniaFact]
+    public void A_Press_The_App_Handles_In_CellPointerPressed_Starts_No_Edit()
+    {
+        var grid = Grid();
+        grid.CellPointerPressed += (_, e) => e.PointerPressedEventArgs.Handled = true;
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 1);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), "touch");
+
+        Assert.Equal(0, grid.SelectedIndex);
+        Assert.DoesNotContain(grid.GetVisualDescendants().OfType<DataGridCell>(), cell => cell.Classes.Contains(":edited"));
+        Assert.False(Box(grid, 2).IsChecked);
+    }
+
+    // Only a check box column's: a template column whose cell shows a CheckBox keeps DataGrid's two steps.
+    [AvaloniaFact]
+    public void A_Template_Columns_CheckBox_Keeps_DataGrids_Two_Steps()
+    {
+        var grid = Grid(new DataGridTemplateColumn
+        {
+            Header = "liked",
+            Width = new DataGridLength(90),
+            CellTemplate = new FuncDataTemplate<Item>((_, _) => new CheckBox { MinWidth = 0, IsHitTestVisible = false, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center }),
+            CellEditingTemplate = new FuncDataTemplate<Item>((_, _) => new CheckBox { MinWidth = 0 }),
+        });
+        using var scene = new Scene(grid, themes: Themes);
+        Current(grid, 0, 0);
+
+        Tap(scene, Centre(scene, Box(grid, 2)), "touch");
+
+        Assert.Equal(2, grid.SelectedIndex);
+        Assert.DoesNotContain(":edited", Cell(grid, 2, 1).Classes);
+    }
 }

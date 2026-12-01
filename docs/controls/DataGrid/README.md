@@ -101,6 +101,16 @@ through the tilt, which sinks the row towards its middle, so once the tilt had e
 page had moved for, and its caret's line ended cut by the keyboard's top (#297). Now the page stops with the box's
 caret line at the keyboard's top, as for a page's own `TextBox`.
 
+A check box column's box toggles at one tap (#298, the maintainer's decision). DataGrid edits in two steps: a press
+on a cell that isn't current only selects its row and makes it current, and a press on the current cell starts its
+edit, where the column toggles the box if the press is on the `CheckBox`. So on a phone a row's box took two taps.
+`PlainCellCheckBox` (internal, the cell theme's) starts the edit with the press that made a check box cell current,
+when that press (a left button's, or a touch's) is on the box: the column's own rule then toggles it once, and the
+value reaches the item as the edit ends, as for any check box edit of DataGrid's (a tap on another row, Back, the focus
+leaving the grid). The edit's focus, which DataGrid gives the cell from code, doesn't move the page, as no keyboard
+comes up for a box: a tap on the box of a row half off the page leaves the page where it is. A tap beside the box in its cell, or on another cell of the row, keeps DataGrid's two steps, as does a
+right click, a press the app handled first, and a read-only column.
+
 Back while the edit's `TextBox` has the focus is Wp81's keyboard pan's, as on any page: it takes the box's focus, and
 DataGrid commits a bound column's edit as the focus leaves the grid; a template column's, which DataGrid leaves open
 then (its editor may have a popup of its own), `PlainCellEdit` commits when the focus has gone to nothing. Back while a
@@ -127,7 +137,7 @@ keyboard and keeps what was typed; Escape still cancels, DataGrid's own.
 ## Known gaps
 
 - On a phone, DataGrid's own keyboard and mouse habits stay: a double tap on a group's heading opens and closes it,
-  a second tap on the current cell edits it, and a header dragged sideways reorders its column.
+  a second tap on the current cell edits it (but for a check box's box, which one tap toggles), and a header dragged sideways reorders its column.
 - A check box column's boxes are disabled but in the current cell (DataGrid's own), so they show Wp81's disabled
   look until a row's box is the current cell.
 - The cells' text takes the font's own line, not the phone's 1.33 em: the text column makes a `TextBlock` the theme
