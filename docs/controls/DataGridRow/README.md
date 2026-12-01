@@ -14,7 +14,7 @@ plain [`TableViewRow`](../TableViewRow/README.md) and the tree's row read.
 |---|---|
 | `Background` | bound to the grid's `RowBackground` (the plain grid's is `Transparent`), as Simple's |
 | `FontFamily`, `FontSize` | `PhoneFontFamilyNormal` at `TextStyleLargeFontSize` (18.14), the body's type |
-| `Tilt.IsEnabled` | `True`: a press tilts the row (`PART_Root`) |
+| `Tilt.IsEnabled` | `True`: a press tilts the row (`PART_Root`), except one that starts an edit (the grid's `PlainCellEdit` puts the row at rest, #297) |
 | `Template` | `PART_Row`, round `PART_Root` with the row header, the cells and the details |
 
 Selected, the row's text is `PhoneAccentBrush` (rule 3), with no fill (Simple's fills it). Disabled,
