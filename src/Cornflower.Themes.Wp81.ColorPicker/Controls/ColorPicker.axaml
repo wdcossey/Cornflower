@@ -13,8 +13,12 @@
     the window's top with the phone's swing and Back (PhoneFlyout), whatever the Flyout's Placement, and a tap below it
     closes it. Inside, a ColorView in the plain ColorView's theme (by type), bound to the picker both ways (the colour
     and the tab) and one way (the rest), so it opens on the phone's accents, as the plain ColorView does; the picker keeps
-    the colour picked when the flyout closes. ColorPicker is a ColorView, and gets no theme of its own from ColorView's,
-    so its Palette and SelectedIndex are set here too. The picker itself has no PART_HexTextBox: the view inside has.
+    the colour picked when the flyout closes. The flyout is Transient: it opens without taking the focus (its light
+    dismiss is the same). A Standard flyout gives its first tab stop, the selected tab's header, the focus as it opens,
+    and the flyout's ScrollViewer brings that into view, which the headers' row takes: on a narrow phone it panned the
+    row, its first header to the screen's edge (#291). A tap on a header or a part still focuses it.
+    ColorPicker is a ColorView, and gets no theme of its own from ColorView's, so its Palette and SelectedIndex are set
+    here too. The picker itself has no PART_HexTextBox: the view inside has.
     No motion of its own (rule 8): the flyout's is Wp81's.
   -->
   <converters:ToBrushConverter x:Key="CornflowerPlainPickerSwatchConverter" />
@@ -46,7 +50,7 @@
                         HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                         VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
           <DropDownButton.Flyout>
-            <Flyout>
+            <Flyout ShowMode="Transient">
               <ColorView x:Name="PART_ColorView"
                          HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                          SelectedIndex="{Binding SelectedIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
