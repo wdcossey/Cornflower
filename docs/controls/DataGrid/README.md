@@ -93,8 +93,9 @@ at once (#290). `PlainCellEdit` (internal) captures such a press to what the edi
 focuses nothing, so it changes nothing there), so the release leaves the
 focus there and the keyboard stays up, as for a tap on any `TextBox`.
 
-The row an edit starts in is put at rest as the edit starts, in the press, so a tap that edits a cell doesn't tilt its
-row, as a tap on a `TextBox` tilts nothing; the next press tilts it again. The keyboard comes up while the press's tilt
+The row an edit starts in is put at rest as the edit starts, in the press, when the edit focused a `TextBox`, so a tap
+that edits a cell's text doesn't tilt its row, as a tap on a `TextBox` tilts nothing; the next press tilts it again. A
+check box's edit, which raises no keyboard, keeps the press's tilt. The keyboard comes up while the press's tilt
 would still be showing (its hold is 182.6 ms), and Wp81's keyboard pan reads the box's place as the keyboard comes:
 through the tilt, which sinks the row towards its middle, so once the tilt had eased back the box was lower than the
 page had moved for, and its caret's line ended cut by the keyboard's top (#297). Now the page stops with the box's

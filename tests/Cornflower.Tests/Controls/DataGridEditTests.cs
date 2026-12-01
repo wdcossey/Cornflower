@@ -115,7 +115,8 @@ public class DataGridEditTests
         Assert.Equal("renamed", Items(grid)[1].Name);
     }
 
-    // A tap on the current row's check box toggles it once, as a press does (DataGridCheckBoxColumn's rule).
+    // A tap on the current row's check box toggles it once, as a press does (DataGridCheckBoxColumn's rule). Its row
+    // tilts, as for any press: only an edit in a text box puts the row at rest (#297).
     [AvaloniaFact]
     public void A_Tap_On_The_Current_Check_Box_Toggles_It_Once()
     {
@@ -124,7 +125,9 @@ public class DataGridEditTests
         Current(grid, 1, 1);
 
         var at = Centre(scene, Cell(grid, 1, 1));
-        TouchUp(scene, TouchDown(scene, at), at);
+        var touch = TouchDown(scene, at);
+        Assert.NotEqual(TiltState.Rest, Tilt.Current(grid.GetVisualDescendants().OfType<DataGridRow>().Single(r => r.IsVisible && r.Index == 1)));
+        TouchUp(scene, touch, at);
 
         var box = Assert.IsType<CheckBox>(Cell(grid, 1, 1).Content);
         Assert.True(box.IsChecked);
@@ -339,10 +342,10 @@ public class DataGridEditTests
     {
         var keyboardOf = PhoneSuggestionList.KeyboardOf;
         var keyboard = new AutoSuggestBoxTests.FakeKeyboard();
-        PhoneSuggestionList.KeyboardOf = keyboard.For;
         using var config = new ConfigScope();
         CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
         using var clock = new TestClock();
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
         try
         {
             var grid = Grid();
