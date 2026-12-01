@@ -42,23 +42,24 @@ public class PlainHostTests
     private static T Part<T>(TemplatedControl host, string name) where T : Control =>
         Assert.IsType<T>(host.GetVisualDescendants().OfType<Control>().Single(c => c.Name == name && c.TemplatedParent == host));
 
-    /// <summary>A window's or a view's root: the page's background, the phone's foreground and family, the control content's size.</summary>
+    /// <summary>A window's or a view's root: the page's background, the phone's foreground and family, the body text's size.</summary>
     private static void AssertPage(TemplatedControl host)
     {
         Assert.Same(Resource<IBrush>(host, "ApplicationPageBackgroundThemeBrush"), host.Background);
         Assert.Same(Resource<IBrush>(host, "PhoneForegroundBrush"), host.Foreground);
         Assert.Equal(Resource<FontFamily>(host, "PhoneFontFamilyNormal"), host.FontFamily);
-        Assert.Equal(Resource<double>(host, "ControlContentThemeFontSize"), host.FontSize);
-        Assert.Equal(12, host.FontSize);
+        Assert.Equal(Resource<double>(host, "TextStyleLargeFontSize"), host.FontSize);
+        Assert.Equal(18.14, host.FontSize, 6);
     }
 
-    /// <summary>A popup's host: transparent, the phone's foreground and family, the control content's size, the rest reset.</summary>
+    /// <summary>A popup's host: transparent, the phone's foreground and family, the body text's size, the rest reset.</summary>
     private static void AssertPopupHost(TemplatedControl host, TextBlock text)
     {
         Assert.Null(host.Background);
         Assert.Same(Resource<IBrush>(host, "PhoneForegroundBrush"), host.Foreground);
         Assert.Equal(Resource<FontFamily>(host, "PhoneFontFamilyNormal"), host.FontFamily);
-        Assert.Equal(Resource<double>(host, "ControlContentThemeFontSize"), host.FontSize);
+        Assert.Equal(Resource<double>(host, "TextStyleLargeFontSize"), host.FontSize);
+        Assert.Equal(18.14, host.FontSize, 6);
         Assert.Equal(FontWeight.Normal, host.FontWeight);
         Assert.Equal(FontStyle.Normal, host.FontStyle);
         Assert.Same(host.Foreground, text.Foreground);                 // what it holds inherits them
@@ -69,8 +70,8 @@ public class PlainHostTests
     }
 
     // The window is the page: its background (black dark, white light) drawn behind the content, the phone's foreground
-    // and family and the control content's size (12, not the body's 18.14: the controls Wp81 doesn't theme yet are laid
-    // out for Simple's 12), which content with none of its own inherits. The layer manager holds the
+    // and family and the body text's size (18.14, not Simple's 12: the maintainer's review, 2026-11-30), which content
+    // with none of its own inherits. The layer manager holds the
     // presenter, so the overlay and adorner layers are there.
     [AvaloniaTheory]
     [InlineData("dark")]

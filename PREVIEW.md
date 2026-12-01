@@ -178,7 +178,7 @@ indicator; above, sideways, and below, up and down.
 
 For the controls Avalonia has and the phone never had, Cornflower's own design in the era's style
 ([ADR 0007](docs/decisions/0007-plain-themes.md)): not measured, and labelled so in each README. Batches 1 to 9, 46
-controls: the hosts and small pieces, with a popup open in the overlay host's text at size 12; the buttons, with the
+controls: the hosts and small pieces, with a popup open in the overlay host's text at the body's 18.14; the buttons, with the
 DropDownButton's menu open; text and content; the menus, with the menu bar's `file` open and the ContextMenu in the
 MenuFlyout's look; the tabs, as the Pivot's headers without its swipe; disclosure and navigation; the dates; the
 errors under a TextBox, a PasswordBox and a ComboBox; the notification cards, one of each kind; the refresh page at

@@ -21,7 +21,7 @@ Each by `DynamicResource`, so the Adaptive pack can change it (ADR 0004):
 | `Background` | `ApplicationPageBackgroundThemeBrush` (`PhoneBackgroundColor`: black dark, white light) |
 | `Foreground` | `PhoneForegroundBrush` |
 | `FontFamily` | `PhoneFontFamilyNormal` (Selawik) |
-| `FontSize` | `ControlContentThemeFontSize` (12, the phone's control content): a page sets the body's 18.14, as the sample's do |
+| `FontSize` | `TextStyleLargeFontSize` (18.14, the phone's body text; Simple's 12 until the maintainer's review, 2026-11-30) |
 | `TransparencyBackgroundFallback` | `ApplicationPageBackgroundThemeBrush` |
 
 ## The template's parts
@@ -33,6 +33,6 @@ overlay layers, which popups and the keyboard pan use. No border, no motion.
 ## Known gaps
 
 - What it changes for an app: a window with no background of its own is the page's colour, not Simple's grey, and text
-  with no font of its own is Selawik. The size stays 12, as Simple's, because it reaches every control that sets none,
-  and the controls Wp81 doesn't theme yet are laid out for 12. The sample's `MainWindow` already set the page's
-  background.
+  with no font of its own is Selawik at 18.14, not Simple's 12: the size reaches every control that sets none (only
+  DataGrid, ColorPicker and TextSelectionHandle have no theme of Wp81's). The sample's `MainWindow` already set the
+  page's background.

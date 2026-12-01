@@ -6,14 +6,14 @@
 
     The host of a popup in the window's overlay layer: where every popup opens on Android, and where a popup set to
     ShouldUseOverlayLayer opens anywhere, as Wp81's own popups are. As PopupRoot (Controls/PopupRoot.axaml): transparent,
-    with the phone's foreground, PhoneFontFamilyNormal and the control-content size (ControlContentThemeFontSize, 12),
+    with the phone's foreground, PhoneFontFamilyNormal and the body text's size (TextStyleLargeFontSize, 18.14),
     by DynamicResource, and the weight, style and decorations reset. The template applies the popup's transform round the VisualLayerManager and the content.
     No motion of its own.
   -->
   <ControlTheme x:Key="{x:Type OverlayPopupHost}" TargetType="OverlayPopupHost">
     <Setter Property="Foreground" Value="{DynamicResource PhoneForegroundBrush}" />
     <Setter Property="FontFamily" Value="{DynamicResource PhoneFontFamilyNormal}" />
-    <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
+    <Setter Property="FontSize" Value="{DynamicResource TextStyleLargeFontSize}" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontStyle" Value="Normal" />
     <Setter Property="Inline.TextDecorations" Value="" />
