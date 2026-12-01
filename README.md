@@ -22,10 +22,10 @@ More in [PREVIEW.md](PREVIEW.md).
 > #197); the 8.1 ListBox, GridView, grouped lists with their headers, FlipView and SemanticZoom (Tier 4, each run in
 > the desktop window; the ListBox and GridView on a phone, the other three on the Android emulator and, since, on a
 > phone); a list's scroll to an item stays in the list, as on the phone (#220, its Pixel run passed, its
-> real-window run owed). Plain themes, Cornflower's own design for 46 controls the phone never had (ADR 0007, batches 1
-> to 9 of 11), not measured; their look on a phone done. Tier 2's follow-ups from the emulator's last reads (#162 to #169) are done and run. Motion is configurable
+> real-window run owed). Plain themes, Cornflower's own design for 52 controls the phone never had (ADR 0007, batches 1
+> to 10 of 11; the DataGrid's in a package of its own), not measured; their look on a phone done but the DataGrid's. Tier 2's follow-ups from the emulator's last reads (#162 to #169) are done and run. Motion is configurable
 > (`CornflowerConfig`: off, or faster or slower, overall or by area), and faithful by default. Owed: the sample at
-> speed 2 on a phone. Next: the plain themes' batch 10 (DataGrid). The [roadmap](docs/ROADMAP.md) has
+> speed 2 on a phone. Next: the plain themes' batch 11 (ColorPicker), in progress. The [roadmap](docs/ROADMAP.md) has
 > the rest.
 
 ## What "faithful" means here
@@ -50,6 +50,7 @@ More in [PREVIEW.md](PREVIEW.md).
 | `Cornflower` | Everything: the one most apps want |
 | `Cornflower.Controls` | Cornflower's own controls and behaviours, no visual opinion |
 | `Cornflower.Themes.Wp81` | The Windows Phone 8.1 theme |
+| `Cornflower.Themes.Wp81.DataGrid` | Plain themes for Avalonia's DataGrid, for an app that uses one: add `Wp81DataGridTheme` after `Wp81Theme` (not in `Cornflower`) |
 
 Targets .NET 8, Avalonia 12.
 

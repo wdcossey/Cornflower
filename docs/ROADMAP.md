@@ -241,17 +241,17 @@ emulator's, not copied. Next: Tier 4.
 | [#215](https://github.com/wdcossey/Cornflower/issues/215) | SemanticZoom | none | New control: the grouped list and its jump list, a popup over the whole window on `PhonePopupHost`, with the two converters; done 2026-11-21 (#224), device run passed 2026-11-21 on the local Android emulator (AVD Pixel 8 profile, API 35), Pixel run passed 2026-11-24; real-window run passed 2026-11-21 | 5 |
 | — | RichEditBox, RichTextBlock | none in the free packages | Later, or out | — |
 | [#216](https://github.com/wdcossey/Cornflower/issues/216) | Controls Avalonia has and the phone never had: Calendar, TreeView, DataGrid, SplitView, Menu, TabControl, Expander, NumericUpDown, ColorPicker and more | — | The plain themes' plan: 57 controls in 11 batches, decided 2026-11-24 (every recommendation taken); done 2026-11-24 (the plan, #233; [ADR 0007](decisions/0007-plain-themes.md), [#246](https://github.com/wdcossey/Cornflower/pull/246)) | 1 |
-| [#234](https://github.com/wdcossey/Cornflower/issues/234) | Batch 1, hosts and small pieces: `Window`, `EmbeddableControlRoot`, `PopupRoot`, `OverlayPopupHost`, `ItemsControl`, `Separator` | exist; Simple's today | Plain theme (ADR 0007); one PR; sets the label, the `CornflowerPlain` prefix and its test, and adds the 1.5 line thickness; done 2026-11-24 (#247); the four hosts at the body's 18.14, not Simple's 12, after the review of 2026-11-30 (changed 2026-12-01) | 1 |
+| [#234](https://github.com/wdcossey/Cornflower/issues/234) | Batch 1, hosts and small pieces: `Window`, `EmbeddableControlRoot`, `PopupRoot`, `OverlayPopupHost`, `ItemsControl`, `Separator` | exist; Simple's today | Plain theme (ADR 0007); one PR; sets the label, the `CornflowerPlain` prefix and its test, and adds the 1.5 line thickness; done 2026-11-24 (#247); the four hosts at the body's 18.14, not Simple's 12, after the review of 2026-11-30 (changed 2026-12-01, #281) | 1 |
 | [#235](https://github.com/wdcossey/Cornflower/issues/235) | Batch 2, buttons and the shared parts: `DropDownButton`, `SplitButton`, `ButtonSpinner`, `NumericUpDown`, `GridSplitter` | exist; Simple's today | Plain theme; a PR per family; the `Wp81Plain` part themes the later batches reuse; a `HoleParts.cs` edit (rule 7); done 2026-11-24 (#248) | 1 |
 | [#236](https://github.com/wdcossey/Cornflower/issues/236) | Batch 3, text and content: `Label`, `HeaderedContentControl`, `GroupBox`, `PathIcon`, `ToolTip`, `TransitioningContentControl` | exist; Simple's today | Plain theme; one PR; `TransitioningContentControl` with no transition of its own; done 2026-11-24 (#249) | 1 |
-| [#237](https://github.com/wdcossey/Cornflower/issues/237) | Batch 4, menus: `MenuItem`, `ContextMenu`, `Menu` | exist; Simple's today | Plain theme; `ContextMenu` takes the MenuFlyout's look and motion, for the maintainer to review once done (perhaps a `CornflowerConfig` setting for a plain menu); a `HoleParts.cs` edit; done 2026-11-24 (#250); after the review it opens at once, the unfold behind `CornflowerConfig.ContextMenuUnfolds` (2026-12-01) | 1 |
+| [#237](https://github.com/wdcossey/Cornflower/issues/237) | Batch 4, menus: `MenuItem`, `ContextMenu`, `Menu` | exist; Simple's today | Plain theme; `ContextMenu` takes the MenuFlyout's look and motion, for the maintainer to review once done (perhaps a `CornflowerConfig` setting for a plain menu); a `HoleParts.cs` edit; done 2026-11-24 (#250); after the review it opens at once, the unfold behind `CornflowerConfig.ContextMenuUnfolds` (2026-12-01, #280) | 1 |
 | [#238](https://github.com/wdcossey/Cornflower/issues/238) | Batch 5, tabs and pages: `TabItem`, `TabStripItem`, `TabStrip`, `TabControl`, `TabbedPage`, `CarouselPage` | exist; Simple's today | Plain theme; `TabControl` as the Pivot's headers without its swipe; done 2026-11-24 (#251) | 1 |
 | [#239](https://github.com/wdcossey/Cornflower/issues/239) | Batch 6, disclosure and navigation: `Expander`, `TreeView`, `TreeViewItem`, `SplitView`, `DrawerPage` | exist; Simple's today | Plain theme; the row for batch 9; a `HoleParts.cs` edit; done 2026-11-24 (#252) | 1 |
 | [#240](https://github.com/wdcossey/Cornflower/issues/240) | Batch 7, dates: `CalendarDayButton`, `CalendarButton`, `CalendarItem`, `Calendar`, `CalendarDatePicker` | exist; Simple's today | Plain theme; a `HoleParts.cs` edit; done 2026-11-24 (#254) | 1 |
 | [#241](https://github.com/wdcossey/Cornflower/issues/241) | Batch 8, feedback: `DataValidationErrors`, `NotificationCard`, `WindowNotificationManager`, `RefreshContainer`, `RefreshVisualizer`, `PipsPager` | exist; Simple's today | Plain theme; four PRs (validation, notifications, refresh, `PipsPager`); adds `CornflowerPlainErrorBrush` (and, as built, the success and warning brushes, the notification padding, two refresh and two pip tokens); the refresh sign is the `ProgressRing`; a `HoleParts.cs` edit; done 2026-11-26 (validation #257 and notifications #258 on 2026-11-24, refresh #259 and PipsPager #260 on 2026-11-26) | 1 |
 | [#242](https://github.com/wdcossey/Cornflower/issues/242) | Batch 9, tables: `TableViewCell`, `TableViewColumnHeader`, `TableViewRow`, `TableView` | exist; Simple's today | Plain theme, on batch 6's row; one PR; adds `CornflowerPlainTableCellPadding` and `CornflowerPlainTableHeaderPadding`; done 2026-11-28 (#264) | 1 |
-| [#243](https://github.com/wdcossey/Cornflower/issues/243) | Batch 10, DataGrid (package): `DataGrid` and its five parts | exist; Simple's today | Plain theme, in an assembly of its own (`Cornflower.Themes.Wp81.DataGrid`, a working name); **next** | 1 |
-| [#244](https://github.com/wdcossey/Cornflower/issues/244) | Batch 11, ColorPicker (package): `ColorPicker` and its four parts | exist; Simple's today | Plain theme, in an assembly of its own (`Cornflower.Themes.Wp81.ColorPicker`, a working name), with keyed part themes for `ColorView` | 1 |
+| [#243](https://github.com/wdcossey/Cornflower/issues/243) | Batch 10, DataGrid (package): `DataGrid` and its five parts | exist; Simple's today | Plain theme, in an assembly of its own, `Cornflower.Themes.Wp81.DataGrid` (the working name kept), installed as `Wp81DataGridTheme` after `Wp81Theme`; one PR; adds `CornflowerPlainDataGridGroupHeaderSpacing`; done 2026-12-01 (#282), its look on the Pixel owed | 1 |
+| [#244](https://github.com/wdcossey/Cornflower/issues/244) | Batch 11, ColorPicker (package): `ColorPicker` and its four parts | exist; Simple's today | Plain theme, in an assembly of its own (`Cornflower.Themes.Wp81.ColorPicker`, a working name), with keyed part themes for `ColorView`; **in progress** | 1 |
 | [#245](https://github.com/wdcossey/Cornflower/issues/245) | The text selection grippers | `TextSelectionHandle` | A reproduction, not a plain theme, after a capture (moved out of #216's plan) | 1 |
 | — | The file chooser: `ManagedFileChooser`, `ManagedFileChooserOverwritePrompt` | exist; Simple's today | Dropped (#216, 2026-11-24): apps use the platform's picker. They stay holes in `Holes.txt` | — |
 
@@ -292,18 +292,30 @@ look the same day: 46 controls in all. Every plain page has now had its look on 
 Back with the plain CalendarDatePicker's drop-down open left the page rather than closing it (done 2026-11-28, #266, its
 Pixel look the same day), and two of the tests' reliability, not the controls': [#265](https://github.com/wdcossey/Cornflower/issues/265), a grouped list's touch tap could turn
 into a hold on a slow runner (done 2026-11-28, #268); and [#269](https://github.com/wdcossey/Cornflower/issues/269), the
-same in four more test files (done 2026-11-29, #270, with a shared test helper, `NoHolds`).
+same in four more test files (done 2026-11-29, #270, with a shared test helper, `NoHolds`). On 2026-12-01, from the
+maintainer's review of the plain pages (2026-11-30): the plain ContextMenu opens at once, the MenuFlyout's unfold now
+behind `CornflowerConfig.ContextMenuUnfolds`, off by default (#280); and the four plain hosts' text is the body's 18.14,
+not Simple's 12 (#281). Batch 10 (#243), the DataGrid and its five parts, is done in one PR, #282, on 2026-12-01, in an
+assembly of its own, `Cornflower.Themes.Wp81.DataGrid`: 52 controls in all; its page, `plain data grid`, owes its look
+on the Pixel. The same day [#230](https://github.com/wdcossey/Cornflower/issues/230) is done (#283): a Hub skips a
+request a `KeepsScrollInList` list keeps to itself (`ListBoxOptions.StaysInList`), whether the list stopped it or its
+own ScrollViewer took it, so a list's selection, `ScrollIntoView` and an item focused from code or by a press leave the
+Hub where it is, and an item the keyboard focuses still brings its section. And [#232](https://github.com/wdcossey/Cornflower/issues/232)'s
+points 1 and 2 are done (#284): the keyboard pan, and the suggestion list, read the keyboard again on a rotation or a
+keyboard that changes height while it is up, from the window's insets and size.
 
-Open: the plain themes' batches, #243 (batch 10, next) and #244, and #245; #257's proposal, the user's call: Wp81's
+Open: the plain themes' batch 11, #244 (in progress), and #245; #257's proposal, the user's call: Wp81's
 `TextBox`, `PasswordBox` and `ComboBox` templates wrap their box row in a `DataValidationErrors`, so a binding's error
 shows with no wrapper (it flips the TextBox PLAN's "left out"); [#222](https://github.com/wdcossey/Cornflower/issues/222), a grouped list's `SelectedIndex` counts the headers and a header sits in
 `SelectedItems` for one `SelectionChanged`, deferred until an app needs it (the user accepted it as a departure, and
 confirmed the deferral on 2026-11-24);
-[#230](https://github.com/wdcossey/Cornflower/issues/230), the Hub listens with `handledEventsToo`, so a request a
-`KeepsScrollInList` list stopped can still move the Hub (#229's review); and #129, carried from Tier 2. Owed: #229's
-real-window run. Owed besides the runs: the reads each README lists (the GridView's
+#232's points 3 (a keyboard hidden while the app is in the background) and 4 (Android 14 and earlier, or
+`adjustResize`), which need a device; and #129, carried from Tier 2. Owed: #229's real-window run; on the Pixel,
+`plain data grid`'s look (#282's seven steps), the ContextMenu opening at once (#280), the plain hosts' text (#281) and
+#284's three checks (a rotation with the keyboard up on the `textbox` and `autosuggestbox` pages, and Gboard's emoji
+panel). Owed besides the runs: the reads each README lists (the GridView's
 `ItemClick`, SemanticZoom's pinch). Tier 4's controls are done but RichEditBox and RichTextBlock (later, or out). Next:
-the plain themes' batch 10, DataGrid (#243).
+the plain themes' batch 11, ColorPicker (#244), in progress.
 
 ### Out of scope
 
@@ -532,8 +544,10 @@ see the `Status:` line in each README under `docs/controls/`.
 | [#255](https://github.com/wdcossey/Cornflower/issues/255) | Plain CalendarDatePicker: Back closes the drop-down first | Done 2026-11-28 (#266) |
 | [#265](https://github.com/wdcossey/Cornflower/issues/265) | A grouped list's test tap could turn into a hold | Done 2026-11-28 (#268) |
 | [#269](https://github.com/wdcossey/Cornflower/issues/269) | Four more test files' taps could turn into holds | Done 2026-11-29 (#270) |
+| [#243](https://github.com/wdcossey/Cornflower/issues/243) | Plain themes, batch 10: DataGrid (its own package) | Done 2026-12-01 (#282) |
+| [#230](https://github.com/wdcossey/Cornflower/issues/230) | Hub: a list's own scroll to an item leaves the Hub where it is | Done 2026-12-01 (#283) |
 
 Tier 1 is complete. Tier 2 is complete but for #129, an enhancement carried forward (above); its follow-ups from #148's
 reads (#162 to #169) are done and run. Tier 3 is complete, #179, #184, #197 and #206 included; the owed runs are above. Tier 4's controls are done (#131,
-#212 to #215, on #211's reads), their Pixel runs passed, and #220's fix (#229) owes its real-window run (above); the plain themes' plan is decided (#216, ADR 0007), batches 1 to 9 are done (#234 to #242; every page's Pixel look done), and batch 10 (#243) is next. Each row's device run on
+#212 to #215, on #211's reads), their Pixel runs passed, and #220's fix (#229) owes its real-window run (above); the plain themes' plan is decided (#216, ADR 0007), batches 1 to 10 are done (#234 to #243; every page's Pixel look done but batch 10's), and batch 11 (#244) is in progress. Each row's device run on
 the Pixel 8 is in the tier tables above, Tier 3's owed runs included.
