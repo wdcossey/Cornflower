@@ -323,7 +323,7 @@ public class DataGridTests
         Assert.InRange(text.Bounds.Height, 1, 30);
         Near((57.5 - 1.5 - text.Bounds.Height) / 2, text.TranslatePoint(default, Row(grid, 0))!.Value.Y);
         Near(text.Bounds.Width + 9.5, X(Text(Cells(Row(grid, 0))[0]), Row(grid, 0)));
-        // The column headers stay over their cells: the empty corner header over the row headers has no padding.
+        // The column headers stay over their cells, beside the corner over the row headers.
         Near(X(Text(Cells(Row(grid, 0))[0]), grid), X(Presenter(Headers(grid)[0]).Child!, grid));
 
         grid.SelectedIndex = 0;
