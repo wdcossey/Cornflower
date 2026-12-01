@@ -18,8 +18,11 @@ namespace Cornflower.Themes.Wp81.DataGrid;
 /// A press's focus is the pointer's whichever way it comes (#288): a cell's own press handler focuses the grid with
 /// <c>Focus()</c>, no method, as the press is routed. Under a mouse, Avalonia has focused the cell just before, on the
 /// press; under a touch or a pen it focuses only on the release, so the grid's focus came first, and the page brought the
-/// whole grid into view, its top at the page's top. So a focus moved while a press is routed in the grid is the
-/// pointer's too.
+/// whole grid into view, its top at the page's top. So the grid's own focus while a press is routed in it is the
+/// pointer's too. Anything else focused in a press with no method is code's, and still brings itself into view: once
+/// the grid has the focus (a first tap gives it), a tap on the current cell starts an edit, whose cell and TextBox are
+/// focused in the press. (In the press that focuses the grid, what is focused after it is stopped too, as under a
+/// mouse.)
 /// </para>
 /// </summary>
 internal static class PlainGridKeepsScroll
@@ -55,7 +58,7 @@ internal static class PlainGridKeepsScroll
 
     public static void SetIsEnabled(Control grid, bool value) => grid.SetValue(IsEnabledProperty, value);
 
-    /// <summary>A press on its way into a grid: whatever it focuses, the pointer focused.</summary>
+    /// <summary>A press on its way into a grid: if it focuses the grid itself, the pointer focused it.</summary>
     private static void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control grid)
@@ -72,8 +75,9 @@ internal static class PlainGridKeepsScroll
 
     private static void OnGotFocus(object? sender, FocusChangedEventArgs e)
     {
+        // A press's focus: the pointer's, or the grid's own as a press is routed in it (the cell's Focus() on a touch).
         if (sender is not Control grid ||
-            e.NavigationMethod != NavigationMethod.Pointer && !ReferenceEquals(_pressedIn, grid))
+            e.NavigationMethod != NavigationMethod.Pointer && !(ReferenceEquals(_pressedIn, grid) && ReferenceEquals(e.Source, grid)))
             return;
 
         _pressFocused = grid;

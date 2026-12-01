@@ -532,6 +532,35 @@ public class DataGridTests
         Assert.Equal(0, page.Offset.Y);
     }
 
+    // Only the grid's own focus in a press is stopped: with the grid focused (as a first tap leaves it), a touch's tap on
+    // the current cell, half off the page's top, starts an edit, whose cell and TextBox, focused in the press with no
+    // method, are still brought into view.
+    [AvaloniaFact]
+    public void A_Touch_On_The_Current_Cell_Half_Off_The_Page_Brings_Its_Edit_Into_View()
+    {
+        var grid = Grid(20);
+        var page = OnAPage(grid);
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        grid.SelectedIndex = 3;
+        grid.CurrentColumn = grid.Columns[0];
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 600 + 30 + 59 * 3 + 30);
+        Dispatcher.UIThread.RunJobs();
+        var offset = page.Offset.Y;
+
+        var cell = Cells(Row(grid, 3))[0];
+        var at = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height - 10), scene.Window)!.Value;
+        var touch = scene.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.TouchEnd(touch, at);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.IsType<TextBox>(cell.Content);
+        Assert.True(page.Offset.Y < offset, "the edit wasn't brought into view");
+    }
+
     // The keyboard's focus still brings the grid into view: Tab from a button above it, off the page, scrolls to it.
     [AvaloniaFact]
     public void Tab_Into_A_Grid_Off_The_Page_Brings_It_Into_View()
