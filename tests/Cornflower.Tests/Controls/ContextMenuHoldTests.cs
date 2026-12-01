@@ -41,6 +41,7 @@ public class ContextMenuHoldTests
     [AvaloniaFact]
     public void A_Long_Press_Opens_It_Below_The_Held_Control()
     {
+        using var config = new ConfigScope();
         using var stage = new ContextMenuTests.Stage(targetTop: 200);
         var at = PlainParts.Centre(stage.Scene, stage.Button);
 

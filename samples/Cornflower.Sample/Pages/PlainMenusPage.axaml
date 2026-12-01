@@ -10,7 +10,8 @@
   <!--
     The fourth plain themes (ADR 0007, #237): Cornflower's design, not the phone's. A desktop Menu bar with drop-downs
     (an icon, gesture text, a check, radio items, a sub-menu, a separator, a disabled item), a ContextMenu with the
-    MenuFlyout's look and motion opened by a long press (or a right click), and the light theme.
+    MenuFlyout's look, opened at once (the theme page's switch gives it the unfold) by a long press (or a right click),
+    and the light theme.
   -->
   <ScrollViewer>
     <StackPanel Margin="19,12,19,24">

@@ -18,7 +18,8 @@ using static Cornflower.Tests.Controls.MenuFlyoutReadings;
 namespace Cornflower.Tests.Controls;
 
 /// <summary>
-/// The plain ContextMenu (ADR 0007, answer 7; <c>Controls/ContextMenu.axaml</c>): the MenuFlyout's look and motion, on the
+/// The plain ContextMenu (ADR 0007, answer 7; <c>Controls/ContextMenu.axaml</c>): the MenuFlyout's look and placement,
+/// opened at rest unless <see cref="CornflowerConfig.ContextMenuUnfolds"/> asks for its unfold, on the
 /// MenuFlyout's binder (<see cref="PhoneContextMenu"/>). No reference: these hold the plain rules and the MenuFlyout's
 /// own values, which <see cref="MenuFlyoutTests"/> holds to the phone.
 /// </summary>
@@ -186,6 +187,7 @@ public class ContextMenuTests
     [AvaloniaFact]
     public void By_Default_It_Opens_At_Rest_At_Once()
     {
+        using var config = new ConfigScope();
         using var stage = new Stage();
         stage.Open();
         var outer = stage.Part<Border>("OuterBorder");

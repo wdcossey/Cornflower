@@ -100,8 +100,9 @@ internal static class PhoneMenuFlyout
     private static void Retheme(MenuFlyoutPresenter presenter) => Binders.Of(presenter)?.GiveThemes();
 
     /// <summary>
-    /// A menu's popup on the phone's host, placed against its target and opened by the template's storyboard: a
-    /// MenuFlyoutPresenter's, or a plain ContextMenu's, which takes the MenuFlyout's look and motion
+    /// A menu's popup on the phone's host, placed against its target and opened by the template's storyboard (or at rest,
+    /// when told not to unfold): a MenuFlyoutPresenter's, or a plain ContextMenu's, which takes the MenuFlyout's look and
+    /// placement, at rest unless <see cref="CornflowerConfig.ContextMenuUnfolds"/>
     /// (<see cref="PhoneContextMenu"/>). The menu is the presenter: its template has the MenuFlyoutPresenter's parts.
     /// </summary>
     /// <typeparam name="TFlyout">The flyout that opens the popup; for a ContextMenu, none ever does.</typeparam>

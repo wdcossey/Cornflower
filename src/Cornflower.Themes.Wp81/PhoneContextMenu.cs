@@ -7,7 +7,7 @@ using Cornflower.Controls;
 namespace Cornflower.Themes.Wp81;
 
 /// <summary>
-/// A plain ContextMenu with the MenuFlyout's look and motion (ADR 0007, answer 7): turned on by the ContextMenu theme's
+/// A plain ContextMenu with the MenuFlyout's look and placement (ADR 0007, answer 7): turned on by the ContextMenu theme's
 /// own setter, it puts the menu's popup on the MenuFlyout's binder (<see cref="PhoneMenuFlyout.Binder{TFlyout}"/>): the
 /// phone's popup host (the window's overlay layer, the window's width, Back), the menu below its target if it fits there,
 /// else above it. It opens at rest at once, unless <see cref="CornflowerConfig.ContextMenuUnfolds"/> asks for the

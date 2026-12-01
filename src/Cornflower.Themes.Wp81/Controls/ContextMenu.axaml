@@ -6,7 +6,7 @@
     ADR 0007 (docs/decisions/0007-plain-themes.md, answer 7); docs/controls/ContextMenu/README.md.
 
     The phone had no ContextMenu: an 8.1 app showed a MenuFlyout on hold. So a ContextMenu takes the MenuFlyout's look
-    and motion, labelled plain, as ContextMenu isn't the phone's: the MenuFlyoutPresenter theme's setters, by the same
+    and placement, labelled plain, as ContextMenu isn't the phone's: the MenuFlyoutPresenter theme's setters, by the same
     keys (its type and foreground are the items' own, the MenuItem theme's: the same), and its template's parts (Controls/MenuFlyoutPresenter.axaml), so the MenuFlyout's binder places and opens it
     (PhoneContextMenu, on PhoneMenuFlyout's binder and the PhonePopupHost): the window's overlay layer and width, below
     its target if it fits there, else above it, opened at rest at once (the opening storyboard on CornflowerClock only

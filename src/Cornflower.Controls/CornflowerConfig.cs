@@ -7,7 +7,8 @@ namespace Cornflower.Controls;
 /// <remarks>
 /// <para>
 /// <b>The defaults are the phone's</b> (ADR 0006): with nothing set, every motion runs at the time the 8.1 reference
-/// measured. An app that wants something else says so here, and only here.
+/// measured. An app that wants something else says so here, and only here. <see cref="ContextMenuUnfolds"/> is the one
+/// setting with no phone's value, as the phone had no ContextMenu: a plain theme's (ADR 0007), off by default.
 /// </para>
 /// <para>
 /// A speed is a multiplier on a motion's time: 1 is the phone, 2 twice as fast (a motion of 500 ms takes 250), 0.5
