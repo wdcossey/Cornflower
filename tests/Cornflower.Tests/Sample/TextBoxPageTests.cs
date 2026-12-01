@@ -99,4 +99,44 @@ public class TextBoxPageTests
             PhoneSuggestionList.KeyboardOf = keyboardOf;
         }
     }
+
+    // #232, the Pixel's steps: the `message` box focused with the caret before "keyboard", the keyboard up in portrait,
+    // then the phone turned. In landscape the page's view is shorter, and the box was left below it: the page moved for
+    // the caret all the same, and the box stayed cut off. Now the page's ScrollViewer brings the caret's line into its
+    // view and the page moves for the rest, the line at the landscape keyboard's top.
+    [AvaloniaFact]
+    public void Turned_With_The_Keyboard_Up_The_Message_Box_Stays_In_Sight()
+    {
+        var keyboardOf = PhoneSuggestionList.KeyboardOf;
+        var keyboard = new AutoSuggestBoxTests.FakeKeyboard();
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
+        using var config = new ConfigScope();
+        CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
+        try
+        {
+            var page = new TextBoxPage();
+            using var scene = new Scene(page);
+            var lines = page.FindControl<TextBox>("Lines")!;
+            var scroll = page.GetVisualDescendants().OfType<ScrollViewer>().First();
+            Assert.True(lines.Focus());
+            lines.CaretIndex = lines.Text!.IndexOf("keyboard", StringComparison.Ordinal);
+            keyboard.Show(AutoSuggestBoxReadings.Keyboard);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(Behaviours.KeyboardPanTests.CaretBottomIn(lines, scene.Window) <= AutoSuggestBoxReadings.Keyboard.Top + 0.01);
+
+            var landscape = new Rect(0, 200, 800, 250);
+            keyboard.Cover(landscape);
+            scene.Window.Width = 800;
+            scene.Window.Height = 450;
+            Dispatcher.UIThread.RunJobs();
+
+            var inView = Behaviours.KeyboardPanTests.CaretBottomIn(lines, scroll);
+            Assert.InRange(inView, 0, scroll.Viewport.Height + 1 / 2.4);
+            Assert.Equal(landscape.Top, Behaviours.KeyboardPanTests.CaretBottomIn(lines, scene.Window), 0.01);
+        }
+        finally
+        {
+            PhoneSuggestionList.KeyboardOf = keyboardOf;
+        }
+    }
 }

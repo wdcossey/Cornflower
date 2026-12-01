@@ -30,14 +30,16 @@ namespace Cornflower.Themes.Wp81;
 /// <para><b>What moves.</b> The window's content, all of it, through a <see cref="TranslateTransform"/> at animation
 /// priority on the window's presenter of it, so the content's own transform (an app's, a page's motion) is left alone:
 /// a box in a <see cref="ScrollViewer"/> moves with the page, not by scrolling, as a scroll can't take a box at the end
-/// of its content up. A box in a popup (a ContentDialog's) moves nothing: #150 saw a focused TextBox's dialog stay at the
+/// of its content up; only a part the ScrollViewer cuts off, which no move can show, is scrolled into its view first
+/// (#232, <see cref="Pan.IntoView"/>). A box in a popup (a ContentDialog's) moves nothing: #150 saw a focused TextBox's dialog stay at the
 /// top. The moved content is cut at the safe area's top, so it goes under the status bar unseen (the phone's system tray
 /// stays as the page slides under it), and what the move leaves bare, above and below, shows the page's background
 /// (<c>ApplicationPageBackgroundThemeBrush</c>) rather than the window's own. The safe area, the popups and the keyboard
 /// stay where they are; the AutoSuggestBox's list is hung from its box
 /// again as the page moves (<see cref="Moved"/>).</para>
 /// <para><b>When.</b> As the keyboard comes up, changes or goes (worked out afresh; a change the pane doesn't report, a
-/// rotation's or a keyboard's that grows, is read again from the window's insets and size, #232), as the focus comes to or leaves a
+/// rotation's or a keyboard's that grows, is read again from the window's insets and size, #232), as the window's client
+/// size changes (a rotation lays the page out anew, #232), as the focus comes to or leaves a
 /// box (the least change from where the page is), as an AutoSuggestBox's list opens or closes, and as the box the page
 /// moved for leaves the window.</para>
 /// <para><b>The slide</b> (#205's recording, about 30 frames a second). The page slides on <see cref="CornflowerClock"/>
@@ -165,8 +167,13 @@ internal static class PhoneKeyboardPan
         private TimeSpan _start;
         private TimeSpan _length;
         private bool _up;
+        private bool _resizePosted;
 
-        public Pan(TopLevel top) => _top = top;
+        public Pan(TopLevel top)
+        {
+            _top = top;
+            _top.PropertyChanged += OnTopChanged;
+        }
 
         /// <summary>Where the page is going: how far up it is once the slide ends.</summary>
         public double Shift { get; private set; }
@@ -177,6 +184,25 @@ internal static class PhoneKeyboardPan
         public double StillToGo(Visual visual) => _moved?.IsVisualAncestorOf(visual) == true ? Shift - Shown : 0;
 
         public void UpdateSoon() => Dispatcher.UIThread.Post(() => Update(keyboardChanged: false));
+
+        /// <summary>
+        /// A new client size (a rotation's) lays the page out afresh, so the box is somewhere else: the move is worked
+        /// out afresh too, once, after what is raised with it, as a keyboard's change is. Not only through the keyboard's
+        /// <see cref="PhoneSuggestionList.IPhoneKeyboard.Changed"/>: a rotation whose insets have already told the
+        /// keyboard's new rect (Android raises them as they come, before or after the size) changes nothing the keyboard
+        /// tells, and the page would stay moved for the box where the old size had it (#232).
+        /// </summary>
+        private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+        {
+            if (e.Property != TopLevel.ClientSizeProperty || _resizePosted)
+                return;
+            _resizePosted = true;
+            Dispatcher.UIThread.Post(() =>
+            {
+                _resizePosted = false;
+                Update(keyboardChanged: true);
+            }, DispatcherPriority.Normal);
+        }
 
         /// <param name="keyboardChanged">
         /// The keyboard came, went or changed: the move is worked out afresh, the least it can be. Otherwise (the focus
@@ -346,6 +372,7 @@ internal static class PhoneKeyboardPan
             if (covered.Height <= 0)
                 return (0, null);
             Visual target = PhoneSuggestionList.BoxWithFocus(_top) is { } suggest && suggest.IsVisualAncestorOf(box) ? suggest : box;
+            IntoView(target, box);
             if (target.TranslatePoint(default, _top) is not { } at)
                 return (0, null);
             // Where it would be were nothing moved: the page as it is now, mid-slide.
@@ -370,6 +397,30 @@ internal static class PhoneKeyboardPan
             if (top - shift < area.Top)
                 shift = top - area.Top;
             return (Math.Max(0, shift), box);
+        }
+
+        /// <summary>
+        /// What the move is worked out for, brought into the view of the ScrollViewers round it first: from the
+        /// control's top down to the caret's line (an AutoSuggestBox's, to its box's bottom). The move takes a
+        /// ScrollViewer with the page, so it can't show what the ScrollViewer cuts off: a rotation with the keyboard up
+        /// leaves a box that was in view below a shorter view, and nothing else brings it back, the focus staying where
+        /// it was (#232: on the Pixel the page went up its 290 for the caret, and the box stayed cut off below the
+        /// view). Avalonia's own request, as it makes for the focus coming (<c>BringIntoViewOnFocusChange</c>), so it
+        /// scrolls the least, and not at all for a part already in view (#200's and #205's reads: a box in view moves
+        /// with the page and the scroll stays); a layout pass then puts the box where the new offset has it.
+        /// </summary>
+        private void IntoView(Visual target, TextBox box)
+        {
+            if (target is not Control control)
+                return;
+            // The caret's line kept inside the box, for a box of many lines scrolled inside itself.
+            var bottom = BottomOf(box, control);
+            if (control is not AutoCompleteBox && bottom is { } end && CaretBottomOf(box, control) is { } caret)
+                bottom = Math.Min(caret, end);
+            if (bottom is null)
+                return;
+            control.BringIntoView(new Rect(0, 0, control.Bounds.Width, Math.Max(0, bottom.Value)));
+            _top.UpdateLayout();
         }
     }
 
