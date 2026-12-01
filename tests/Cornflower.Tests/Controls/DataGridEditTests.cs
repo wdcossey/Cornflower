@@ -187,6 +187,8 @@ public class DataGridEditTests
             CellTemplate = new FuncDataTemplate<Item>((_, _) => new TextBlock { Text = "note" }),
             CellEditingTemplate = new FuncDataTemplate<Item>((_, _) => new Border { Child = new TextBlock { Text = "editing" } }),
         });
+        var ended = new List<DataGridEditAction>();
+        grid.CellEditEnded += (_, e) => ended.Add(e.EditAction);
         var (scene, nav, page) = OnASecondPage(grid);
         using var _ = scene;
         Current(grid, 1, 1);
@@ -198,6 +200,7 @@ public class DataGridEditTests
 
         Assert.True(Back(scene).Handled);
         Assert.Same(page, nav.CurrentPage);
+        Assert.Equal([DataGridEditAction.Commit], ended);
         Assert.DoesNotContain(":edited", Cell(grid, 1, 1).Classes);
 
         Assert.True(Back(scene).Handled);
@@ -232,6 +235,87 @@ public class DataGridEditTests
         Assert.True(grid.BeginEdit());
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(":edited", Cell(grid, 1, 1).Classes);
+
+        Back(scene);
+        Assert.NotSame(page, nav.CurrentPage);
+    }
+
+    private static DataGridTemplateColumn TemplateColumn(Func<Control> editor) => new()
+    {
+        Header = "note",
+        Width = new DataGridLength(90),
+        CellTemplate = new FuncDataTemplate<Item>((_, _) => new TextBlock { Text = "note" }),
+        CellEditingTemplate = new FuncDataTemplate<Item>((_, _) => editor()),
+    };
+
+    // Back while a template column's TextBox has the focus: Wp81's keyboard pan takes the focus and Back, and the edit,
+    // which DataGrid leaves open for a template column as the focus goes, is committed; the next Back is the page's.
+    [AvaloniaFact]
+    public void Back_From_A_Template_Columns_TextBox_Ends_The_Edit()
+    {
+        var grid = Grid(TemplateColumn(() => new TextBox { Text = "editing" }));
+        var ended = new List<DataGridEditAction>();
+        grid.CellEditEnded += (_, e) => ended.Add(e.EditAction);
+        var (scene, nav, page) = OnASecondPage(grid);
+        using var _ = scene;
+        Current(grid, 1, 1);
+        grid.Focus();
+        Assert.True(grid.BeginEdit());
+        Dispatcher.UIThread.RunJobs();
+        var box = Cell(grid, 1, 1).GetVisualDescendants().OfType<TextBox>().Single();
+        box.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(box, Focused(scene));
+
+        Assert.True(Back(scene).Handled);
+        Assert.Same(page, nav.CurrentPage);
+        Assert.Null(Focused(scene));
+        Assert.Equal([DataGridEditAction.Commit], ended);
+        Assert.DoesNotContain(":edited", Cell(grid, 1, 1).Classes);
+
+        Back(scene);
+        Assert.NotSame(page, nav.CurrentPage);
+    }
+
+    // An edit the app won't let commit (its CellEditEnding cancels a commit) is cancelled by Back, which is taken: Back
+    // still ends the edit, and the next Back is the page's.
+    [AvaloniaFact]
+    public void Back_Cancels_An_Edit_That_Wont_Commit()
+    {
+        var grid = Grid(TemplateColumn(() => new Border { Child = new TextBlock { Text = "editing" } }));
+        grid.CellEditEnding += (_, e) => e.Cancel = e.EditAction == DataGridEditAction.Commit;
+        var (scene, nav, page) = OnASecondPage(grid);
+        using var _ = scene;
+        Current(grid, 1, 1);
+        grid.Focus();
+        Assert.True(grid.BeginEdit());
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(Back(scene).Handled);
+        Assert.Same(page, nav.CurrentPage);
+        Assert.DoesNotContain(":edited", Cell(grid, 1, 1).Classes);
+
+        Back(scene);
+        Assert.NotSame(page, nav.CurrentPage);
+    }
+
+    // A grid in another's row details editing doesn't make the outer grid take Back.
+    [AvaloniaFact]
+    public void An_Inner_Grids_Edit_Isnt_The_Outer_Grids()
+    {
+        var grid = Grid();
+        grid.RowDetailsVisibilityMode = DataGridRowDetailsVisibilityMode.Visible;
+        grid.RowDetailsTemplate = new FuncDataTemplate<Item>((_, _) => Grid());
+        var (scene, nav, page) = OnASecondPage(grid);
+        using var _ = scene;
+        var inner = grid.GetVisualDescendants().OfType<DataGrid>().First();
+        Current(inner, 1, 0);
+        Assert.True(inner.BeginEdit());
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(":edited", Cell(inner, 1, 0).Classes);
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(grid, Focused(scene));
 
         Back(scene);
         Assert.NotSame(page, nav.CurrentPage);
