@@ -1,0 +1,23 @@
+{
+  "about": "The text form git stores under `* text=auto` (a UTF-8 BOM dropped, CRLF to LF; none for a binary file, a NUL in the first 8,000 bytes, or for nothing left), case by case. hash-reference.cs's --self-test and MicrosoftFileGuardTests both check their TextForm against these, so the list's hashes and the guard's can't drift apart. Each input is `pad` bytes of 'a' then `bytes` (hex); `text` is the form expected after the same padding, or null for none.",
+  "cases": [
+    { "name": "empty", "bytes": "", "text": null },
+    { "name": "plain text, as it is", "bytes": "3c613e0a3c2f613e0a", "text": "3c613e0a3c2f613e0a" },
+    { "name": "CRLF to LF", "bytes": "3c613e0d0a3c2f613e0d0a", "text": "3c613e0a3c2f613e0a" },
+    { "name": "a BOM dropped", "bytes": "efbbbf3c613e0a", "text": "3c613e0a" },
+    { "name": "a BOM and CRLF", "bytes": "efbbbf3c613e0d0a", "text": "3c613e0a" },
+    { "name": "a BOM alone leaves nothing", "bytes": "efbbbf", "text": null },
+    { "name": "CRLF alone", "bytes": "0d0a", "text": "0a" },
+    { "name": "a BOM not at the start stays", "bytes": "61efbbbf", "text": "61efbbbf" },
+    { "name": "a part of a BOM stays", "bytes": "efbb61", "text": "efbb61" },
+    { "name": "a lone CR stays", "bytes": "610d62", "text": "610d62" },
+    { "name": "a CR at the end stays", "bytes": "610d", "text": "610d" },
+    { "name": "CR CR LF keeps the first CR", "bytes": "610d0d0a", "text": "610d0a" },
+    { "name": "LF CR stays", "bytes": "610a0d62", "text": "610a0d62" },
+    { "name": "a NUL at the start is binary", "bytes": "00610d0a", "text": null },
+    { "name": "UTF-16 is binary", "bytes": "fffe3c00610000", "text": null },
+    { "name": "a NUL at byte 8,000 (the last tested) is binary", "pad": 7999, "bytes": "000d0a", "text": null },
+    { "name": "a NUL at byte 8,001 is text, kept", "pad": 8000, "bytes": "000d0a", "text": "000a" },
+    { "name": "a BOM after the first 8,000 bytes stays", "pad": 8000, "bytes": "efbbbf0d0a", "text": "efbbbf0a" }
+  ]
+}

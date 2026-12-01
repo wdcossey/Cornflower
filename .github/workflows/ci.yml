@@ -101,10 +101,15 @@ jobs:
 
       # A one-file C# tool (ADR 0008) is in no project, so nothing else compiles it: each gets a line here.
       - name: Build the one-file C# tools
-        run: dotnet build tools/breakage/run.cs
+        run: |
+          dotnet build tools/breakage/run.cs
+          dotnet build tools/guard/hash-reference.cs
 
       - name: The breakage tool kills its strays, never itself
         run: dotnet run tools/breakage/run.cs -- --self-test
+
+      - name: The guard's hash list, on a folder it makes, and its text form, on the cases the guard test shares
+        run: dotnet run tools/guard/hash-reference.cs -- --self-test
 
       - name: The motion scripts' self-test
         run: python3 -I tools/motion/selftest.py

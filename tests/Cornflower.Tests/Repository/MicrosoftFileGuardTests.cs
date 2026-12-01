@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace Cornflower.Tests.Repository;
 
@@ -96,7 +97,7 @@ public class MicrosoftFileGuardTests
     [InlineData("<Style>\r\n  <Setter />\r\n</Style>\r\n")]         // as a Windows checkout writes it
     public void A_Pulled_Text_File_Fails_Whatever_Its_Line_Endings(string committed)
     {
-        // The list holds the pulled file's hash as it is and its text form's, as hash-reference.js writes them.
+        // The list holds the pulled file's hash as it is and its text form's, as hash-reference.cs writes them.
         var pulled = Encoding.UTF8.GetBytes("﻿<Style>\r\n  <Setter />\r\n</Style>\r\n");
         var hashes = new Dictionary<string, string>
         {
@@ -112,6 +113,31 @@ public class MicrosoftFileGuardTests
     [Fact]
     public void A_Binary_File_Has_No_Text_Form() =>
         Assert.Null(MicrosoftFileGuard.TextForm([0x4D, 0x5A, 0x00, 0x0D, 0x0A]));
+
+    // The cases tools/guard/hash-reference.cs's --self-test holds its own TextForm to, so the list's text hashes and these
+    // can't drift apart (#289).
+    public static TheoryData<string> TextFormCases()
+    {
+        using var cases = JsonDocument.Parse(File.ReadAllBytes(TextFormCasesPath()));
+        return [.. cases.RootElement.GetProperty("cases").EnumerateArray().Select(item => item.GetProperty("name").GetString()!)];
+    }
+
+    [Theory]
+    [MemberData(nameof(TextFormCases))]
+    public void The_Text_Form_Is_The_Hash_Tools(string name)
+    {
+        using var cases = JsonDocument.Parse(File.ReadAllBytes(TextFormCasesPath()));
+        var item = cases.RootElement.GetProperty("cases").EnumerateArray().Single(c => c.GetProperty("name").GetString() == name);
+        var padding = Enumerable.Repeat((byte)'a', item.TryGetProperty("pad", out var pad) ? pad.GetInt32() : 0).ToArray();
+        var expected = item.GetProperty("text").GetString() is { } hex ? Convert.ToHexStringLower([.. padding, .. Convert.FromHexString(hex)]) : null;
+
+        var actual = MicrosoftFileGuard.TextForm([.. padding, .. Convert.FromHexString(item.GetProperty("bytes").GetString()!)]);
+
+        Assert.Equal(expected, actual is null ? null : Convert.ToHexStringLower(actual));
+    }
+
+    private static string TextFormCasesPath() =>
+        Path.Combine(MicrosoftFileGuard.FindRoot(), "tools", "guard", "text-form-cases.json");
 
     [Fact]
     public void The_Hash_List_Is_Embedded_And_Well_Formed()
