@@ -1,0 +1,72 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+
+namespace Cornflower.Themes.Wp81.DataGrid;
+
+/// <summary>
+/// A cell's edit on a phone (#290). Turned on by the plain grid's theme, two things:
+/// <para><b>A tap that starts an edit leaves the edit's box focused.</b> DataGrid starts an edit as a press on the
+/// current cell comes in, swaps the cell's text for its editing element and focuses that from code. For a mouse,
+/// Avalonia focuses what a press lands on before the press reaches the cell, so the box keeps the focus; for a touch or
+/// a pen it focuses on the release instead, from the element the pointer is captured to (or the release's source),
+/// and the press's capture moved, as the cell's text left the tree, to the cell's presenter, so the release took the
+/// focus back from the box to the cell. On Android the keyboard came up with the box's focus and went with it at once,
+/// and a third tap, in the box, was needed. So when a press starts an edit, it is captured to what the edit focused: the
+/// release's focus stays where the edit put it, and the keyboard stays up, as for a tap on any TextBox. (Under a mouse
+/// the release focuses nothing, so that capture changes nothing there.) An edit started from the keyboard or code is
+/// left alone.</para>
+/// <para><b>Back while a cell is edited ends the edit and is taken.</b> Back while a TextBox of Wp81's has the focus is
+/// already taken by Wp81's keyboard pan, which takes the box's focus (DataGrid then commits the edit, as for any focus
+/// leaving the grid). Back while the edit is in progress with the focus elsewhere in the grid (a template column's
+/// editing element that takes no focus, or the cell) would otherwise go on to the page and leave it mid-edit: this
+/// commits the edit instead, as the focus leaving would, and takes Back, so the page stays. A class handler on
+/// <see cref="TopLevel.BackRequestedEvent"/>, which runs before the page's own (an instance handler) and, for a handled
+/// Back, not at all, so an open popup's Back is the popup's.</para>
+/// </summary>
+internal static class PlainCellEdit
+{
+    /// <summary>Set by a theme: a tap's edit keeps its focus, and Back while editing ends the edit.</summary>
+    public static readonly AttachedProperty<bool> IsEnabledProperty =
+        AvaloniaProperty.RegisterAttached<Avalonia.Controls.DataGrid, bool>("IsEnabled", typeof(PlainCellEdit));
+
+    static PlainCellEdit()
+    {
+        IsEnabledProperty.Changed.AddClassHandler<Avalonia.Controls.DataGrid>((grid, change) =>
+        {
+            grid.PreparingCellForEdit -= OnPreparingCellForEdit;
+            if (change.GetNewValue<bool>())
+                grid.PreparingCellForEdit += OnPreparingCellForEdit;
+        });
+        TopLevel.BackRequestedEvent.AddClassHandler<TopLevel>(OnBackRequested);
+    }
+
+    public static bool GetIsEnabled(Avalonia.Controls.DataGrid grid) => grid.GetValue(IsEnabledProperty);
+
+    public static void SetIsEnabled(Avalonia.Controls.DataGrid grid, bool value) => grid.SetValue(IsEnabledProperty, value);
+
+    private static void OnPreparingCellForEdit(object? sender, DataGridPreparingCellForEditEventArgs e)
+    {
+        // The press goes on in what the edit focused (the TextBox; the cell for an element that takes no focus).
+        if (e.EditingEventArgs is PointerPressedEventArgs press
+            && TopLevel.GetTopLevel(e.EditingElement)?.FocusManager?.GetFocusedElement() is { } focused)
+            press.Pointer.Capture(focused);
+    }
+
+    private static void OnBackRequested(TopLevel top, RoutedEventArgs e)
+    {
+        if (e.Handled || top.FocusManager?.GetFocusedElement() is not Visual focused)
+            return;
+        var grid = focused as Avalonia.Controls.DataGrid ?? focused.FindAncestorOfType<Avalonia.Controls.DataGrid>();
+        if (grid is null || !GetIsEnabled(grid) || !IsEditing(grid))
+            return;
+        grid.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
+        e.Handled = true;
+    }
+
+    /// <summary>Whether a cell of the grid is being edited: DataGrid marks it <c>:edited</c>.</summary>
+    private static bool IsEditing(Avalonia.Controls.DataGrid grid) =>
+        grid.GetVisualDescendants().OfType<DataGridCell>().Any(cell => cell.Classes.Contains(":edited"));
+}

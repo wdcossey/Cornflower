@@ -58,6 +58,7 @@ Write the headers in lower case, as the phone's headers are: the theme shows the
 | `HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `Auto` |
 | `DropLocationIndicatorTemplate` | where a dragged column goes: a `CornflowerPlainLineWidth` (1.5) line in `PhoneAccentBrush` (Simple's is 2 in a border's colour) |
 | `PlainGridKeepsScroll.IsEnabled` | `True`: the focus a press gives the grid moves no `ScrollViewer` round it (below) |
+| `PlainCellEdit.IsEnabled` | `True`: a tap's edit keeps its focus, and Back while editing ends the edit (below) |
 | `Template` | a border (the app's), the headers with the rule under them, the rows, two thin scroll bars |
 
 No border and no padding of its own (Simple's has a border): the page insets it. An app's `Padding` goes round the
@@ -80,6 +81,22 @@ into view, its top at the page's top, on a tap on any row. So the grid's own foc
 stopped too. Anything else focused in a press with no method still brings itself into view: once the grid has the
 focus (a first tap gives it), a tap on the current cell starts an edit, whose cell and `TextBox` are focused in the
 press. In the press that focuses the grid, what is focused after it is stopped too, as under a mouse.
+
+## Editing on a phone
+
+DataGrid starts an edit as a press on the current cell comes in, puts its editing element (the text column's
+`TextBox`, Wp81's) in the cell and focuses it from code. Under a mouse that focus stays: Avalonia focuses what a press
+lands on before the press reaches the cell. Under a touch or a pen Avalonia focuses on the release, from the element
+the pointer is captured to, and the press's capture had moved, as the cell's text left the tree, to the cell's
+presenter: so the release took the focus back from the box to the cell, and on Android the keyboard came up and went
+at once (#290). `PlainCellEdit` (internal) captures such a press to what the edit focused, so the release leaves the
+focus there and the keyboard stays up, as for a tap on any `TextBox`.
+
+Back while the edit's `TextBox` has the focus is Wp81's keyboard pan's, as on any page: it takes the box's focus, and
+DataGrid commits the edit as the focus leaves the grid. Back while a cell is edited with the focus elsewhere in the grid
+(a template column's editing element that takes no focus, say) commits the edit too, as the focus leaving would, and
+is taken: the page stays, and the next Back is the page's. Committed, not cancelled, as Back on the phone hides the
+keyboard and keeps what was typed; Escape still cancels, DataGrid's own.
 
 ## The template's parts
 
