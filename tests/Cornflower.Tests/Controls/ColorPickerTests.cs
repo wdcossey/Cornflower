@@ -557,4 +557,38 @@ public class ColorPickerTests
         flyout.Hide();
         Settle();
     }
+    // #291: on the Pixel 8's 411.43-wide view the flyout's headers started at the screen's edge. The flyout focuses its
+    // first tab stop as it opens; that was the selected "palette" header, and the focus brought it into view, panning
+    // the header row 17.5 so that "spectrum" lost its margin. The flyout's view takes that focus itself, so the row
+    // opens unpanned, its first header at CornflowerPlainTabHeaderMargin as on the page's own view; Tab still reaches
+    // the headers, and brings the one it focuses into view.
+    [AvaloniaFact]
+    public void The_Flyouts_Headers_Open_At_The_Margin_On_A_Narrow_Phone()
+    {
+        var picker = new ColorPicker { Color = Colors.Orange };
+        using var scene = new Scene(new StackPanel { Children = { picker } }, width: 411.43, height: 914.29, scaling: 2.625, themes: Themes);
+        Settle();
+
+        var flyout = Assert.IsType<Flyout>(Part<DropDownButton>(picker, "PART_DropDownButton").Flyout);
+        flyout.ShowAt(picker);
+        Settle();
+        var view = Assert.IsType<ColorView>(flyout.Content);
+        var tabs = Part<TabControl>(view, "PART_TabControl");
+        var row = Part<ScrollViewer>(tabs, "PART_ScrollViewer");
+        var headers = tabs.Items.Cast<TabItem>().ToArray();
+        Assert.True(row.Extent.Width > row.Viewport.Width, "the row isn't wider than the view, so nothing could pan it");
+        Assert.True(headers[1].TranslatePoint(new Point(headers[1].Bounds.Width, 0), row)!.Value.X > row.Viewport.Width,
+            "the palette header fits, so its focus wouldn't pan the row");
+
+        Assert.Equal(0, row.Offset.X);
+        Near(Resource<Thickness>(view, "CornflowerPlainTabHeaderMargin").Left, headers[0].TranslatePoint(default, scene.Window)!.Value.X);
+        Assert.Same(view, scene.Window.FocusManager!.GetFocusedElement());
+
+        scene.Window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Settle();
+        Assert.Same(headers[1], scene.Window.FocusManager!.GetFocusedElement());
+        Assert.True(row.Offset.X > 0, "a header the keyboard focuses isn't brought into view");
+        flyout.Hide();
+        Settle();
+    }
 }
