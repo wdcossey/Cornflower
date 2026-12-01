@@ -11,22 +11,77 @@ A faithful reproduction of the Windows Phone design languages for
 
 More in [PREVIEW.md](PREVIEW.md).
 
-> **Status: in progress, not yet published.** Done, each measured against the Windows Phone 8.1 emulator: the type
-> ramp, Button, HyperlinkButton, RepeatButton, ToggleButton, CheckBox, RadioButton, ToggleSwitch, Slider,
-> ProgressBar, ProgressRing, TextBox and PasswordBox (Tier 1, each also run on a phone); ScrollViewer,
-> ContentControl, the app bar (CommandBar), ListView, Page with its transitions, Pivot and Hub (Tier 2, each also
-> run on a phone); Flyout, MenuFlyout, ListPickerFlyout and PickerFlyout, LoopingSelector, ComboBox, DatePicker and
-> TimePicker and their flyouts, ContentDialog, AutoSuggestBox, and the page moving up for the keyboard (Tier 3, each
-> run on a phone and in the desktop window, but the keyboard's pan, which only a phone shows; a covered TextBox or
-> PasswordBox stops at its caret, #201; the page slides, #206; and the Back that hides the keyboard takes the focus,
-> #197); the 8.1 ListBox, GridView, grouped lists with their headers, FlipView and SemanticZoom (Tier 4, each run in
-> the desktop window; the ListBox and GridView on a phone, the other three on the Android emulator and, since, on a
-> phone); a list's scroll to an item stays in the list, as on the phone (#220, its Pixel run passed, its
-> real-window run owed). Plain themes, Cornflower's own design for 57 controls the phone never had (ADR 0007, batches 1
-> to 11 of 11; the DataGrid's and the ColorPicker's each in a package of its own), not measured; their look on a phone done but the DataGrid's and the ColorPicker's. Tier 2's follow-ups from the emulator's last reads (#162 to #169) are done and run. Motion is configurable
-> (`CornflowerConfig`: off, or faster or slower, overall or by area), and faithful by default. Owed: the sample at
-> speed 2 on a phone. Open: the text selection grippers (#245), #232's points 3 and 4 (on a device), #222 and #129. The [roadmap](docs/ROADMAP.md) has
-> the rest.
+## Status
+
+In progress, and not yet published: the first package, `0.0.1-alpha`, waits on [#232](https://github.com/wdcossey/Cornflower/issues/232)
+([releasing](docs/RELEASING.md)).
+
+What the statuses mean:
+- **Done**: the control is measured against the Windows Phone 8.1 emulator, and it has been run on a real phone
+  (a Pixel 8).
+- **Done, plain**: the control is Cornflower's own design, for a control the phone never had
+  ([ADR 0007](docs/decisions/0007-plain-themes.md)). It isn't measured, and its look has been checked on a phone unless
+  the notes say otherwise.
+- **Fixing**: done, with a fix under way that the notes name.
+- **Not started**: on the roadmap, with no work yet.
+- In the notes, an Avalonia type is the control Cornflower themes for the phone's one. Where the phone's control has
+  no Avalonia counterpart, Cornflower adds its own.
+
+Every sample page also opens in the desktop window (`tools/real-window/drive.ps1`). Motion is configurable through
+`CornflowerConfig` (off, or faster or slower, overall or by area), and faithful by default. Each control's README
+under [`docs/controls/`](docs/controls/) has its own `Status:` line; the [roadmap](docs/ROADMAP.md) has the rest.
+
+| Component | Status | Notes |
+|---|---|---|
+| Text styles (the type ramp) | Done | `TextBlock` themes |
+| Button | Done |  |
+| HyperlinkButton | Done |  |
+| RepeatButton, ToggleButton | Done |  |
+| CheckBox | Done |  |
+| RadioButton | Done |  |
+| ToggleSwitch | Done |  |
+| Slider | Done |  |
+| ProgressBar | Done |  |
+| ProgressRing | Done | Cornflower's own control |
+| TextBox | Done |  |
+| PasswordBox | Done | A `TextBox` with the `PasswordBox` theme |
+| ScrollViewer, ScrollBar, Thumb | Done | The scroll physics are Avalonia's (a recorded deviation); [#129](https://github.com/wdcossey/Cornflower/issues/129) would make them a part class |
+| ContentControl | Done |  |
+| App bar (CommandBar, AppBarButton, AppBarToggleButton, AppBarSeparator) | Done | `CommandBar` and its items |
+| ListView, ListViewItem | Done | `ListBox` and `ListBoxItem` |
+| Item click (`IsItemClickEnabled`, `ItemClick`) | Done | On any `ListBox`, through `ListBoxOptions` |
+| Page, Frame and the page transitions | Done | `ContentPage` and `NavigationPage` |
+| Pivot | Done | Cornflower's own control |
+| Hub | Done | Cornflower's own control |
+| Flyout | Done |  |
+| MenuFlyout | Done |  |
+| ListPickerFlyout, PickerFlyout | Done | Cornflower's own controls |
+| LoopingSelector (the pickers' wheel) | Done | `DateTimePickerPanel` |
+| ComboBox | Done |  |
+| DatePicker, TimePicker | Done |  |
+| DatePickerFlyout, TimePickerFlyout | Done | Cornflower's own controls |
+| ContentDialog | Done | Cornflower's own control |
+| AutoSuggestBox | Done | `AutoCompleteBox` |
+| The keyboard's pan (the page moves up so the focused box shows) | Fixing | [#232](https://github.com/wdcossey/Cornflower/issues/232): a rotation with the keyboard up can leave the box hidden (blocks the alpha); [#302](https://github.com/wdcossey/Cornflower/issues/302) follows it |
+| ListBox (8.1) | Done | `ListBox` with the `Wp81ListBoxTheme` theme |
+| GridView | Done | `ListBox` with the `Wp81GridViewTheme` theme |
+| Grouped lists (ListViewHeaderItem, GridViewHeaderItem) | Done | Through `ListBoxOptions`; [#222](https://github.com/wdcossey/Cornflower/issues/222): `SelectedIndex` counts the headers |
+| FlipView | Done | `Carousel` |
+| SemanticZoom | Done | Cornflower's own control |
+| Text selection grippers | Not started | [#245](https://github.com/wdcossey/Cornflower/issues/245) |
+| RichEditBox, RichTextBlock | Not started | Later, or out |
+| LucideIcon | Done | Cornflower's own: Lucide's icons by name; not a phone control |
+| Plain: `Window`, `EmbeddableControlRoot`, `PopupRoot`, `OverlayPopupHost`, `ItemsControl`, `Separator` | Done, plain | Batch 1 |
+| Plain: `DropDownButton`, `SplitButton`, `ButtonSpinner`, `NumericUpDown`, `GridSplitter` | Done, plain | Batch 2 |
+| Plain: `Label`, `HeaderedContentControl`, `GroupBox`, `PathIcon`, `ToolTip`, `TransitioningContentControl` | Done, plain | Batch 3 |
+| Plain: `MenuItem`, `ContextMenu`, `Menu` | Done, plain | Batch 4 |
+| Plain: `TabItem`, `TabStripItem`, `TabStrip`, `TabControl`, `TabbedPage`, `CarouselPage` | Done, plain | Batch 5 |
+| Plain: `Expander`, `TreeView`, `TreeViewItem`, `SplitView`, `DrawerPage` | Done, plain | Batch 6 |
+| Plain: `CalendarDayButton`, `CalendarButton`, `CalendarItem`, `Calendar`, `CalendarDatePicker` | Done, plain | Batch 7 |
+| Plain: `DataValidationErrors`, `NotificationCard`, `WindowNotificationManager`, `RefreshContainer`, `RefreshVisualizer`, `PipsPager` | Done, plain | Batch 8 |
+| Plain: `TableViewCell`, `TableViewColumnHeader`, `TableViewRow`, `TableView` | Done, plain | Batch 9 |
+| Plain: `DataGrid`, `DataGridRow`, `DataGridCell`, `DataGridColumnHeader`, `DataGridRowHeader`, `DataGridRowGroupHeader` | Done, plain | Batch 10, in `Cornflower.Themes.Wp81.DataGrid`; its look on a phone not yet checked; [#304](https://github.com/wdcossey/Cornflower/issues/304): a Hub round a grid pans on a row's tap |
+| Plain: `ColorView`, `ColorPicker`, `ColorSpectrum`, `ColorSlider`, `ColorPreviewer` | Done, plain | Batch 11, in `Cornflower.Themes.Wp81.ColorPicker`; its look on a phone not yet checked |
 
 ## What "faithful" means here
 
