@@ -1,0 +1,58 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="using:Avalonia.Controls.Converters"
+                    xmlns:pc="using:Avalonia.Controls.Primitives.Converters"
+                    xmlns:cp="using:Cornflower.Themes.Wp81.ColorPicker">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/ColorPreviewer/README.md.
+
+    The phone had no colour previewer. Here it is a flat strip of colour, PhoneButtonMinHeight (57.5) tall (rule 6: its
+    accent cells are pressed), edged by the 1.5 line (CornflowerPlainLineThickness) in PhoneLowBrush, as the spectrum
+    is: no rounded corners whatever the CornerRadius, and no shadow (rule 4). With IsAccentColorsVisible (the default),
+    two darker cells before the colour and two lighter after it, each a square as tall as the strip (PlainSquare), which
+    a tap makes the colour (ColorPreviewer's own PART_Accent* borders and their Tag); without, the colour alone. A
+    translucent colour shows the page through it: no checkerboard (rule 5). No press look, no tilt (a cell isn't an item)
+    and no motion (rule 8).
+  -->
+  <pc:AccentColorConverter x:Key="CornflowerPlainAccentColorConverter" />
+  <converters:ToBrushConverter x:Key="CornflowerPlainToBrushConverter" />
+
+  <ControlTheme x:Key="{x:Type ColorPreviewer}" TargetType="ColorPreviewer">
+    <Setter Property="Height" Value="{DynamicResource PhoneButtonMinHeight}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PhoneLowBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource CornflowerPlainLineThickness}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ColorPreviewer">
+        <Border x:Name="PART_Edge"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}">
+          <DockPanel>
+            <cp:PlainSquare DockPanel.Dock="Left" IsVisible="{TemplateBinding IsAccentColorsVisible}">
+              <Border x:Name="PART_AccentDecrement2Border"
+                      Tag="-2"
+                      Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainAccentColorConverter}, ConverterParameter='-2'}" />
+            </cp:PlainSquare>
+            <cp:PlainSquare DockPanel.Dock="Left" IsVisible="{TemplateBinding IsAccentColorsVisible}">
+              <Border x:Name="PART_AccentDecrement1Border"
+                      Tag="-1"
+                      Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainAccentColorConverter}, ConverterParameter='-1'}" />
+            </cp:PlainSquare>
+            <cp:PlainSquare DockPanel.Dock="Right" IsVisible="{TemplateBinding IsAccentColorsVisible}">
+              <Border x:Name="PART_AccentIncrement2Border"
+                      Tag="2"
+                      Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainAccentColorConverter}, ConverterParameter='2'}" />
+            </cp:PlainSquare>
+            <cp:PlainSquare DockPanel.Dock="Right" IsVisible="{TemplateBinding IsAccentColorsVisible}">
+              <Border x:Name="PART_AccentIncrement1Border"
+                      Tag="1"
+                      Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainAccentColorConverter}, ConverterParameter='1'}" />
+            </cp:PlainSquare>
+            <Border x:Name="PreviewBorder"
+                    Background="{TemplateBinding HsvColor, Converter={StaticResource CornflowerPlainToBrushConverter}}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="using:Avalonia.Controls.Converters"
+                    xmlns:cp="using:Cornflower.Themes.Wp81.ColorPicker">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/ColorSpectrum/README.md.
+
+    The phone had no colour spectrum. Here it is a flat square of colour, edged by the 1.5 line (CornflowerPlainLineWidth)
+    in PhoneLowBrush, a Separator's, with no rounded corners whatever the CornerRadius (rule 4). PART_LayoutRoot is a
+    PlainSquare: the spectrum is as tall as it is wide in a page that scrolls up and down, where Simple's would be 0 tall
+    (ColorSpectrum takes the smaller of its root's two sides). The Ring shape draws its circle in the same square.
+    The selection is a ring, PhoneStrokeThickness (2.5) thick, white over a dark colour and black over a light one
+    (:light-selector and :dark-selector, ColorSpectrum's own; FocusVisualWhiteStrokeThemeBrush and
+    FocusVisualBlackStrokeThemeBrush, the phone's white and black in either theme), so it shows on any colour; 16 across,
+    48 under a finger (:large-selector), so the finger doesn't hide it. No focus ring and no pointer-over look (the phone
+    has neither), no tilt (rule 7: what is dragged has none) and no motion (rule 8). PART_InputTarget, transparent, takes
+    the finger across the square, and PlainNoPan keeps a drag on it from scrolling the page, as Wp81's Slider does.
+  -->
+  <converters:EnumToBoolConverter x:Key="CornflowerPlainSpectrumShapeConverter" />
+
+  <ControlTheme x:Key="{x:Type ColorSpectrum}" TargetType="ColorSpectrum">
+    <Setter Property="cp:PlainNoPan.IsEnabled" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ColorSpectrum">
+        <cp:PlainSquare x:Name="PART_LayoutRoot">
+          <Panel x:Name="PART_SizingPanel"
+                 HorizontalAlignment="Center"
+                 VerticalAlignment="Center"
+                 ClipToBounds="True">
+            <Rectangle x:Name="PART_SpectrumRectangle"
+                       IsHitTestVisible="False"
+                       IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}" />
+            <Rectangle x:Name="PART_SpectrumOverlayRectangle"
+                       IsHitTestVisible="False"
+                       IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}" />
+            <Ellipse x:Name="PART_SpectrumEllipse"
+                     IsHitTestVisible="False"
+                     IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+            <Ellipse x:Name="PART_SpectrumOverlayEllipse"
+                     IsHitTestVisible="False"
+                     IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+            <Canvas x:Name="PART_InputTarget" Background="Transparent">
+              <Panel x:Name="PART_SelectionEllipsePanel" ToolTip.Placement="Top" ToolTip.VerticalOffset="-10">
+                <Ellipse x:Name="SelectionEllipse"
+                         IsHitTestVisible="False"
+                         StrokeThickness="{DynamicResource PhoneStrokeThickness}" />
+              </Panel>
+            </Canvas>
+            <Rectangle x:Name="BorderRectangle"
+                       IsHitTestVisible="False"
+                       Stroke="{DynamicResource PhoneLowBrush}"
+                       StrokeThickness="{DynamicResource CornflowerPlainLineWidth}"
+                       IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Box}}" />
+            <Ellipse x:Name="BorderEllipse"
+                     IsHitTestVisible="False"
+                     Stroke="{DynamicResource PhoneLowBrush}"
+                     StrokeThickness="{DynamicResource CornflowerPlainLineWidth}"
+                     IsVisible="{TemplateBinding Shape, Converter={StaticResource CornflowerPlainSpectrumShapeConverter}, ConverterParameter={x:Static ColorSpectrumShape.Ring}}" />
+          </Panel>
+        </cp:PlainSquare>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ Panel#PART_SelectionEllipsePanel">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="^:large-selector /template/ Panel#PART_SelectionEllipsePanel">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+    </Style>
+    <Style Selector="^ /template/ Ellipse#SelectionEllipse">
+      <Setter Property="Stroke" Value="{DynamicResource FocusVisualBlackStrokeThemeBrush}" />
+    </Style>
+    <Style Selector="^:light-selector /template/ Ellipse#SelectionEllipse">
+      <Setter Property="Stroke" Value="{DynamicResource FocusVisualWhiteStrokeThemeBrush}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,160 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cp="using:Cornflower.Themes.Wp81.ColorPicker">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/ColorSlider/README.md.
+
+    The phone had no colour slider. Here it reads as Wp81's Slider (Controls/Slider.axaml), by its keys: the track
+    SliderTrackThemeHeight (9) thick, the thumb the phone's 9.5 by 19 (turned, 19 by 9.5, when vertical), square. The
+    track is the colour's range, which ColorSlider draws as its own Background, with no decrease fill (the colour is the
+    value), edged by the 1.5 line (CornflowerPlainLineThickness) in PhoneLowBrush, as the spectrum is. ColorSlider's
+    Background is an ImageBrush of the whole Track's size, which Avalonia stretches Uniform: so TrackFill is the Track's
+    size too, and TrackRect shows the 9 across its middle. The thumb is white over a dark colour and black over a light one (:light-selector and :dark-selector,
+    ColorSlider's own; FocusVisualWhiteStrokeThemeBrush and FocusVisualBlackStrokeThemeBrush, the phone's white and black
+    in either theme), edged in the other, so it shows on any colour; over a colour mostly transparent, where ColorSlider
+    sets neither, the phone's Slider thumb.
+    It is PhoneButtonMinHeight (57.5) across (tall when horizontal, wide when vertical), the track and thumb in its middle,
+    and PART_Track fills it, so a press anywhere across it takes the finger (rule 6), as the phone's Slider takes one
+    below its track. PlainNoPan keeps a drag on it from scrolling the page, as Wp81's Slider does. The RepeatButtons draw
+    nothing and take no focus. Disabled, the track and thumb (Ink) are at ListViewItemDisabledThemeOpacity (0.4), drawn as
+    one layer (RenderOptions.RequiresFullOpacityHandling on Root, Ink's parent, as Skia reads it). No pointer-over or
+    focus look, no tilt (rule 7: what is dragged has none) and no motion (rule 8).
+  -->
+  <!-- The track's two RepeatButtons: transparent, so a press on either side of the thumb lands on the track; no focus. -->
+  <ControlTheme x:Key="Wp81PlainColorSliderTrackButtonTheme" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!--
+    The thumb: as long as the Track makes it and across the whole slider (a press beside the drawn thumb drags it too),
+    drawing the phone's thumb, 0.8 edged (Wp81's Slider thumb's BorderThickness), in the middle: 19 across, so 9.5 by 19
+    horizontal and 19 by 9.5 vertical. By default the phone's Slider thumb (SliderThumbBackgroundThemeBrush) edged in the
+    page's colour; the slider's :light-selector turns it white edged in black, and :dark-selector black edged in white.
+  -->
+  <ControlTheme x:Key="Wp81PlainColorSliderThumbTheme" TargetType="Thumb">
+    <Setter Property="Background" Value="{DynamicResource SliderThumbBackgroundThemeBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ApplicationPageBackgroundThemeBrush}" />
+    <Setter Property="BorderThickness" Value="0.8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border x:Name="ThumbBorder"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="Wp81PlainColorSliderHorizontalThumbTheme" TargetType="Thumb" BasedOn="{StaticResource Wp81PlainColorSliderThumbTheme}">
+    <Style Selector="^ /template/ Border#ThumbBorder">
+      <Setter Property="Height" Value="19" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="Wp81PlainColorSliderVerticalThumbTheme" TargetType="Thumb" BasedOn="{StaticResource Wp81PlainColorSliderThumbTheme}">
+    <Style Selector="^ /template/ Border#ThumbBorder">
+      <Setter Property="Width" Value="19" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type ColorSlider}" TargetType="ColorSlider">
+    <Setter Property="cp:PlainNoPan.IsEnabled" Value="True" />
+
+    <Style Selector="^:horizontal">
+      <Setter Property="Height" Value="{DynamicResource PhoneButtonMinHeight}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="ColorSlider">
+          <Panel x:Name="Root" Margin="{TemplateBinding Padding}" Background="Transparent" RenderOptions.RequiresFullOpacityHandling="True">
+            <Panel x:Name="Ink">
+            <Panel x:Name="TrackRect"
+                   Height="{DynamicResource SliderTrackThemeHeight}"
+                   VerticalAlignment="Center"
+                   ClipToBounds="True">
+              <Rectangle x:Name="TrackFill"
+                         Height="{Binding #PART_Track.Bounds.Height}"
+                         VerticalAlignment="Center"
+                         Fill="{TemplateBinding Background}" />
+              <Border x:Name="TrackEdge"
+                      BorderBrush="{DynamicResource PhoneLowBrush}"
+                      BorderThickness="{DynamicResource CornflowerPlainLineThickness}" />
+            </Panel>
+            <Track x:Name="PART_Track"
+                   Orientation="Horizontal"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+              <Track.DecreaseButton>
+                <RepeatButton x:Name="PART_DecreaseButton" Theme="{StaticResource Wp81PlainColorSliderTrackButtonTheme}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton x:Name="PART_IncreaseButton" Theme="{StaticResource Wp81PlainColorSliderTrackButtonTheme}" />
+              </Track.IncreaseButton>
+              <Thumb x:Name="ColorSliderThumb" Width="9.5" Theme="{StaticResource Wp81PlainColorSliderHorizontalThumbTheme}" />
+            </Track>
+            </Panel>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^:vertical">
+      <Setter Property="Width" Value="{DynamicResource PhoneButtonMinHeight}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="ColorSlider">
+          <Panel x:Name="Root" Margin="{TemplateBinding Padding}" Background="Transparent" RenderOptions.RequiresFullOpacityHandling="True">
+            <Panel x:Name="Ink">
+            <Panel x:Name="TrackRect"
+                   Width="{DynamicResource SliderTrackThemeHeight}"
+                   HorizontalAlignment="Center"
+                   ClipToBounds="True">
+              <Rectangle x:Name="TrackFill"
+                         Width="{Binding #PART_Track.Bounds.Width}"
+                         HorizontalAlignment="Center"
+                         Fill="{TemplateBinding Background}" />
+              <Border x:Name="TrackEdge"
+                      BorderBrush="{DynamicResource PhoneLowBrush}"
+                      BorderThickness="{DynamicResource CornflowerPlainLineThickness}" />
+            </Panel>
+            <Track x:Name="PART_Track"
+                   Orientation="Vertical"
+                   Minimum="{TemplateBinding Minimum}"
+                   Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}"
+                   IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+              <Track.DecreaseButton>
+                <RepeatButton x:Name="PART_DecreaseButton" Theme="{StaticResource Wp81PlainColorSliderTrackButtonTheme}" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton x:Name="PART_IncreaseButton" Theme="{StaticResource Wp81PlainColorSliderTrackButtonTheme}" />
+              </Track.IncreaseButton>
+              <Thumb x:Name="ColorSliderThumb" Height="9.5" Theme="{StaticResource Wp81PlainColorSliderVerticalThumbTheme}" />
+            </Track>
+            </Panel>
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^:dark-selector /template/ Thumb#ColorSliderThumb">
+      <Setter Property="Background" Value="{DynamicResource FocusVisualBlackStrokeThemeBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusVisualWhiteStrokeThemeBrush}" />
+    </Style>
+    <Style Selector="^:light-selector /template/ Thumb#ColorSliderThumb">
+      <Setter Property="Background" Value="{DynamicResource FocusVisualWhiteStrokeThemeBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource FocusVisualBlackStrokeThemeBrush}" />
+    </Style>
+    <Style Selector="^:disabled /template/ Panel#Ink">
+      <Setter Property="Opacity" Value="{DynamicResource ListViewItemDisabledThemeOpacity}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>
