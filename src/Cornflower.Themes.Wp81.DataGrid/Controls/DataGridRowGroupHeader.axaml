@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:cf="using:Cornflower.Controls"
+                    xmlns:collections="using:Avalonia.Collections">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/DataGridRowGroupHeader/README.md.
+
+    A group's heading in a grouped grid (DataGridCollectionView's GroupDescriptions), read as Wp81's ListViewHeaderItem
+    reads a grouped list's (Cornflower.Themes.Wp81's Controls/ListViewHeaderItem.axaml): transparent, its content at
+    the left, no rule, a press tilting it. Its text is a group's heading (plan rule 2, "a table's group"): the group's
+    key in Wp81PlainGroupHeaderTheme (by DynamicResource: PhoneFontFamilySemiLight at 23.73 in PhoneMidBrush, its
+    character spacing), the GroupBox's heading, and with it, when the app shows them, the property's name before it
+    (IsPropertyNameVisible) and the count after it (IsItemCountVisible), CornflowerPlainDataGridGroupHeaderSpacing (9.5)
+    apart. The phone's touch height as its least (PhoneButtonMinHeight, 57.5), as a row's.
+
+    Before the text, PART_IndentSpacer (DataGrid sizes it for a nested group) and PART_ExpanderButton, which opens and
+    closes the group: Wp81PlainHeaderToggleButtonTheme (the tree's chevron's part theme, #239), CornflowerPlainTreeViewItemIndent
+    (38.5) wide, a fingertip, holding a LucideIcon ChevronRight closed and ChevronDown open, in the heading's colour, as
+    the tree's chevron. Not focusable, as the package's own templates have it, so a tap
+    on it leaves the grid the focus and its keys. A double tap on the heading opens and closes it too (DataGrid's own). PART_RowHeader keeps the row
+    headers' column while they show, and draws nothing. The press is the tilt (rule 7: the heading is item-sized), on
+    PART_TiltTarget inside the untilted root, which takes the finger across the heading; not on PART_Root, whose
+    frozen parts DataGrid moves by a RenderTransform of its own. No motion of its own (rule 8): a group opens and
+    closes at once.
+  -->
+  <ControlTheme x:Key="{x:Type DataGridRowGroupHeader}" TargetType="DataGridRowGroupHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource PhoneMidBrush}" />
+    <Setter Property="MinHeight" Value="{DynamicResource PhoneButtonMinHeight}" />
+    <Setter Property="cf:Tilt.IsEnabled" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate x:DataType="collections:DataGridCollectionViewGroup">
+        <Border x:Name="TiltRoot" Background="{TemplateBinding Background}">
+          <Panel x:Name="PART_TiltTarget" cf:Tilt.IsTarget="True">
+            <DataGridFrozenGrid Name="PART_Root"
+                                ColumnDefinitions="Auto,Auto,Auto,*"
+                                RowDefinitions="Auto,*,Auto">
+              <Panel Name="PART_IndentSpacer"
+                     Grid.Row="1"
+                     Grid.Column="1" />
+              <ToggleButton Name="PART_ExpanderButton"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Width="{DynamicResource CornflowerPlainTreeViewItemIndent}"
+                            Focusable="False"
+                            IsTabStop="False"
+                            Theme="{DynamicResource Wp81PlainHeaderToggleButtonTheme}"
+                            HorizontalContentAlignment="Center">
+                <cf:LucideIcon x:Name="Chevron" Kind="ChevronRight" />
+              </ToggleButton>
+              <ContentPresenter x:Name="PART_HeadingPresenter"
+                                Grid.Row="1"
+                                Grid.Column="3"
+                                Theme="{DynamicResource Wp81PlainGroupHeaderTheme}"
+                                VerticalAlignment="Center">
+                <ContentPresenter.Content>
+                  <StackPanel Orientation="Horizontal"
+                              Spacing="{DynamicResource CornflowerPlainDataGridGroupHeaderSpacing}">
+                    <TextBlock Name="PART_PropertyNameElement"
+                               IsVisible="{Binding $parent[DataGridRowGroupHeader].IsPropertyNameVisible}" />
+                    <TextBlock x:Name="KeyText" Text="{Binding Key}" />
+                    <TextBlock Name="PART_ItemCountElement"
+                               IsVisible="{Binding $parent[DataGridRowGroupHeader].IsItemCountVisible}" />
+                  </StackPanel>
+                </ContentPresenter.Content>
+              </ContentPresenter>
+              <DataGridRowHeader Name="PART_RowHeader"
+                                 Grid.RowSpan="3"
+                                 DataGridFrozenGrid.IsFrozen="True" />
+            </DataGridFrozenGrid>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:expanded /template/ cf|LucideIcon#Chevron">
+      <Setter Property="Kind" Value="ChevronDown" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

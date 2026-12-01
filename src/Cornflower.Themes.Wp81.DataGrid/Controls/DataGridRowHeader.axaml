@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/DataGridRowHeader/README.md.
+
+    A row's header, shown when the grid's HeadersVisibility has Row (the plain grid's is Column, as Simple's): the
+    row's Header (DataGridRow.Header) in the row's type and colour, so a selected row's header is the accent with its
+    cells, centred in the row's height, with CornflowerPlainTableCellPadding's 9.5 after it, as a cell has, so it stands
+    as the row's first column. Nothing drawn of its own: no fill, no separator (no grid lines), no invalid mark, no
+    pointer-over look; a press on it selects the row, which tilts with it (it is inside the row's tilted PART_Root).
+    In a group's heading (Controls/DataGridRowGroupHeader.axaml) it keeps the row headers' column, and draws nothing.
+  -->
+  <ControlTheme x:Key="{x:Type DataGridRowHeader}" TargetType="DataGridRowHeader">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="{DynamicResource CornflowerPlainTableCellPadding}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid x:Name="PART_Root" Background="{TemplateBinding Background}">
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

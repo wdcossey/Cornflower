@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:dg="using:Cornflower.Themes.Wp81.DataGrid">
+  <!--
+    Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
+    ADR 0007 (docs/decisions/0007-plain-themes.md); docs/controls/DataGridCell/README.md.
+
+    A grid's cell is a table's cell (Controls/TableViewCell.axaml in Cornflower.Themes.Wp81, #242): its column's
+    element in the row's type (the body's, set on the row) and colour, centred in the row's height. No grid lines and
+    no box, as Metro's lists had none: the row's rule is the only line, and the template has no PART_RightGridLine, so
+    GridLinesVisibility draws nothing. CornflowerPlainTableCellPadding puts 9.5 after the content and nothing before
+    it, so the first column's text lines up with the page's and with its header's, and the columns stand 9.5 apart.
+    Stretched across the column (a ContentControl's own HorizontalContentAlignment), so an editing element (Wp81's TextBox, by type) takes the column's width; a check box
+    column's CheckBox (Wp81's, by type) takes no MinWidth (PlainCellCheckBox), as it has no text (Wp81's is 168 at the
+    least), so DataGrid centres the box in its column; a text
+    column's TextBlock takes the row's type and no theme of the grid's (DataGridCellTextBlockTheme is Simple's, which
+    an app doesn't add). Selected, current and focused, nothing of its own: the row shows a selection. A column's own
+    CellTheme, or the grid's, replaces this one.
+  -->
+  <ControlTheme x:Key="{x:Type DataGridCell}" TargetType="DataGridCell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="{DynamicResource CornflowerPlainTableCellPadding}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="dg:PlainCellCheckBox.IsEnabled" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter x:Name="PART_ContentPresenter"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Padding="{TemplateBinding Padding}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>
