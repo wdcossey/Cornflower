@@ -561,6 +561,37 @@ public class DataGridTests
         Assert.True(page.Offset.Y < offset, "the edit wasn't brought into view");
     }
 
+    // The press is the pointer's only while it is routed: after a tap, the grid focused again from code is still brought
+    // into view.
+    [AvaloniaFact]
+    public void After_A_Tap_The_Grid_Focused_From_Code_Is_Brought_Into_View()
+    {
+        var grid = Grid(20);
+        var above = new Button { Content = "above" };
+        var page = new ScrollViewer { Height = 200, Content = new StackPanel { Children = { above, new Border { Height = 600 }, grid } } };
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 700);
+        Dispatcher.UIThread.RunJobs();
+
+        var row = Row(grid, 1);
+        var at = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), scene.Window)!.Value;
+        var touch = scene.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.TouchEnd(touch, at);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, grid.SelectedIndex);
+        Assert.Equal(700, page.Offset.Y);
+
+        above.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, page.Offset.Y);
+
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(page.Offset.Y > 600, "the grid wasn't brought into view");
+    }
+
     // The keyboard's focus still brings the grid into view: Tab from a button above it, off the page, scrolls to it.
     [AvaloniaFact]
     public void Tab_Into_A_Grid_Off_The_Page_Brings_It_Into_View()
