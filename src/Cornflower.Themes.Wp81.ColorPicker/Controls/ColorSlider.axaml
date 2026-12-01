@@ -17,8 +17,9 @@
     It is PhoneButtonMinHeight (57.5) across (tall when horizontal, wide when vertical), the track and thumb in its middle,
     and PART_Track fills it, so a press anywhere across it takes the finger (rule 6), as the phone's Slider takes one
     below its track. PlainNoPan keeps a drag on it from scrolling the page, as Wp81's Slider does. The RepeatButtons draw
-    nothing and take no focus. Disabled, the track and thumb are at ListViewItemDisabledThemeOpacity (0.4), drawn as one
-    layer. No pointer-over or focus look, no tilt (rule 7: what is dragged has none) and no motion (rule 8).
+    nothing and take no focus. Disabled, the track and thumb (Ink) are at ListViewItemDisabledThemeOpacity (0.4), drawn as
+    one layer (RenderOptions.RequiresFullOpacityHandling on Root, Ink's parent, as Skia reads it). No pointer-over or
+    focus look, no tilt (rule 7: what is dragged has none) and no motion (rule 8).
   -->
   <!-- The track's two RepeatButtons: transparent, so a press on either side of the thumb lands on the track; no focus. -->
   <ControlTheme x:Key="Wp81PlainColorSliderTrackButtonTheme" TargetType="RepeatButton">
@@ -65,7 +66,6 @@
   </ControlTheme>
 
   <ControlTheme x:Key="{x:Type ColorSlider}" TargetType="ColorSlider">
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cp:PlainNoPan.IsEnabled" Value="True" />
 
     <Style Selector="^:horizontal">
@@ -73,6 +73,7 @@
       <Setter Property="Template">
         <ControlTemplate TargetType="ColorSlider">
           <Panel x:Name="Root" Margin="{TemplateBinding Padding}" Background="Transparent" RenderOptions.RequiresFullOpacityHandling="True">
+            <Panel x:Name="Ink">
             <Panel x:Name="TrackRect"
                    Height="{DynamicResource SliderTrackThemeHeight}"
                    VerticalAlignment="Center"
@@ -99,6 +100,7 @@
               </Track.IncreaseButton>
               <Thumb x:Name="ColorSliderThumb" Width="9.5" Theme="{StaticResource Wp81PlainColorSliderHorizontalThumbTheme}" />
             </Track>
+            </Panel>
           </Panel>
         </ControlTemplate>
       </Setter>
@@ -109,6 +111,7 @@
       <Setter Property="Template">
         <ControlTemplate TargetType="ColorSlider">
           <Panel x:Name="Root" Margin="{TemplateBinding Padding}" Background="Transparent" RenderOptions.RequiresFullOpacityHandling="True">
+            <Panel x:Name="Ink">
             <Panel x:Name="TrackRect"
                    Width="{DynamicResource SliderTrackThemeHeight}"
                    HorizontalAlignment="Center"
@@ -135,6 +138,7 @@
               </Track.IncreaseButton>
               <Thumb x:Name="ColorSliderThumb" Height="9.5" Theme="{StaticResource Wp81PlainColorSliderVerticalThumbTheme}" />
             </Track>
+            </Panel>
           </Panel>
         </ControlTemplate>
       </Setter>
@@ -148,7 +152,7 @@
       <Setter Property="Background" Value="{DynamicResource FocusVisualWhiteStrokeThemeBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource FocusVisualBlackStrokeThemeBrush}" />
     </Style>
-    <Style Selector="^:disabled /template/ Panel#Root">
+    <Style Selector="^:disabled /template/ Panel#Ink">
       <Setter Property="Opacity" Value="{DynamicResource ListViewItemDisabledThemeOpacity}" />
     </Style>
   </ControlTheme>

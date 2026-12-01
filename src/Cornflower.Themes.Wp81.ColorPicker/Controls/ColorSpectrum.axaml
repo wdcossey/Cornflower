@@ -20,7 +20,6 @@
   <converters:EnumToBoolConverter x:Key="CornflowerPlainSpectrumShapeConverter" />
 
   <ControlTheme x:Key="{x:Type ColorSpectrum}" TargetType="ColorSpectrum">
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cp:PlainNoPan.IsEnabled" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ColorSpectrum">

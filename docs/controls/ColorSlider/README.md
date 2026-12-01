@@ -13,7 +13,6 @@ by its keys, with the colour's range as its track. A `ColorSlider` is a `Slider`
 | Property | Value |
 |---|---|
 | `Height` (horizontal), `Width` (vertical) | `PhoneButtonMinHeight` (57.5): `PART_Track` fills it, so a press anywhere across it takes the finger (rule 6) |
-| `FocusAdorner` | none |
 | `PlainNoPan.IsEnabled` | `True` (internal): a drag on it never scrolls the page, as Wp81's Slider's |
 | `Template` | By orientation: `TrackRect`, `SliderTrackThemeHeight` (9) thick in the middle, filled with the slider's `Background` (the colour's range, which `ColorSlider` draws), edged by the 1.5 line in `PhoneLowBrush`; `PART_Track` with two transparent `RepeatButton`s (`Wp81PlainColorSliderTrackButtonTheme`, no focus) and the thumb |
 
@@ -24,5 +23,5 @@ makes it and across the whole slider: `FocusVisualWhiteStrokeThemeBrush` edged i
 colour mostly transparent, where `ColorSlider` sets neither, the phone's thumb (`SliderThumbBackgroundThemeBrush`)
 edged in the page's colour. No decrease fill: the colour is the value.
 
-Disabled, the track and thumb are at `ListViewItemDisabledThemeOpacity` (0.4), as one layer. No pointer-over look, no
+Disabled, the track and thumb are at `ListViewItemDisabledThemeOpacity` (0.4), as one layer. No pointer-over or focus look (no focus adorner: none is given), no
 tilt (rule 7), no motion (rule 8).

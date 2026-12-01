@@ -12,7 +12,6 @@ the [`ColorView`](../ColorView/README.md)'s spectrum tab or on its own.
 
 | Property | Value |
 |---|---|
-| `FocusAdorner` | none: the phone has no focus visuals |
 | `PlainNoPan.IsEnabled` | `True` (internal): a drag on it never scrolls the page, as Wp81's Slider's `PhoneNoManipulation` (internal to Wp81, so the same few lines are in this assembly) |
 | `Template` | `PART_LayoutRoot`, a `PlainSquare` (internal), round the package's parts |
 
@@ -24,5 +23,5 @@ rounded corners whatever the `CornerRadius` (rule 4) and no shadow.
 The selection is a ring, `PhoneStrokeThickness` (2.5) thick: `FocusVisualWhiteStrokeThemeBrush` over a dark colour
 (`:light-selector`) and `FocusVisualBlackStrokeThemeBrush` over a light one, the phone's white and black in either
 theme, so it shows on any colour; 16 across, 48 under a finger (`:large-selector`), so the finger doesn't hide it. As
-the package does, the ring's colour follows a drag, not a colour set from code. No pointer-over look, no tilt (rule 7:
+the package does, the ring's colour follows a drag, not a colour set from code. No pointer-over or focus look (a ColorSpectrum has no focus adorner unless a theme gives it one), no tilt (rule 7:
 what is dragged has none), no motion (rule 8).

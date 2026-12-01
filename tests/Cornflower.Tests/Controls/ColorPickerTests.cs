@@ -301,11 +301,28 @@ public class ColorPickerTests
         Near(19, turned.Bounds.Width);
         Near(9.5, turned.Bounds.Height);
 
-        Assert.Equal(1, Part<Panel>(slider, "Root").Opacity);
+        Assert.Equal(1, Part<Panel>(slider, "Ink").Opacity);
         slider.IsEnabled = false;
         Settle();
-        Assert.Equal(0.4, Part<Panel>(slider, "Root").Opacity);
-        Assert.True(RenderOptions.GetRequiresFullOpacityHandling(Part<Panel>(slider, "Root")));
+        Assert.Equal(0.4, Part<Panel>(slider, "Ink").Opacity);
+    }
+
+    // Disabled, the track and thumb are at 0.4 as one layer: the track doesn't show through the thumb. A white colour on
+    // its red slider: the thumb, black (:dark-selector), over the track's white at its value; at 0.4 as one layer, over
+    // the dark page, the thumb's middle is black. Drawn apart, the white track would show through it.
+    [AvaloniaFact]
+    public void Disabled_The_Slider_Is_Faded_As_One_Layer()
+    {
+        var slider = new ColorSlider { Width = 300, IsPerceptive = false, ColorComponent = ColorComponent.Component1, ColorModel = ColorModel.Rgba, Color = Colors.White, IsEnabled = false };
+        using var scene = Show(new StackPanel { Children = { slider } });
+        Settle();
+
+        var thumb = Part<Thumb>(slider, "ColorSliderThumb");
+        Assert.Contains(":dark-selector", slider.Classes);
+        var middle = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), scene.Window)!.Value * Scene.ReferenceScaling;
+        using var frame = scene.Capture();
+        var pixel = Frames.PixelAt(frame, (int)middle.X, (int)middle.Y);
+        Assert.True(pixel.R < 10 && pixel.G < 10 && pixel.B < 10, $"the track shows through the disabled thumb: {pixel}");
     }
 
     // The previewer: PhoneButtonMinHeight tall, edged by the line, no corners or shadow; two darker and two lighter
@@ -353,6 +370,41 @@ public class ColorPickerTests
         Near(previewer.Bounds.Width - 3, preview.Bounds.Width);
     }
 
+    // Narrower than its cells, each cell stays a square, the last ones smaller.
+    [AvaloniaFact]
+    public void In_A_Narrow_Previewer_The_Cells_Stay_Square()
+    {
+        var previewer = new ColorPreviewer { Width = 140, HsvColor = new HsvColor(1, 200, 0.5, 0.5) };
+        using var scene = Show(new StackPanel { Children = { previewer } });
+        Settle();
+
+        foreach (var name in new[] { "PART_AccentDecrement2Border", "PART_AccentDecrement1Border", "PART_AccentIncrement1Border", "PART_AccentIncrement2Border" })
+        {
+            var cell = Part<Border>(previewer, name);
+            Near(cell.Bounds.Width, cell.Bounds.Height);
+        }
+        Assert.True(Part<Border>(previewer, "PART_AccentIncrement2Border").Bounds.Width < 50, "the narrow previewer's last cell isn't smaller");
+    }
+
+    // A component's letter goes with its row: hidden when the row shows neither a box nor a slider.
+    [AvaloniaFact]
+    public void A_Components_Letter_Hides_With_Its_Row()
+    {
+        var view = new ColorView { Width = 400, SelectedIndex = 2 };
+        using var scene = Show(view);
+        Settle();
+        TextBlock[] Letters() => view.GetVisualDescendants().OfType<TextBlock>()
+            .Where(text => text.TemplatedParent == view && text.Text is "R" or "G" or "B" or "A" && text.IsEffectivelyVisible).ToArray();
+
+        Assert.Equal(4, Letters().Length);
+        view.IsComponentTextInputVisible = false;
+        Settle();
+        Assert.Equal(4, Letters().Length);
+        view.IsComponentSliderVisible = false;
+        Settle();
+        Assert.Empty(Letters());
+    }
+
     // The components: RGB and HSV as Wp81's radio buttons, the hex value in Wp81's TextBox headed "hex" with no button in
     // it (#254), each component's letter, its whole number in the plain NumericUpDown with no spinner, and its slider.
     [AvaloniaTheory]
@@ -393,7 +445,7 @@ public class ColorPickerTests
         var red = Part<NumericUpDown>(view, "Component1NumericUpDown");
         Assert.False(red.ShowButtonSpinner);
         Assert.Equal(109, red.Width);
-        Assert.Equal("H", view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.TemplatedParent == view && Grid.GetRow(text) == 2 && text.IsVisible).Text);
+        Assert.Equal("H", view.GetVisualDescendants().OfType<TextBlock>().Single(text => text.TemplatedParent == view && text.Parent is Panel { } row && Grid.GetRow(row) == 2 && text.IsVisible).Text);
         var slider = Part<ColorSlider>(view, "Component1Slider");
         Assert.Equal(slider.Value, (double)red.Value!, 0.001);
         Assert.Equal(Math.Round(slider.Value).ToString(System.Globalization.CultureInfo.CurrentCulture), Part<TextBox>(red, "PART_TextBox").Text);
@@ -445,26 +497,6 @@ public class ColorPickerTests
         Assert.Equal(Colors.Orange, previewer.HsvColor.ToRgb());
     }
 
-    // No focus visuals, as the phone has none.
-    [AvaloniaFact]
-    public void Nothing_Draws_A_Focus_Adorner()
-    {
-        var view = new ColorView { Width = 400, SelectedIndex = 0 };
-        using var scene = Show(view);
-        Settle();
-
-        Assert.Null(Part<ColorSpectrum>(view, "ColorSpectrum").FocusAdorner);
-        Assert.Null(Part<ColorSlider>(view, "ColorSpectrumAlphaSlider").FocusAdorner);
-        Assert.All(Part<TabControl>(view, "PART_TabControl").Items.Cast<TabItem>(), tab => Assert.Null(tab.FocusAdorner));
-        view.SelectedIndex = 1;
-        Settle();
-        Assert.Null(Swatches(view).FocusAdorner);
-        Assert.All(SwatchItems(view), item => Assert.Null(item.FocusAdorner));
-        view.SelectedIndex = 2;
-        Settle();
-        Assert.Null(Part<RadioButton>(view, "RgbRadioButton").FocusAdorner);
-    }
-
     // An app's own palette wins over the phone's accents.
     [AvaloniaFact]
     public void An_Apps_Own_Palette_Wins()
@@ -494,6 +526,7 @@ public class ColorPickerTests
         var swatch = button.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "Swatch");
         Assert.Equal(Colors.Orange, Assert.IsAssignableFrom<ISolidColorBrush>(swatch.Background).Color);
         Assert.Equal(new Thickness(1.5), swatch.BorderThickness);
+        Assert.True(swatch.Bounds.Width > 19, "the swatch doesn't fill the button's width");
         Assert.True(swatch.Bounds.Height > 19, "the swatch doesn't fill the button's height");
         Near(Part<ContentPresenter>(button, "PART_ContentPresenter").Bounds.Width, swatch.Bounds.Width);
 

@@ -2,7 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="using:Avalonia.Controls.Converters"
                     xmlns:cf="using:Cornflower.Controls"
-                    xmlns:globalization="using:System.Globalization"
                     xmlns:cp="using:Cornflower.Themes.Wp81.ColorPicker">
   <!--
     Plain theme: Cornflower's design in the era's style, not a reproduction. Nothing in it is measured from the phone.
@@ -19,8 +18,9 @@
     - "palette": the swatches, a ListBox in Wp81PlainSwatchListTheme, the swatch of the colour selected.
     - "components": RGB and HSV as two of Wp81's radio buttons (Wp81PlainColorModelRadioButtonTheme); the hex value in
       Wp81's TextBox (PART_HexTextBox, headed "hex" by cf:ControlHeader, no button inside it, #254); and a row for each
-      component, its letter (in BodyTextBlockStyle, in a column CornflowerPlainTreeViewItemIndent wide), its value in the
-      plain NumericUpDown with no spinner, PhoneButtonMinWidth wide, and its ColorSlider.
+      component, its letter (in BodyTextBlockStyle, in a column CornflowerPlainTreeViewItemIndent wide, shown while the
+      row shows a box or a slider), its value in the plain NumericUpDown with no spinner, PhoneButtonMinWidth wide, and
+      its ColorSlider.
     The four keyed part themes the package's own template asks for are replaced by plain ones of this file, which no theme
     by type reaches: Wp81PlainColorTabItemTheme (batch 5's tab look by its setters, not its theme), Wp81PlainColorModelRadioButtonTheme
     (Wp81's RadioButton look), Wp81PlainSwatchListTheme and Wp81PlainSwatchTheme (the grid and its swatches).
@@ -29,8 +29,6 @@
   <converters:EnumToBoolConverter x:Key="CornflowerPlainColorModelConverter" />
   <converters:DoNothingForNullConverter x:Key="CornflowerPlainSwatchSelectionConverter" />
   <converters:ColorToDisplayNameConverter x:Key="CornflowerPlainColorNameConverter" />
-  <!-- A component's value in whole numbers, as Simple's. -->
-  <globalization:NumberFormatInfo x:Key="CornflowerPlainColorComponentFormat" NumberDecimalDigits="0" />
 
   <!--
     A tab's header: batch 5's TabItem look (Controls/TabItem.axaml in Cornflower.Themes.Wp81), its setters, not its theme:
@@ -48,7 +46,6 @@
     <Setter Property="Padding" Value="{DynamicResource PivotHeaderItemPadding}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cf:Tilt.IsEnabled" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="TabItem">
@@ -90,7 +87,6 @@
     <Setter Property="Padding" Value="{DynamicResource CheckBoxAndRadioButtonTextPaddingThickness}" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="VerticalAlignment" Value="Top" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cf:Tilt.IsEnabled" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="RadioButton">
@@ -147,7 +143,7 @@
     the page showing through) and a 2.5 edge (rule 4: a box a finger presses), transparent at rest and the accent when
     the swatch is selected (rule 3), so the edge shows round any colour, the accent's own too. The tilt on a press
     (rule 7: a swatch is item-sized); disabled, the colour at ListViewItemDisabledThemeOpacity (0.4), as a ListView
-    item's content. No pointer-over or focus look.
+    item's content. No pointer-over or focus look (a ListBoxItem has no focus adorner unless a theme gives it one).
   -->
   <ControlTheme x:Key="Wp81PlainSwatchTheme" TargetType="ListBoxItem">
     <Setter Property="Background" Value="Transparent" />
@@ -156,7 +152,6 @@
     <Setter Property="Padding" Value="{DynamicResource PhoneBorderThickness}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Stretch" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cf:Tilt.IsEnabled" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ListBoxItem">
@@ -192,7 +187,6 @@
   <ControlTheme x:Key="Wp81PlainSwatchListTheme" TargetType="ListBox">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="ItemContainerTheme" Value="{StaticResource Wp81PlainSwatchTheme}" />
-    <Setter Property="FocusAdorner" Value="{x:Null}" />
     <Setter Property="cf:ListBoxOptions.KeepsScrollInList" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ListBox">
@@ -303,15 +297,22 @@
                          MaxLength="9"
                          IsVisible="{TemplateBinding IsHexInputVisible}" />
 
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="2" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="R" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="2" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="H" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                <Panel Grid.Row="2">
+                  <Panel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentTextInputVisible" />
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentSliderVisible" />
+                    </MultiBinding>
+                  </Panel.IsVisible>
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="R" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="H" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                </Panel>
                 <NumericUpDown x:Name="Component1NumericUpDown"
                                Grid.Row="2" Grid.Column="1"
                                Width="{DynamicResource PhoneButtonMinWidth}"
                                ShowButtonSpinner="False"
-                               NumberFormat="{StaticResource CornflowerPlainColorComponentFormat}"
                                Minimum="{Binding Minimum, ElementName=Component1Slider}"
                                Maximum="{Binding Maximum, ElementName=Component1Slider}"
                                Value="{Binding Value, ElementName=Component1Slider}"
@@ -327,15 +328,22 @@
                              HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                              IsVisible="{TemplateBinding IsComponentSliderVisible}" />
 
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="3" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="G" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="3" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="S" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                <Panel Grid.Row="3">
+                  <Panel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentTextInputVisible" />
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentSliderVisible" />
+                    </MultiBinding>
+                  </Panel.IsVisible>
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="G" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="S" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                </Panel>
                 <NumericUpDown x:Name="Component2NumericUpDown"
                                Grid.Row="3" Grid.Column="1"
                                Width="{DynamicResource PhoneButtonMinWidth}"
                                ShowButtonSpinner="False"
-                               NumberFormat="{StaticResource CornflowerPlainColorComponentFormat}"
                                Minimum="{Binding Minimum, ElementName=Component2Slider}"
                                Maximum="{Binding Maximum, ElementName=Component2Slider}"
                                Value="{Binding Value, ElementName=Component2Slider}"
@@ -351,15 +359,22 @@
                              HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                              IsVisible="{TemplateBinding IsComponentSliderVisible}" />
 
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="4" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="B" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="4" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="V" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                <Panel Grid.Row="4">
+                  <Panel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentTextInputVisible" />
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentSliderVisible" />
+                    </MultiBinding>
+                  </Panel.IsVisible>
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="B" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Rgba}}" />
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="V" IsVisible="{TemplateBinding ColorModel, Converter={StaticResource CornflowerPlainColorModelConverter}, ConverterParameter={x:Static ColorModel.Hsva}}" />
+                </Panel>
                 <NumericUpDown x:Name="Component3NumericUpDown"
                                Grid.Row="4" Grid.Column="1"
                                Width="{DynamicResource PhoneButtonMinWidth}"
                                ShowButtonSpinner="False"
-                               NumberFormat="{StaticResource CornflowerPlainColorComponentFormat}"
                                Minimum="{Binding Minimum, ElementName=Component3Slider}"
                                Maximum="{Binding Maximum, ElementName=Component3Slider}"
                                Value="{Binding Value, ElementName=Component3Slider}"
@@ -375,13 +390,20 @@
                              HsvColor="{Binding HsvColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
                              IsVisible="{TemplateBinding IsComponentSliderVisible}" />
 
-                <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Grid.Row="5" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
-                           Text="A" IsVisible="{TemplateBinding IsAlphaVisible}" IsEnabled="{TemplateBinding IsAlphaEnabled}" />
+                <Panel Grid.Row="5">
+                  <Panel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentTextInputVisible" />
+                      <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="IsComponentSliderVisible" />
+                    </MultiBinding>
+                  </Panel.IsVisible>
+                  <TextBlock MinWidth="{DynamicResource CornflowerPlainTreeViewItemIndent}" Theme="{DynamicResource BodyTextBlockStyle}" VerticalAlignment="Center"
+                             Text="A" IsVisible="{TemplateBinding IsAlphaVisible}" IsEnabled="{TemplateBinding IsAlphaEnabled}" />
+                </Panel>
                 <NumericUpDown x:Name="AlphaComponentNumericUpDown"
                                Grid.Row="5" Grid.Column="1"
                                Width="{DynamicResource PhoneButtonMinWidth}"
                                ShowButtonSpinner="False"
-                               NumberFormat="{StaticResource CornflowerPlainColorComponentFormat}"
                                Minimum="{Binding Minimum, ElementName=AlphaComponentSlider}"
                                Maximum="{Binding Maximum, ElementName=AlphaComponentSlider}"
                                Value="{Binding Value, ElementName=AlphaComponentSlider}"
