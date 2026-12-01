@@ -305,17 +305,19 @@ public class DataGridEditTests
     {
         var grid = Grid();
         grid.RowDetailsVisibilityMode = DataGridRowDetailsVisibilityMode.Visible;
-        grid.RowDetailsTemplate = new FuncDataTemplate<Item>((_, _) => Grid());
+        // The inner edit in a template column whose editor takes no focus, so the outer grid's focus doesn't end it.
+        grid.RowDetailsTemplate = new FuncDataTemplate<Item>((_, _) =>
+            Grid(TemplateColumn(() => new Border { Child = new TextBlock { Text = "editing" } })));
         var (scene, nav, page) = OnASecondPage(grid);
         using var _ = scene;
         var inner = grid.GetVisualDescendants().OfType<DataGrid>().First();
-        Current(inner, 1, 0);
+        Current(inner, 1, 1);
         Assert.True(inner.BeginEdit());
         Dispatcher.UIThread.RunJobs();
-        Assert.Contains(":edited", Cell(inner, 1, 0).Classes);
         grid.Focus();
         Dispatcher.UIThread.RunJobs();
         Assert.Same(grid, Focused(scene));
+        Assert.Contains(":edited", Cell(inner, 1, 1).Classes);
 
         Back(scene);
         Assert.NotSame(page, nav.CurrentPage);
