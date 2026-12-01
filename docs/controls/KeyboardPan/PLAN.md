@@ -92,19 +92,23 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   comes to or leaves a box (once the focus has settled) it changes the move the least, so a box already in view
   leaves the page where it is. The box the page moved for leaving the window brings the page back.
 - **A change the pane doesn't report** (#232). Android raises `StateChanged` only as the keyboard's insets start to
-  animate (Avalonia 12.1.4's `AndroidInsetsManager.OnStart`), and works `OccludedRect` out from the window's insets and
-  client size whenever it is read. A rotation with the keyboard up, or Gboard growing (its emoji panel, its suggestions
-  strip), changes the insets with no new state change: Avalonia raises the insets manager's `SafeAreaChanged`, and on
-  a rotation `ClientSize` changes, maybe after the insets. On either, `PaneKeyboard` reads the pane again, once, at
-  `DispatcherPriority.Normal` (ahead of the next frame, and after Avalonia has set the pane's state, which it sets
-  just after raising `SafeAreaChanged`; a new client size is laid out by then, as `TopLevel.HandleResized` runs a
-  layout pass); if the keyboard is found up or down, or covering another rect, it reports a change, so the page is
-  panned afresh for the boxes where the window now lays them out, and the list hung again. A re-read **slides** as
-  any other change of the keyboard does (`KeyboardPanSlide`), from where the page is: Android animates the keyboard's
-  own change of height, and a rotation lays the whole window out anew, so a jump would be the one motion here that
-  doesn't follow the keyboard. The same read places the list right when the insets come
-  before the pane's change: the list placed as the insets changed read the old state, and the read, ahead of the
-  frame, finds the new one. Not checked on a device yet.
+  animate (Avalonia 12.1.4's `AndroidInsetsManager.OnStart`), and works `OccludedRect` out from the window's insets
+  and client size whenever it is read. A rotation with the keyboard up, or Gboard growing (its emoji panel, its
+  suggestions strip), changes the insets with no new state change: Avalonia raises the insets manager's
+  `SafeAreaChanged`, and on a rotation `ClientSize` changes, maybe after the insets. On either, `PaneKeyboard` reads
+  the pane again, once, at `DispatcherPriority.Normal` (ahead of the next frame, and after Avalonia has set the pane's
+  state, which it sets just after raising `SafeAreaChanged`; a new client size is laid out by then, as
+  `TopLevel.HandleResized` runs a layout pass); if the keyboard is found up, or up over another rect (an empty one
+  included, once the pane has had a rect of its own: a keyboard turned floating), it reports a change, so the page is
+  panned afresh for the boxes where the window now lays them out, and the list hung again. A re-read **slides** as any
+  other change of the keyboard does (`KeyboardPanSlide`), from where the page is: Android animates the keyboard's own
+  change of height, and a rotation lays the whole window out anew, so a jump would be the one motion here that doesn't
+  follow the keyboard. A keyboard the read finds down is not reported: only the pane's own change takes the keyboard
+  as gone, and the focus with it, as a rotation's insets might show it hidden for a moment. The same read places the
+  list again when the insets come before the pane's change: the list placed as the insets changed read the old state,
+  and the read, ahead of the frame, finds the new one. A list that placement closed for want of room (a rotation read
+  against the old keyboard) stays closed: that was so before, and is unchecked on a device. Not checked on a device
+  yet.
 - **The slide** runs on `CornflowerClock`'s frames, so tests step it. `CornflowerConfig.KeyboardPanSlide` (300 ms)
   is the time up, two thirds of it down; 0 or less, or `CornflowerConfig.Animated` off, and the page jumps. It is a
   time of its own: `MotionSpeed` and the areas' speeds don't scale it. Where the page goes (`ShiftOf`) is worked out
@@ -196,6 +200,8 @@ the keyboard and back.
 ## Left out, with reasons
 
 - **Moving again while the box grows or the caret moves** (a many-line box gaining a line, or the caret going down a
-  line, with the keyboard up), or as the window turns without the keyboard changing. The move is worked out on the keyboard's and the focus's changes only.
+  line, with the keyboard up), or as the window is laid out anew with the keyboard's rect the same. The move is worked
+  out on the keyboard's and the focus's changes only, a change the pane doesn't report (a rotation, a keyboard that
+  grows: #232) counted as the keyboard's.
 - **Scrolling a ScrollViewer instead.** See above. If a read shows the phone scrolls, the pan would scroll the nearest
   ScrollViewer first and move the page only for what is left.

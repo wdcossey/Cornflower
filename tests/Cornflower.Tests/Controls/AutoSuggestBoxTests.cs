@@ -168,11 +168,11 @@ public class AutoSuggestBoxTests
         /// the insets change, then the pane's state is set, with no change raised; the pane says so later, as its
         /// animation starts. Runs no jobs: the test says which.
         /// </summary>
-        public void InsetsBeforeState(Rect at)
+        public void InsetsBeforeState(Rect at, InputPaneState state = InputPaneState.Open)
         {
             OccludedRect = at;
             InsetsChanged?.Invoke(this, EventArgs.Empty);
-            State = InputPaneState.Open;
+            State = state;
         }
 
         private void Say(InputPaneState state, Rect at)
@@ -360,8 +360,9 @@ public class AutoSuggestBoxTests
     }
 
     // #232: on Android the insets change as the keyboard comes up before the pane's state is set, and the pane says so
-    // later still, as its animation starts. The list placed as the insets changed is placed again for the keyboard
-    // before the frame is drawn, with no wait for the pane.
+    // later still, as its animation starts. The list is hung for the keyboard before the frame is drawn, with no wait for
+    // the pane. (The list's own placement on the insets manager's SafeAreaChanged, which reads the old state, isn't run
+    // here: a headless window has no insets manager. This holds the read that places it again.)
     [AvaloniaFact]
     public void The_List_Is_Hung_For_A_Keyboard_Whose_Insets_Come_Before_Its_State()
     {

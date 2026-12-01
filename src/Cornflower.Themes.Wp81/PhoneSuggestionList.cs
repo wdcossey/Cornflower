@@ -378,8 +378,9 @@ internal static class PhoneSuggestionList
     /// <c>OnApplyWindowInsets</c>), and the window's <see cref="TopLevel.ClientSize"/> changes on a rotation, maybe after
     /// the insets. On either, the pane is read again, once, after whatever else is being raised with it: Avalonia raises
     /// <c>SafeAreaChanged</c> before it sets the pane's new <see cref="IInputPane.State"/> in the same call. The read is
-    /// at <see cref="DispatcherPriority.Normal"/>, ahead of the next frame; if the keyboard is found up or down, or
-    /// covering another rect, <see cref="Changed"/> is raised, so the list is hung and the page panned for the keyboard
+    /// at <see cref="DispatcherPriority.Normal"/>, ahead of the next frame; if the keyboard is found up, or up and
+    /// covering another rect, than was last told, <see cref="Changed"/> is raised (a keyboard found down is left to the
+    /// pane's own change), so the list is hung and the page panned for the keyboard
     /// as it is. A new client size has already been laid out by then (<c>TopLevel.HandleResized</c> runs a layout pass
     /// as it sets it), so the boxes are read where the new size puts them.</para>
     /// <para>The same read places the list right when the insets come before the pane's change (#232's second point):
@@ -394,6 +395,9 @@ internal static class PhoneSuggestionList
         private (bool Open, Rect Occluded) _told;
         private bool _readPosted;
         private bool _disposed;
+
+        /// <summary>The pane has had a rect of its own since its last change: an empty one is then what it covers.</summary>
+        private bool _paneHasOne;
 
         public PaneKeyboard(IPlatformPane pane, TopLevel top)
         {
@@ -429,6 +433,7 @@ internal static class PhoneSuggestionList
         private void OnStateChanged(object? sender, InputPaneStateEventArgs e)
         {
             _end = e.NewState == InputPaneState.Open ? e.EndRect : default;
+            _paneHasOne = false;
             _told = Now;
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -444,16 +449,28 @@ internal static class PhoneSuggestionList
         }
 
         /// <summary>
-        /// The pane as it is now: up with a rect of its own, that rect (the end one is a rotation's or a grown keyboard's
-        /// stale end); told if it differs from what was last told.
+        /// The pane as it is now, told if it differs from what was last told. Up, its own rect stands for the end rect
+        /// (a rotation's or a grown keyboard's makes that stale) once it has had one, an empty one then included (a
+        /// keyboard turned floating covers nothing); before that, an empty one is the pane not caught up with its own
+        /// change yet, and the end rect stands. Down is not told: only the pane's own change takes the keyboard as gone
+        /// (and the focus with it), as Android can report the keyboard hidden for a moment in a rotation's insets.
         /// </summary>
         private void Read()
         {
             _readPosted = false;
             if (_disposed)
                 return;
-            if (IsOpen && _pane.OccludedRect is { Height: > 0 } covered)
+            if (!IsOpen)
+            {
+                _paneHasOne = false;
+                return;
+            }
+            var covered = _pane.OccludedRect;
+            if (covered.Height > 0 || _paneHasOne)
+            {
                 _end = covered;
+                _paneHasOne = true;
+            }
             var now = Now;
             if (now == _told)
                 return;

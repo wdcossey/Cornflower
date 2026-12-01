@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
@@ -203,6 +204,49 @@ public class KeyboardPanTests
 
         page.KeyboardFake.Cover(Keyboard);
         Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+    }
+
+    // #232's review: a keyboard that stays up but comes to cover nothing (Gboard turned floating) brings the page back,
+    // once the pane has had a rect of its own; an empty rect before that is the pane not caught up, and the end rect
+    // it reported stands.
+    [AvaloniaFact]
+    public void A_Keyboard_That_Comes_To_Cover_Nothing_Brings_The_Page_Back()
+    {
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        var rest = page.InWindow(box);
+        page.Tap(box);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+
+        page.KeyboardFake.Cover(Keyboard);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+
+        Assert.True(page.KeyboardFake.IsOpen);
+        Assert.Equal(rest, page.InWindow(box));
+
+        // Its next change starts over: an empty rect stands for the pane not caught up again.
+        page.KeyboardFake.Hide();
+        page.Tap(box);
+        page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+    }
+
+    // #232's review: the insets showing the keyboard down with no word from the pane (a moment of a rotation's, maybe)
+    // don't take the box's focus or bring the page down; only the pane's own change does (#197).
+    [AvaloniaFact]
+    public void The_Insets_Alone_Showing_The_Keyboard_Down_Take_Nothing()
+    {
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var shift = PhoneKeyboardPan.ShiftOf(page.Window);
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.IsFocused);
+        Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window));
     }
 
     // #232: a rotation with the keyboard up. The window's new size is read as a change of the keyboard's, as Android's
