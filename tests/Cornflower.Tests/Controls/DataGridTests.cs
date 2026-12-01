@@ -496,6 +496,122 @@ public class DataGridTests
         Assert.True(page.Offset.Y > offset, "the edited row wasn't brought into view");
     }
 
+    // A tap on a row in full view of a grid taller than its page selects the row and leaves the page where it is, under a
+    // touch as under a mouse (#288). The press's own handler focuses the grid as it is routed: under a mouse Avalonia has
+    // focused the cell just before, but under a touch it focuses only on the release, so without the press counted as
+    // the pointer's the page brought the whole grid into view, its top at the page's top (250 here, 245 on the phone).
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Row_Of_A_Grid_Taller_Than_The_Page_Doesnt_Scroll_It(string pointer)
+    {
+        var grid = Grid(20);
+        var page = new ScrollViewer { Height = 400, Content = new StackPanel { Children = { new Border { Height = 250 }, grid } } };
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(grid.Bounds.Height > page.Viewport.Height, "the grid isn't taller than the page");
+
+        var row = Row(grid, 0);
+        var at = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), scene.Window)!.Value;
+        if (pointer == "touch")
+        {
+            var touch = scene.Window.TouchBegin(at);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(0, page.Offset.Y);
+            scene.Window.TouchEnd(touch, at);
+            Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Release(scene, at);
+        }
+
+        Assert.Equal(0, grid.SelectedIndex);
+        Assert.Equal(0, page.Offset.Y);
+    }
+
+    // Only the grid's own focus in a press is stopped: with the grid focused (as a first tap leaves it), a touch's tap on
+    // the current cell, half off the page's top, starts an edit, whose cell and TextBox, focused in the press with no
+    // method, are still brought into view.
+    [AvaloniaFact]
+    public void A_Touch_On_The_Current_Cell_Half_Off_The_Page_Brings_Its_Edit_Into_View()
+    {
+        var grid = Grid(20);
+        var page = OnAPage(grid);
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        grid.SelectedIndex = 3;
+        grid.CurrentColumn = grid.Columns[0];
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 600 + 30 + 59 * 3 + 30);
+        Dispatcher.UIThread.RunJobs();
+        var offset = page.Offset.Y;
+
+        var cell = Cells(Row(grid, 3))[0];
+        var at = cell.TranslatePoint(new Point(cell.Bounds.Width / 2, cell.Bounds.Height - 10), scene.Window)!.Value;
+        var touch = scene.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.TouchEnd(touch, at);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.IsType<TextBox>(cell.Content);
+        Assert.True(page.Offset.Y < offset, "the edit wasn't brought into view");
+    }
+
+    // The press is the pointer's only while it is routed: after a tap, the grid focused again from code is still brought
+    // into view.
+    [AvaloniaFact]
+    public void After_A_Tap_The_Grid_Focused_From_Code_Is_Brought_Into_View()
+    {
+        var grid = Grid(20);
+        var above = new Button { Content = "above" };
+        var page = new ScrollViewer { Height = 200, Content = new StackPanel { Children = { above, new Border { Height = 600 }, grid } } };
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        page.Offset = new Vector(0, 700);
+        Dispatcher.UIThread.RunJobs();
+
+        var row = Row(grid, 1);
+        var at = row.TranslatePoint(new Point(row.Bounds.Width / 2, row.Bounds.Height / 2), scene.Window)!.Value;
+        var touch = scene.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        scene.Window.TouchEnd(touch, at);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, grid.SelectedIndex);
+        Assert.Equal(700, page.Offset.Y);
+
+        above.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, page.Offset.Y);
+
+        grid.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(page.Offset.Y > 600, "the grid wasn't brought into view");
+    }
+
+    // The keyboard's focus still brings the grid into view: Tab from a button above it, off the page, scrolls to it.
+    [AvaloniaFact]
+    public void Tab_Into_A_Grid_Off_The_Page_Brings_It_Into_View()
+    {
+        var grid = Grid(20);
+        var above = new Button { Content = "above" };
+        var page = new ScrollViewer { Height = 200, Content = new StackPanel { Children = { above, new Border { Height = 600 }, grid } } };
+        using var scene = Show(new StackPanel { Children = { page } });
+        Dispatcher.UIThread.RunJobs();
+        above.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, page.Offset.Y);
+
+        scene.Window.KeyPress(Avalonia.Input.Key.Tab, Avalonia.Input.RawInputModifiers.None, Avalonia.Input.PhysicalKey.Tab, null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(grid.IsKeyboardFocusWithin, "Tab didn't reach the grid");
+        Assert.True(page.Offset.Y > 600, "the grid wasn't brought into view");
+    }
+
     // Nor the grid's own rows, when it has a height of its own.
     [AvaloniaFact]
     public void A_Selection_Doesnt_Scroll_The_Grids_Own_Rows()
