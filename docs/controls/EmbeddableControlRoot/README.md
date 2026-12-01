@@ -22,7 +22,7 @@ Each by `DynamicResource`:
 | `Background` | `ApplicationPageBackgroundThemeBrush` (`PhoneBackgroundColor`: black dark, white light) |
 | `Foreground` | `PhoneForegroundBrush` |
 | `FontFamily` | `PhoneFontFamilyNormal` (Selawik) |
-| `FontSize` | `ControlContentThemeFontSize` (12, the phone's control content): a page sets the body's 18.14, as the sample's do |
+| `FontSize` | `TextStyleLargeFontSize` (18.14, the phone's body text; Simple's 12 until the maintainer's review, 2026-11-30) |
 
 ## The template's parts
 

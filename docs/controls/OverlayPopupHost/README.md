@@ -21,7 +21,7 @@ Each brush and size by `DynamicResource`:
 |---|---|
 | `Foreground` | `PhoneForegroundBrush` |
 | `FontFamily` | `PhoneFontFamilyNormal` (Selawik) |
-| `FontSize` | `ControlContentThemeFontSize` (12, the phone's control content) |
+| `FontSize` | `TextStyleLargeFontSize` (18.14, the phone's body text; Simple's 12 until the maintainer's review, 2026-11-30) |
 | `FontWeight`, `FontStyle`, `Inline.TextDecorations` | Normal, Normal, none: a popup's text doesn't inherit them from what it opens from |
 
 ## The template's parts
@@ -30,7 +30,6 @@ A `LayoutTransformControl` (the popup's `Transform`) round `PART_VisualLayerMana
 
 ## Known gaps
 
-- **The size is the control content's, 12, as the window's is, not the body text's 18.14.** It keeps a popup's unstyled
-  text as it was under Simple (the preview's Flyout and PickerFlyout pictures are unchanged); a popup's own theme sets
-  its text. A Flyout's content takes this host's, as Wp81's Flyout README says.
+- **The size is the body text's, 18.14, as the window's is** (12, Simple's, until the maintainer's review of
+  2026-11-30 found a popup's text too small on the phone); a popup's own theme sets its text. A Flyout's content takes this host's, as Wp81's Flyout README says.
 - No motion of its own: a popup's motion is its theme's (Wp81's `PhonePopupHost`).
