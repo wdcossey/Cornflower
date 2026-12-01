@@ -30,6 +30,6 @@ text, it would still be 168 wide at the least (`CheckBoxAndRadioButtonMinWidthSi
 so `PlainCellCheckBox` (internal) gives it no `MinWidth`, at template priority, and DataGrid centres the box. A
 ControlTheme can't style its control's content, and a global style would be checked against every element. One tap on
 the box toggles it, in any row: `PlainCellCheckBox` starts the edit with the press that made the cell current, if it is
-on the `CheckBox`, where DataGrid would wait for a second tap ([DataGrid](../DataGrid/README.md#editing-on-a-phone)).
+on the `CheckBox` (a touch's at its tap, so a pan toggles nothing), where DataGrid would wait for a second tap ([DataGrid](../DataGrid/README.md#editing-on-a-phone)).
 
 Nothing in a cell holds a button inside a text box, so nothing raises the keyboard but an edit's own `TextBox` (#254).

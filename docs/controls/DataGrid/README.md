@@ -105,11 +105,14 @@ A check box column's box toggles at one tap (#298, the maintainer's decision). D
 on a cell that isn't current only selects its row and makes it current, and a press on the current cell starts its
 edit, where the column toggles the box if the press is on the `CheckBox`. So on a phone a row's box took two taps.
 `PlainCellCheckBox` (internal, the cell theme's) starts the edit with the press that made a check box cell current,
-when that press (a left button's, or a touch's) is on the box: the column's own rule then toggles it once, and the
-value reaches the item as the edit ends, as for any check box edit of DataGrid's (a tap on another row, Back, the focus
-leaving the grid). The edit's focus, which DataGrid gives the cell from code, doesn't move the page, as no keyboard
-comes up for a box: a tap on the box of a row half off the page leaves the page where it is. A tap beside the box in its cell, or on another cell of the row, keeps DataGrid's two steps, as does a
-right click, a press the app handled first, and a read-only column.
+when that press (a left button's, or a touch's or a pen's, with no modifier key) is on the box: a mouse's at once, as
+DataGrid's own, and a touch's or a pen's at its tap, so a finger that starts a pan on a box toggles nothing. The
+column's own rule then toggles it once, and the value reaches the item as the edit ends, as for any check box edit of
+DataGrid's (a tap on another row, Back, the focus leaving the grid). The edit's cell takes the focus if the grid
+didn't give it (a grid that is no tab stop), and that focus doesn't move the page, as no keyboard comes up for a box:
+a tap on the box of a row half off the page leaves the page where it is. A tap beside the box in its cell, or on
+another cell of the row, keeps DataGrid's two steps, as does a right click, a Ctrl or Shift click (a selection), a
+press the app handled first, and a read-only column.
 
 Back while the edit's `TextBox` has the focus is Wp81's keyboard pan's, as on any page: it takes the box's focus, and
 DataGrid commits a bound column's edit as the focus leaves the grid; a template column's, which DataGrid leaves open
