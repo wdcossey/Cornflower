@@ -40,6 +40,22 @@ jobs:
           name: test-results
           path: TestResults
 
+      # The five libraries' packages, from the build above (docs/RELEASING.md). Nothing is published: the check fails
+      # unless exactly the five packages and their symbols packages come out, each at Directory.Build.props' version,
+      # with its README, licence and SourceLink, and each Cornflower dependency at exactly that version.
+      - name: Pack
+        run: dotnet pack Cornflower.sln --no-build --configuration Release --output artifacts/packages
+
+      - name: Check the packages
+        run: dotnet run tools/pack/check-packages.cs -- artifacts/packages Directory.Build.props
+
+      # To try a package from a run: download the artifact and add its folder as a local NuGet source.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/packages
+          retention-days: 5
+
   # The Android sample, in a job of its own (ADR 0002): it needs the android workload, which the
   # main job doesn't. Build only; the device run is tools/android/run.ps1, on the maintainer's phone.
   android:
@@ -104,12 +120,16 @@ jobs:
         run: |
           dotnet build tools/breakage/run.cs
           dotnet build tools/guard/hash-reference.cs
+          dotnet build tools/pack/check-packages.cs
 
       - name: The breakage tool kills its strays, never itself
         run: dotnet run tools/breakage/run.cs -- --self-test
 
       - name: The guard's hash list, on a folder it makes, and its text form, on the cases the guard test shares
         run: dotnet run tools/guard/hash-reference.cs -- --self-test
+
+      - name: The package check, on fake packages it makes, good and broken one way at a time
+        run: dotnet run tools/pack/check-packages.cs -- --self-test
 
       - name: The motion scripts' self-test
         run: python3 -I tools/motion/selftest.py

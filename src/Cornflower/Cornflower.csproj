@@ -3,6 +3,7 @@
   <!-- Umbrella package: references Controls and the Windows Phone 8.1 theme. Contains no code of its own. -->
   <PropertyGroup>
     <PackageId>Cornflower</PackageId>
+    <Description>Windows Phone 8.1 for AvaloniaUI: Cornflower.Controls and the Windows Phone 8.1 theme, Cornflower.Themes.Wp81, in one package. Not affiliated with or endorsed by Microsoft or the AvaloniaUI team.</Description>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
 
