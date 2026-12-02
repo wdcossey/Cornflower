@@ -266,8 +266,14 @@ internal static class PhoneSuggestionList
             var open = _keyboard?.IsOpen == true;
             var went = _keyboardWasOpen && !open;
             _keyboardWasOpen = open;
+            // The focus taken from the dispatcher, not inside the keyboard's change, which Android raises inside its own
+            // insets animation callback: see PhoneKeyboardPan's OnKeyboardChanged (the Pixel, 2026-12-02).
             if (went && _top is not null && BoxWithFocus(_top) == _box)
-                LetGo(_box);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (_keyboard?.IsOpen != true && _top is not null && BoxWithFocus(_top) == _box)
+                        LetGo(_box);
+                }, DispatcherPriority.Normal);
             else
                 Place();
         }

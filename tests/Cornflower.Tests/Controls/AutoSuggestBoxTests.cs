@@ -175,12 +175,26 @@ public class AutoSuggestBoxTests
             State = state;
         }
 
+        /// <summary>
+        /// The pane's change is being raised: on Android that is inside the system's insets animation callback, where
+        /// hiding the keyboard (the focus leaving a box) kills the app (the Pixel, 2026-12-02).
+        /// </summary>
+        public bool InChange { get; private set; }
+
         private void Say(InputPaneState state, Rect at)
         {
             var start = OccludedRect;
             State = state;
             OccludedRect = at;
-            StateChanged?.Invoke(this, new InputPaneStateEventArgs(state, start, at));
+            InChange = true;
+            try
+            {
+                StateChanged?.Invoke(this, new InputPaneStateEventArgs(state, start, at));
+            }
+            finally
+            {
+                InChange = false;
+            }
             Dispatcher.UIThread.RunJobs();
         }
     }
@@ -656,11 +670,14 @@ public class AutoSuggestBoxTests
         using var stage = new Stage(atTop: true, keyboard: keyboard);
         keyboard.Show(Keyboard);
         stage.Open(3);
+        var lostInChange = false;
+        stage.Box.LostFocus += (_, _) => lostInChange |= keyboard.InChange;
 
         keyboard.Hide();
 
         Assert.False(stage.Box.IsDropDownOpen);
         Assert.False(stage.Box.IsKeyboardFocusWithin);
+        Assert.False(lostInChange, "the focus went inside the pane's change, where Android kills the app");
     }
 
     // The keyboard going down with the focus elsewhere leaves the box alone. The other box is kept out of the pan, which

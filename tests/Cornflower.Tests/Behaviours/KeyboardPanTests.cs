@@ -1063,10 +1063,15 @@ public class KeyboardPanTests
         page.Tap(box);
         page.KeyboardFake.Show(new Rect(0, 500, Keyboard.Width, 300));
         Assert.True(box.IsFocused, "a keyboard that changes leaves the focus");
+        var lostInChange = false;
+        box.LostFocus += (_, _) => lostInChange |= page.KeyboardFake.InChange;
 
         page.KeyboardFake.Hide();
 
         Assert.False(box.IsKeyboardFocusWithin);
+        // Not inside the pane's change: on Android that is the system's insets animation callback, and the keyboard
+        // hidden there kills the app as the nav bar's Back drives it down (the Pixel, 2026-12-02).
+        Assert.False(lostInChange, "the focus went inside the pane's change, where Android kills the app");
         Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
         Assert.False(page.Back().Handled, "the next Back is the page's");
     }

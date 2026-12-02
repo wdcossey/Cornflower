@@ -343,6 +343,11 @@ internal static class PhoneKeyboardPan
         /// box's: it asks for no keyboard, so the keyboard going as the focus comes to it is the last box's. The keyboard
         /// up again with the box a new client size found focused in its moment down still focused: that box's caret line
         /// brought into view first, as the new size would have had it.
+        /// <para>The focus is taken from the dispatcher, never inside the keyboard's change: on Android the change is
+        /// raised inside the system's own insets animation callback, and the keyboard hidden there (the focus leaving
+        /// the box hides it) cancels the animation Android's keyboard Back is about to drive, which then throws and
+        /// kills the app (the Pixel, 2026-12-02: Android's <c>ImeBackAnimationController</c>, "Can't change insets on
+        /// an animation that is cancelled", the nav bar's Back with the keyboard up).</para>
         /// </summary>
         private void OnKeyboardChanged()
         {
@@ -351,8 +356,12 @@ internal static class PhoneKeyboardPan
             _keyboardWasOpen = open;
             var owed = _intoViewOwed;
             _intoViewOwed = null;
-            if (went && BoxWithFocus(_top) is { IsReadOnly: false })
-                LetGo(_top);
+            if (went && BoxWithFocus(_top) is { IsReadOnly: false } focused)
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (_keyboard?.IsOpen != true && BoxWithFocus(_top) == focused)
+                        LetGo(_top);
+                }, DispatcherPriority.Normal);
             if (open && owed is not null && BoxWithFocus(_top) == owed && Mover() is { } mover && mover.IsVisualAncestorOf(owed))
                 IntoView(owed);
             Update(keyboardChanged: true);
