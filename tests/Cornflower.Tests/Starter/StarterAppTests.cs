@@ -254,8 +254,8 @@ public class StarterAppTests
         var accentBox = page.FindControl<ComboBox>("AccentBox")!;
 
         Assert.Equal("dark", Assert.IsType<ThemeOption>(themeBox.SelectedItem).Name);
-        Assert.Equal(20, accentBox.ItemCount);
-        Assert.Equal("cobalt", Assert.IsType<AccentOption>(accentBox.SelectedItem).DisplayName);
+        Assert.Equal(21, accentBox.ItemCount);
+        Assert.Equal("cornflower", Assert.IsType<AccentOption>(accentBox.SelectedItem).DisplayName);
         Assert.True(page.FindControl<ToggleSwitch>("AnimationsSwitch")!.IsChecked);
         Assert.True(page.FindControl<ToggleSwitch>("ConfirmSwitch")!.IsChecked);
 
@@ -264,7 +264,7 @@ public class StarterAppTests
         accent[!Border.BackgroundProperty] = new Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("PhoneAccentBrush");
         page.FindControl<StackPanel>("SettingsPanel")!.Children.Add(accent);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(Color.Parse("#FF3E65FF"), Assert.IsAssignableFrom<ISolidColorBrush>(accent.Background).Color);
+        Assert.Equal(Color.Parse("#FF6495ED"), Assert.IsAssignableFrom<ISolidColorBrush>(accent.Background).Color);
         accentBox.SelectedItem = ((IEnumerable<AccentOption>)accentBox.ItemsSource!).Single(a => a.Name == "Emerald");
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(Color.Parse("#FF008A00"), Assert.IsAssignableFrom<ISolidColorBrush>(accent.Background).Color);

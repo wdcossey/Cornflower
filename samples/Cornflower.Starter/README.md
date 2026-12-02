@@ -9,7 +9,7 @@ A small Windows Phone 8.1 style app, written the way an app developer would writ
   mode, to delete several, locking the Pivot until Back. Its menu opens *settings* and *about*.
 - **The task page** has a title, notes, a due date and a *done* box. *save* keeps the changes; Back leaves it as it
   was.
-- **The settings page** changes the theme (dark, light or the device's), the accent colour (the phone's twenty, in
+- **The settings page** changes the theme (dark, light or the device's), the accent colour (the app's own, cornflower blue, then the phone's twenty, in
   its full-screen picker), whether Cornflower animates, and whether deleting asks first. Each change takes effect at
   once and is kept for the next start.
 - **The about page** shows the app's version and links to Cornflower.
@@ -55,7 +55,8 @@ dotnet build samples/Cornflower.Starter.Android -t:Run
   goes for any control you subclass.
 - **The accent is one resource.** Every accent brush in Wp81Theme follows `SystemColorControlAccentColor` in
   `Application.Resources`, so setting it once changes the whole app, both themes, at once. The twenty named accents are
-  the theme's own `CornflowerAccent<Name>Color` resources.
+  the theme's own `CornflowerAccent<Name>Color` resources; the app's own, `Accents.Own`, is cornflower blue, the
+  default here, where the phone's is Cobalt. Make it your brand's colour.
 - **The theme is the app's `RequestedThemeVariant`**: `Default` follows the device.
 - **Motion** is `CornflowerConfig`: `Animated` off makes every Cornflower motion jump to its end.
 - **Back** is the platform's back request (`TopLevel.BackRequested`). The `PageNavigationHost` pops a page; a page can

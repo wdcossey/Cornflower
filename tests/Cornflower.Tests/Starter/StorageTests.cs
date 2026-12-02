@@ -21,7 +21,7 @@ public sealed class StorageTests : IDisposable
 
         var settings = storage.LoadSettings();
         Assert.Equal(ThemeChoice.Dark, settings.Theme);
-        Assert.Equal("Cobalt", settings.Accent);
+        Assert.Equal("Cornflower", settings.Accent);
         Assert.True(settings.Animations);
         Assert.True(settings.ConfirmDelete);
         Assert.Empty(storage.LoadTasks());
@@ -66,7 +66,7 @@ public sealed class StorageTests : IDisposable
         File.WriteAllText(Path.Combine(_folder, Storage.TasksFile), "[{");
 
         var storage = new Storage(_folder);
-        Assert.Equal("Cobalt", storage.LoadSettings().Accent);
+        Assert.Equal("Cornflower", storage.LoadSettings().Accent);
         Assert.Empty(storage.LoadTasks());
     }
 
@@ -80,7 +80,7 @@ public sealed class StorageTests : IDisposable
         var storage = new Storage(_folder);
         var settings = storage.LoadSettings();
         Assert.Equal(ThemeChoice.Dark, settings.Theme);
-        Assert.Equal("Cobalt", settings.Accent);
+        Assert.Equal("Cornflower", settings.Accent);
         var task = Assert.Single(storage.LoadTasks());
         Assert.Equal("", task.Title);
         Assert.Equal("", task.Notes);

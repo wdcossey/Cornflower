@@ -195,7 +195,7 @@ public class ViewModelTests
         var app = Application.Current!;
         var model = new SettingsViewModel(scope.Services, app);
         Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
-        Assert.Equal(Accents.ColorOf(app, "Cobalt"), app.Resources[Accents.AccentKey]);
+        Assert.Equal(Color.Parse("#FF6495ED"), app.Resources[Accents.AccentKey]);
 
         model.SelectedTheme = model.Themes.Single(t => t.Choice == ThemeChoice.Light);
         Assert.Equal(ThemeVariant.Light, app.RequestedThemeVariant);
@@ -218,16 +218,18 @@ public class ViewModelTests
     }
 
     [AvaloniaFact]
-    public void The_Accents_Are_The_Phones_Twenty_In_Its_Order_With_The_Themes_Colours()
+    public void The_Accents_Are_The_Apps_Own_Then_The_Phones_Twenty_In_Its_Order_With_The_Themes_Colours()
     {
         using var scope = new StarterScope();
         var model = new SettingsViewModel(scope.Services, Application.Current!);
 
-        Assert.Equal(20, model.Accents.Count);
-        Assert.Equal("lime", model.Accents[0].DisplayName);
-        Assert.Equal("taupe", model.Accents[19].DisplayName);
+        Assert.Equal(21, model.Accents.Count);
+        Assert.Equal("cornflower", model.Accents[0].DisplayName);
+        Assert.Equal(Color.Parse("#FF6495ED"), model.Accents[0].Color);
+        Assert.Equal("lime", model.Accents[1].DisplayName);
+        Assert.Equal("taupe", model.Accents[20].DisplayName);
         Assert.Equal(Color.Parse("#FF3E65FF"), model.Accents.Single(a => a.Name == "Cobalt").Color);
-        Assert.Equal("Cobalt", model.SelectedAccent.Name);
+        Assert.Equal("Cornflower", model.SelectedAccent.Name);
         Assert.DoesNotContain(model.Accents, a => a.Color == Colors.Transparent);
     }
 
@@ -245,21 +247,21 @@ public class ViewModelTests
         model.Reset();
 
         Assert.Equal(ThemeVariant.Dark, app.RequestedThemeVariant);
-        Assert.Equal(Accents.ColorOf(app, "Cobalt"), app.Resources[Accents.AccentKey]);
+        Assert.Equal(Color.Parse("#FF6495ED"), app.Resources[Accents.AccentKey]);
         Assert.True(CornflowerConfig.Animated);
-        Assert.Equal("Cobalt", scope.Services.Storage.LoadSettings().Accent);
+        Assert.Equal("Cornflower", scope.Services.Storage.LoadSettings().Accent);
         // Every binding reads its value again.
         Assert.Equal([""], changed);
     }
 
     [AvaloniaFact]
-    public void An_Accent_The_Theme_Doesnt_Have_Is_Cobalt()
+    public void An_Accent_The_App_Doesnt_Have_Is_Its_Own()
     {
         using var scope = new StarterScope(new AppSettings { Accent = "Chartreuse" });
         var app = Application.Current!;
 
-        Assert.Equal(Accents.ColorOf(app, "Cobalt"), app.Resources[Accents.AccentKey]);
-        Assert.Equal("Cobalt", new SettingsViewModel(scope.Services, app).SelectedAccent.Name);
+        Assert.Equal(Color.Parse("#FF6495ED"), app.Resources[Accents.AccentKey]);
+        Assert.Equal("Cornflower", new SettingsViewModel(scope.Services, app).SelectedAccent.Name);
     }
 
     [Fact]

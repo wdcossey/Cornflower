@@ -7,7 +7,7 @@
                x:DataType="vm:SettingsViewModel">
   <!--
     The app's settings. Each takes effect at once and is kept for next time. The theme's ComboBox, of three, opens in
-    place; the accent's, of twenty, opens the phone's full-screen list, its title the placeholder in capitals.
+    place; the accent's, of twenty-one (the app's own and the phone's twenty), opens the phone's full-screen list, its title the placeholder in capitals.
   -->
   <Grid RowDefinitions="Auto,*">
     <v:PageHeader Title="settings" />
