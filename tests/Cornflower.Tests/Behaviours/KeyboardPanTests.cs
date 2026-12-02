@@ -232,11 +232,12 @@ public class KeyboardPanTests
         Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
     }
 
-    // #232's review: the insets showing the keyboard down with no word from the pane (a moment of a rotation's, maybe)
-    // don't take the box's focus or bring the page down; only the pane's own change does (#197).
+    // #232's review: the insets showing the keyboard down with no word from the pane (a moment of a rotation's: about
+    // 130 ms on the Pixel, 2026-12-02) don't take the box's focus or bring the page down for that moment.
     [AvaloniaFact]
-    public void The_Insets_Alone_Showing_The_Keyboard_Down_Take_Nothing()
+    public void The_Insets_Alone_Showing_The_Keyboard_Down_Take_Nothing_For_A_Moment()
     {
+        using var clock = new TestClock();
         using var page = new Page(tops: 600);
         var box = page.Boxes[0];
         page.Tap(box);
@@ -244,9 +245,139 @@ public class KeyboardPanTests
 
         page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
         Dispatcher.UIThread.RunJobs();
+        clock.At(PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds - 1);
+        Dispatcher.UIThread.RunJobs();
 
         Assert.True(box.IsFocused);
         Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window));
+
+        // Up again in that moment: nothing is told down after it either.
+        page.KeyboardFake.InsetsBeforeState(Keyboard);
+        Dispatcher.UIThread.RunJobs();
+        clock.At(2 * PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(box.IsFocused);
+        Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window));
+    }
+
+    // #232's third point, on the Pixel (2026-12-02): an app sent Home with the keyboard up comes back with it down and
+    // no word from the pane, the insets alone saying so; the page stayed moved and the box kept the focus. Still down
+    // PaneKeyboard.DownAfter later, it is the keyboard gone: the focus goes, as with the keyboard's own going (#197),
+    // and the page comes back.
+    [AvaloniaFact]
+    public void The_Keyboard_Still_Down_After_A_Moment_With_No_Word_From_The_Pane_Takes_The_Focus_And_Brings_The_Page_Back()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        var rest = page.InWindow(box).Y;
+        page.Tap(box);
+        Assert.True(PhoneKeyboardPan.ShiftOf(page.Window) > 0);
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+        clock.At(PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.False(box.IsFocused);
+        Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
+        Assert.Equal(rest, page.InWindow(box).Y, 0.01);
+    }
+
+    // A rotation that keeps the keyboard down longer has the whole of PaneKeyboard.DownAfter from its new size (the
+    // review of #309): the focus stays until DownAfter after the size, not after the first read down.
+    [AvaloniaFact]
+    public void A_New_Size_While_The_Keyboard_Is_Down_Counts_The_Moment_Afresh()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var after = PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds;
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+        clock.At(after - 200);
+        page.Window.Width = 500;
+        Dispatcher.UIThread.RunJobs();
+        clock.At(2 * after - 201);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsFocused);
+
+        clock.At(2 * after - 200);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(box.IsFocused);
+    }
+
+    // A window that closes while its keyboard is read down lets the read again go (the review of #309): nothing comes
+    // to the closed window's pan.
+    [AvaloniaFact]
+    public void A_Window_Closed_With_The_Keyboard_Read_Down_Leaves_Nothing_Pending()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        page.Tap(page.Boxes[0]);
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(clock.Pending > 0, "no read again is pending");
+
+        page.Window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(0, clock.Pending);
+    }
+
+    // #232 on the Pixel (2026-12-02): Android takes the keyboard down for a moment across a rotation, and the new size
+    // comes in that moment, so the page laid out anew found no keyboard; the keyboard back up, the page moved for the
+    // caret, and the page's ScrollViewer kept the box cut off below its landscape view. The box's caret line is brought
+    // into the ScrollViewer's view as the keyboard comes back, then the page moves for what is left.
+    [AvaloniaFact]
+    public void A_Rotation_In_The_Keyboards_Moment_Down_Scrolls_The_Box_Back_Into_View_As_It_Comes_Back()
+    {
+        using var clock = new TestClock();
+        ScrollViewer? scroll = null;
+        using var page = new Page(wrap: c => scroll = new ScrollViewer { Content = c }, tops: 500);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var landscape = new Rect(0, 200, 800, 250);
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        page.Window.Width = 800;
+        page.Window.Height = 450;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, scroll!.Offset.Y);
+        page.KeyboardFake.InsetsBeforeState(landscape);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(scroll.Offset.Y > 0, "the ScrollViewer didn't scroll");
+        Assert.Equal(scroll.Viewport.Height, CaretBottomIn(box, scroll), 1 / 2.4);
+        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+        clock.At(2 * PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsFocused);
+    }
+
+    // The keyboard back up over the rect it covered before its moment down (a rotation that leaves it where it was) is
+    // told too: the page, laid out anew in that moment with no keyboard, came down, and goes up again.
+    [AvaloniaFact]
+    public void The_Keyboard_Back_Over_The_Same_Rect_After_A_Moment_Down_Moves_The_Page_Again()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var shift = PhoneKeyboardPan.ShiftOf(page.Window);
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        page.Window.Width = 500;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
+        page.KeyboardFake.InsetsBeforeState(Keyboard);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
+        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
     }
 
     // #232: a rotation with the keyboard up. The window's new size is read as a change of the keyboard's, as Android's
@@ -932,10 +1063,15 @@ public class KeyboardPanTests
         page.Tap(box);
         page.KeyboardFake.Show(new Rect(0, 500, Keyboard.Width, 300));
         Assert.True(box.IsFocused, "a keyboard that changes leaves the focus");
+        var lostInChange = false;
+        box.LostFocus += (_, _) => lostInChange |= page.KeyboardFake.InChange;
 
         page.KeyboardFake.Hide();
 
         Assert.False(box.IsKeyboardFocusWithin);
+        // Not inside the pane's change: on Android that is the system's insets animation callback, and the keyboard
+        // hidden there kills the app as the nav bar's Back drives it down (the Pixel, 2026-12-02).
+        Assert.False(lostInChange, "the focus went inside the pane's change, where Android kills the app");
         Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
         Assert.False(page.Back().Handled, "the next Back is the page's");
     }

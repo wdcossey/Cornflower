@@ -168,11 +168,28 @@ internal static class PhoneKeyboardPan
         private TimeSpan _length;
         private bool _up;
         private bool _resizePosted;
+        private bool _closed;
+
+        /// <summary>
+        /// The box a new client size found focused with the keyboard down for a moment (Android takes it down across a
+        /// rotation): its caret's line is brought into view as the keyboard comes back (<see cref="IntoView"/>).
+        /// </summary>
+        private TextBox? _intoViewOwed;
 
         public Pan(TopLevel top)
         {
             _top = top;
             _top.PropertyChanged += OnTopChanged;
+            // A window closed lets its keyboard go, so nothing it has pending (a read again, PaneKeyboard.DownAfter
+            // after a read found it down) comes to a pan whose window has gone.
+            if (top is WindowBase window)
+                window.Closed += (_, _) =>
+                {
+                    _closed = true;
+                    _keyboard?.Dispose();
+                    _keyboard = null;
+                    _intoViewOwed = null;
+                };
         }
 
         /// <summary>Where the page is going: how far up it is once the slide ends.</summary>
@@ -194,7 +211,10 @@ internal static class PhoneKeyboardPan
         /// the keyboard's new rect (Android raises them as they come, before or after the size) changes nothing the
         /// keyboard tells, and the page would stay moved for the box where the old size had it (#232). With the keyboard
         /// up, the box's caret line a ScrollViewer's new view cuts off is scrolled back into it first
-        /// (<see cref="IntoView"/>).
+        /// (<see cref="IntoView"/>). With the keyboard down for a moment, as Android takes it down across a rotation
+        /// (the Pixel, 2026-12-02: about 130 ms, the size coming in that moment), but last told up, that is owed to the
+        /// box, and done as the keyboard comes back (<see cref="OnKeyboardChanged"/>): the page's ScrollViewer kept the
+        /// box cut off below its landscape view, the page moved for its caret.
         /// </summary>
         private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -204,8 +224,13 @@ internal static class PhoneKeyboardPan
             Dispatcher.UIThread.Post(() =>
             {
                 _resizePosted = false;
-                if (_keyboard is { IsOpen: true } && BoxWithFocus(_top) is { } box && Mover() is { } mover && mover.IsVisualAncestorOf(box))
-                    IntoView(box);
+                if (BoxWithFocus(_top) is { } box && Mover() is { } mover && mover.IsVisualAncestorOf(box))
+                {
+                    if (_keyboard is { IsOpen: true })
+                        IntoView(box);
+                    else if (_keyboardWasOpen)
+                        _intoViewOwed = box;
+                }
                 Update(keyboardChanged: true);
             }, DispatcherPriority.Normal);
         }
@@ -216,8 +241,12 @@ internal static class PhoneKeyboardPan
         /// </param>
         public void Update(bool keyboardChanged)
         {
-            // Asked for again until the window has one (an input pane not there yet at the first focus).
-            if (_keyboard is null && (_keyboard = PhoneSuggestionList.KeyboardOf(_top)) is not null)
+            // A box that no longer has the focus is owed nothing.
+            if (_intoViewOwed is not null && BoxWithFocus(_top) != _intoViewOwed)
+                _intoViewOwed = null;
+            // Asked for again until the window has one (an input pane not there yet at the first focus); none once the
+            // window has closed.
+            if (_keyboard is null && !_closed && (_keyboard = PhoneSuggestionList.KeyboardOf(_top)) is not null)
             {
                 _keyboardWasOpen = _keyboard.IsOpen;
                 _keyboard.Changed += (_, _) => OnKeyboardChanged();
@@ -311,15 +340,30 @@ internal static class PhoneKeyboardPan
 
         /// <summary>
         /// The keyboard going down while a box of ours has the focus takes it, as the phone's Back does. Not a read-only
-        /// box's: it asks for no keyboard, so the keyboard going as the focus comes to it is the last box's.
+        /// box's: it asks for no keyboard, so the keyboard going as the focus comes to it is the last box's. The keyboard
+        /// up again with the box a new client size found focused in its moment down still focused: that box's caret line
+        /// brought into view first, as the new size would have had it.
+        /// <para>The focus is taken from the dispatcher, never inside the keyboard's change: on Android the change is
+        /// raised inside the system's own insets animation callback, and the keyboard hidden there (the focus leaving
+        /// the box hides it) cancels the animation Android's keyboard Back is about to drive, which then throws and
+        /// kills the app (the Pixel, 2026-12-02: Android's <c>ImeBackAnimationController</c>, "Can't change insets on
+        /// an animation that is cancelled", the nav bar's Back with the keyboard up).</para>
         /// </summary>
         private void OnKeyboardChanged()
         {
             var open = _keyboard?.IsOpen == true;
             var went = _keyboardWasOpen && !open;
             _keyboardWasOpen = open;
-            if (went && BoxWithFocus(_top) is { IsReadOnly: false })
-                LetGo(_top);
+            var owed = _intoViewOwed;
+            _intoViewOwed = null;
+            if (went && BoxWithFocus(_top) is { IsReadOnly: false } focused)
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (_keyboard?.IsOpen != true && BoxWithFocus(_top) == focused)
+                        LetGo(_top);
+                }, DispatcherPriority.Normal);
+            if (open && owed is not null && BoxWithFocus(_top) == owed && Mover() is { } mover && mover.IsVisualAncestorOf(owed))
+                IntoView(owed);
             Update(keyboardChanged: true);
         }
 
@@ -411,7 +455,8 @@ internal static class PhoneKeyboardPan
         /// keyboard up leaves a box that was in view below a shorter view, the focus staying where it was so that
         /// nothing else brings it back (#232: on the Pixel the page went up its 290 for the caret, and the box stayed
         /// cut off below the view). Only on a new client size, the one change that makes a view cut off a box the
-        /// keyboard was up for: a keyboard's change or the focus's scrolls nothing, so a page the user scrolled stays;
+        /// keyboard was up for (or as the keyboard comes back from a moment down that the size came in): a keyboard's
+        /// change or the focus's scrolls nothing otherwise, so a page the user scrolled stays;
         /// and a line in view scrolls nothing (#200's and #205's reads: a box in view moves with the page, the scroll
         /// stays). Each presenter's offset is set here, down alone (a view a new size makes shorter is cut short at its
         /// foot), from the innermost out, laid out after each change so the next reads the box where it now is. Not

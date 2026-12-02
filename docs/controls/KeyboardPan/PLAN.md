@@ -105,8 +105,13 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   panned afresh for the boxes where the window now lays them out, and the list hung again. A re-read **slides** as any
   other change of the keyboard does (`KeyboardPanSlide`), from where the page is: Android animates the keyboard's own
   change of height, and a rotation lays the whole window out anew, so a jump would be the one motion here that doesn't
-  follow the keyboard. A keyboard the read finds down is not reported: only the pane's own change takes the keyboard
-  as gone, and the focus with it, as a rotation's insets might show it hidden for a moment. The same read places the
+  follow the keyboard. A keyboard the read finds down is not reported at once, as Android takes it down for a moment
+  across a rotation (the Pixel, 2026-12-02: about 130 ms, no state change either way). It is read again
+  `PaneKeyboard.DownAfter` (1 s) later, on `CornflowerClock` (counted afresh from a new client size that comes while
+  it is down, so a slow rotation has the whole second from its own size), and reported then if it is still down, so the focus
+  goes and the page comes back: an app sent Home with the keyboard up comes back with it down and no state change at
+  all (#232's third point; the page stayed moved and the box kept the focus). A keyboard found up again after such a
+  read is reported even over the rect it covered before, as the moment it was down has been read by the pan. The same read places the
   list again when the insets come before the pane's change: the list placed as the insets changed read the old state,
   and the read, ahead of the frame, finds the new one. A list that placement closed for want of room (a rotation read
   against the old keyboard) stays closed: that was so before, and is unchecked on a device.
@@ -125,7 +130,12 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   or the focus's change scrolls nothing, so a page the user scrolled stays where they put it, and a line in view
   scrolls nothing, so #200's and #205's reads (a box in view moves with the page, the scroll stays) hold. The offsets
   are set by the pan, not through Avalonia's `BringIntoView`, which the first ScrollViewer that scrolls takes (an
-  outer one would stay) and which a Hub turns into a move to the box's section.
+  outer one would stay) and which a Hub turns into a move to the box's section. The Pixel's diagnostic run
+  (2026-12-02) showed why that wasn't enough on the phone: Android takes the keyboard down for a moment across the
+  rotation, the new size comes in that moment, and the pan, finding no keyboard, scrolled nothing; the keyboard back,
+  it moved the page 288.66 for the caret, and the box stayed below the view (caret 458.57 in it, the view 383.24). So
+  a new size that finds the keyboard down while it was last told up leaves the scroll owed to the focused box, and it
+  is done as the keyboard comes back, if that box still has the focus.
 - **The slide** runs on `CornflowerClock`'s frames, so tests step it. `CornflowerConfig.KeyboardPanSlide` (300 ms)
   is the time up, two thirds of it down; 0 or less, or `CornflowerConfig.Animated` off, and the page jumps. It is a
   time of its own: `MotionSpeed` and the areas' speeds don't scale it. Where the page goes (`ShiftOf`) is worked out
@@ -191,11 +201,18 @@ numbers are #150's and #200's, its motion #205's.
   caret's line into it, and the page moves for the rest, the line at the landscape keyboard's top: the insets first,
   or the size first (#232). The caret's line of a box taller than the view, not the box's top, is brought in; each
   ScrollViewer that cuts the line off scrolls, an outer one too; a keyboard's change leaves a page the user scrolled.
+  The size coming in the keyboard's moment down (Android's), the line is brought into view as the keyboard comes
+  back; the keyboard back over the rect it covered before moves the page again.
+- The insets alone showing the keyboard down take nothing for a moment, nor after it if the keyboard comes back in
+  it; still down `PaneKeyboard.DownAfter` later (Home and back), the focus goes and the page comes back (#232). A new
+  size while it is down counts the second afresh; a window closed meanwhile leaves nothing pending.
 - A box in an overlay popup moves nothing. (A popup that is a window of its own the headless platform never makes,
   so that guard has no test.)
 - A keyboard over none of the window (Windows' touch keyboard beside it) moves nothing.
 - Under Simple alone nothing moves.
-- The keyboard going down takes the focus from a TextBox or PasswordBox, and the next Back is the page's; a keyboard
+- The keyboard going down takes the focus from a TextBox or PasswordBox, not inside the pane's change (the Pixel,
+  2026-12-02: Android raises it inside its insets animation callback, and the keyboard hidden there cancels the
+  animation its keyboard Back drives, which throws and kills the app), and the next Back is the page's; a keyboard
   that changes while up takes nothing, nor does its going with the focus elsewhere, on a read-only box (which has no
   keyboard) or on a box not ours. A Back with a box focused takes the focus and is taken; one under an open popup
   leaves Back to the popup. In a ContentDialog either takes the focus, the dialog staying, and the next Back closes
