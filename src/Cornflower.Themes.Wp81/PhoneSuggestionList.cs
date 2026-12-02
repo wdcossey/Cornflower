@@ -379,22 +379,42 @@ internal static class PhoneSuggestionList
     /// the insets. On either, the pane is read again, once, after whatever else is being raised with it: Avalonia raises
     /// <c>SafeAreaChanged</c> before it sets the pane's new <see cref="IInputPane.State"/> in the same call. The read is
     /// at <see cref="DispatcherPriority.Normal"/>, ahead of the next frame; if the keyboard is found up, or up and
-    /// covering another rect, than was last told, <see cref="Changed"/> is raised (a keyboard found down is left to the
-    /// pane's own change), so the list is hung and the page panned for the keyboard
+    /// covering another rect, than was last told, <see cref="Changed"/> is raised (a keyboard found down is told only if
+    /// it stays down, below), so the list is hung and the page panned for the keyboard
     /// as it is. A new client size has already been laid out by then (<c>TopLevel.HandleResized</c> runs a layout pass
     /// as it sets it), so the boxes are read where the new size puts them.</para>
     /// <para>The same read places the list right when the insets come before the pane's change (#232's second point):
     /// the list, placed as the insets changed, read the pane's old state then; the read finds the new one, ahead of the
     /// frame, and the list is placed again.</para>
+    /// <para><b>Down with no word from the pane.</b> A read that finds the keyboard down while it was last told up is
+    /// not told at once: Android takes the keyboard down for a moment across a rotation (the Pixel, 2026-12-02: the
+    /// pane closed about 130 ms, then up again, with no state change either way), and the focus would go with it. It
+    /// is read again <see cref="DownAfter"/> later, on <see cref="CornflowerClock"/>, and told then if the keyboard is
+    /// still down: an app sent to the background with the keyboard up comes back with it down and no state change at
+    /// all (#232's third point: the page stayed moved and the box kept the focus). A keyboard found up again after such
+    /// a read is told even where it covers what it did before, as the moment it was down has been read by others
+    /// (the page's pan, laid out anew for a rotation in that moment, put the page down).</para>
     /// </remarks>
     internal sealed class PaneKeyboard : IPhoneKeyboard
     {
+        /// <summary>
+        /// How long a keyboard read down with no word from the pane must stay down to be told down: far past a
+        /// rotation's moment down (about 130 ms on the Pixel 8, 2026-12-02), as one told down takes the box's focus.
+        /// </summary>
+        internal static readonly TimeSpan DownAfter = TimeSpan.FromSeconds(1);
+
         private readonly IPlatformPane _pane;
         private readonly IDisposable _clientSize;
         private Rect _end;
         private (bool Open, Rect Occluded) _told;
         private bool _readPosted;
         private bool _disposed;
+
+        /// <summary>A read has found the keyboard down since it was last told up; the next read up tells it.</summary>
+        private bool _readDown;
+
+        /// <summary>The read again, <see cref="DownAfter"/> after a read found the keyboard down.</summary>
+        private IDisposable? _downCheck;
 
         /// <summary>The pane has had a rect of its own since its last change: an empty one is then what it covers.</summary>
         private bool _paneHasOne;
@@ -425,6 +445,7 @@ internal static class PhoneSuggestionList
         public void Dispose()
         {
             _disposed = true;
+            StopDownCheck();
             _pane.StateChanged -= OnStateChanged;
             _pane.InsetsChanged -= OnInsetsChanged;
             _clientSize.Dispose();
@@ -434,6 +455,7 @@ internal static class PhoneSuggestionList
         {
             _end = e.NewState == InputPaneState.Open ? e.EndRect : default;
             _paneHasOne = false;
+            StopDownCheck();
             _told = Now;
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -452,8 +474,8 @@ internal static class PhoneSuggestionList
         /// The pane as it is now, told if it differs from what was last told. Up, its own rect stands for the end rect
         /// (a rotation's or a grown keyboard's makes that stale) once it has had one, an empty one then included (a
         /// keyboard turned floating covers nothing); before that, an empty one is the pane not caught up with its own
-        /// change yet, and the end rect stands. Down is not told: only the pane's own change takes the keyboard as gone
-        /// (and the focus with it), as Android can report the keyboard hidden for a moment in a rotation's insets.
+        /// change yet, and the end rect stands. Down is not told at once, as Android can report the keyboard hidden for
+        /// a moment in a rotation's insets: it is read again <see cref="DownAfter"/> later (<see cref="ReadDownAgain"/>).
         /// </summary>
         private void Read()
         {
@@ -463,6 +485,11 @@ internal static class PhoneSuggestionList
             if (!IsOpen)
             {
                 _paneHasOne = false;
+                if (_told.Open)
+                {
+                    _readDown = true;
+                    _downCheck ??= CornflowerClock.Schedule(ReadDownAgain, DownAfter);
+                }
                 return;
             }
             var covered = _pane.OccludedRect;
@@ -471,11 +498,31 @@ internal static class PhoneSuggestionList
                 _end = covered;
                 _paneHasOne = true;
             }
+            var wasDown = _readDown;
+            StopDownCheck();
             var now = Now;
-            if (now == _told)
+            if (now == _told && !wasDown)
                 return;
             _told = now;
             Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>The keyboard read down, still down <see cref="DownAfter"/> later with no word from the pane: told down.</summary>
+        private void ReadDownAgain()
+        {
+            _downCheck = null;
+            if (_disposed || IsOpen || !_told.Open)
+                return;
+            _readDown = false;
+            _told = Now;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void StopDownCheck()
+        {
+            _downCheck?.Dispose();
+            _downCheck = null;
+            _readDown = false;
         }
     }
 

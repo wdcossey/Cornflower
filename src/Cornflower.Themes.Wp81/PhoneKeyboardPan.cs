@@ -169,6 +169,12 @@ internal static class PhoneKeyboardPan
         private bool _up;
         private bool _resizePosted;
 
+        /// <summary>
+        /// The box a new client size found focused with the keyboard down for a moment (Android takes it down across a
+        /// rotation): its caret's line is brought into view as the keyboard comes back (<see cref="IntoView"/>).
+        /// </summary>
+        private TextBox? _intoViewOwed;
+
         public Pan(TopLevel top)
         {
             _top = top;
@@ -194,7 +200,10 @@ internal static class PhoneKeyboardPan
         /// the keyboard's new rect (Android raises them as they come, before or after the size) changes nothing the
         /// keyboard tells, and the page would stay moved for the box where the old size had it (#232). With the keyboard
         /// up, the box's caret line a ScrollViewer's new view cuts off is scrolled back into it first
-        /// (<see cref="IntoView"/>).
+        /// (<see cref="IntoView"/>). With the keyboard down for a moment, as Android takes it down across a rotation
+        /// (the Pixel, 2026-12-02: about 130 ms, the size coming in that moment), but last told up, that is owed to the
+        /// box, and done as the keyboard comes back (<see cref="OnKeyboardChanged"/>): the page's ScrollViewer kept the
+        /// box cut off below its landscape view, the page moved for its caret.
         /// </summary>
         private void OnTopChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
         {
@@ -204,8 +213,13 @@ internal static class PhoneKeyboardPan
             Dispatcher.UIThread.Post(() =>
             {
                 _resizePosted = false;
-                if (_keyboard is { IsOpen: true } && BoxWithFocus(_top) is { } box && Mover() is { } mover && mover.IsVisualAncestorOf(box))
-                    IntoView(box);
+                if (BoxWithFocus(_top) is { } box && Mover() is { } mover && mover.IsVisualAncestorOf(box))
+                {
+                    if (_keyboard is { IsOpen: true })
+                        IntoView(box);
+                    else if (_keyboardWasOpen)
+                        _intoViewOwed = box;
+                }
                 Update(keyboardChanged: true);
             }, DispatcherPriority.Normal);
         }
@@ -311,15 +325,21 @@ internal static class PhoneKeyboardPan
 
         /// <summary>
         /// The keyboard going down while a box of ours has the focus takes it, as the phone's Back does. Not a read-only
-        /// box's: it asks for no keyboard, so the keyboard going as the focus comes to it is the last box's.
+        /// box's: it asks for no keyboard, so the keyboard going as the focus comes to it is the last box's. The keyboard
+        /// up again with the box a new client size found focused in its moment down still focused: that box's caret line
+        /// brought into view first, as the new size would have had it.
         /// </summary>
         private void OnKeyboardChanged()
         {
             var open = _keyboard?.IsOpen == true;
             var went = _keyboardWasOpen && !open;
             _keyboardWasOpen = open;
+            var owed = _intoViewOwed;
+            _intoViewOwed = null;
             if (went && BoxWithFocus(_top) is { IsReadOnly: false })
                 LetGo(_top);
+            if (open && owed is not null && BoxWithFocus(_top) == owed && Mover() is { } mover && mover.IsVisualAncestorOf(owed))
+                IntoView(owed);
             Update(keyboardChanged: true);
         }
 
@@ -411,7 +431,8 @@ internal static class PhoneKeyboardPan
         /// keyboard up leaves a box that was in view below a shorter view, the focus staying where it was so that
         /// nothing else brings it back (#232: on the Pixel the page went up its 290 for the caret, and the box stayed
         /// cut off below the view). Only on a new client size, the one change that makes a view cut off a box the
-        /// keyboard was up for: a keyboard's change or the focus's scrolls nothing, so a page the user scrolled stays;
+        /// keyboard was up for (or as the keyboard comes back from a moment down that the size came in): a keyboard's
+        /// change or the focus's scrolls nothing otherwise, so a page the user scrolled stays;
         /// and a line in view scrolls nothing (#200's and #205's reads: a box in view moves with the page, the scroll
         /// stays). Each presenter's offset is set here, down alone (a view a new size makes shorter is cut short at its
         /// foot), from the innermost out, laid out after each change so the next reads the box where it now is. Not
