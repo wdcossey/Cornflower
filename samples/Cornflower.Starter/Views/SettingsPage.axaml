@@ -1,0 +1,46 @@
+<v:StarterPage xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:cf="using:Cornflower.Controls"
+               xmlns:v="using:Cornflower.Starter.Views"
+               xmlns:vm="using:Cornflower.Starter.ViewModels"
+               x:Class="Cornflower.Starter.Views.SettingsPage"
+               x:DataType="vm:SettingsViewModel">
+  <!--
+    The app's settings. Each takes effect at once and is kept for next time. The theme's ComboBox, of three, opens in
+    place; the accent's, of twenty, opens the phone's full-screen list, its title the placeholder in capitals.
+  -->
+  <Grid RowDefinitions="Auto,*">
+    <v:PageHeader Title="settings" />
+    <ScrollViewer Grid.Row="1">
+      <StackPanel x:Name="SettingsPanel" Margin="19,9.5,19,24">
+        <ComboBox x:Name="ThemeBox" cf:ControlHeader.Header="theme" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ThemeOption">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <ComboBox x:Name="AccentBox" cf:ControlHeader.Header="accent colour" PlaceholderText="choose an accent colour"
+                  HorizontalAlignment="Stretch" ItemsSource="{Binding Accents}" SelectedItem="{Binding SelectedAccent}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AccentOption">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <Border Width="28" Height="28" Background="{Binding Swatch}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <ToggleSwitch x:Name="AnimationsSwitch" cf:ControlHeader.Header="animations" IsChecked="{Binding Animations}" />
+        <ToggleSwitch x:Name="ConfirmSwitch" cf:ControlHeader.Header="ask before deleting" IsChecked="{Binding ConfirmDelete}" />
+
+        <TextBlock Margin="0,12,0,9.5" TextWrapping="Wrap" Theme="{DynamicResource ControlContextualInfoTextBlockStyle}"
+                   Text="changes take effect at once, and are kept for the next time the app starts." />
+        <Button x:Name="ResetButton" Content="reset to defaults" Command="{Binding Reset}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</v:StarterPage>

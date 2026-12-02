@@ -1,0 +1,83 @@
+using Cornflower.Starter.Models;
+using Cornflower.Starter.Services;
+
+namespace Cornflower.Tests.Starter;
+
+/// <summary>The starter's storage: what it saves comes back, and a missing or bad file gives the defaults.</summary>
+public sealed class StorageTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "cornflower-storage-" + Guid.NewGuid().ToString("N"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+            Directory.Delete(_folder, recursive: true);
+    }
+
+    [Fact]
+    public void With_No_Files_It_Gives_The_Defaults()
+    {
+        var storage = new Storage(_folder);
+
+        var settings = storage.LoadSettings();
+        Assert.Equal(ThemeChoice.Dark, settings.Theme);
+        Assert.Equal("Cobalt", settings.Accent);
+        Assert.True(settings.Animations);
+        Assert.True(settings.ConfirmDelete);
+        Assert.Empty(storage.LoadTasks());
+    }
+
+    [Fact]
+    public void Settings_Come_Back_As_Saved_With_The_Theme_By_Name()
+    {
+        var storage = new Storage(_folder);
+        storage.SaveSettings(new AppSettings { Theme = ThemeChoice.Light, Accent = "Magenta", Animations = false, ConfirmDelete = false });
+
+        var settings = new Storage(_folder).LoadSettings();
+        Assert.Equal(ThemeChoice.Light, settings.Theme);
+        Assert.Equal("Magenta", settings.Accent);
+        Assert.False(settings.Animations);
+        Assert.False(settings.ConfirmDelete);
+        // By name, so a reordered enum doesn't change a saved choice.
+        Assert.Contains("\"Light\"", File.ReadAllText(Path.Combine(_folder, Storage.SettingsFile)));
+    }
+
+    [Fact]
+    public void Tasks_Come_Back_As_Saved()
+    {
+        var due = new DateTimeOffset(2026, 12, 24, 0, 0, 0, TimeSpan.Zero);
+        var task = new TaskItem { Title = "wrap presents", Notes = "paper\ntape", Due = due, IsDone = true };
+        new Storage(_folder).SaveTasks([task]);
+
+        var back = Assert.Single(new Storage(_folder).LoadTasks());
+        Assert.Equal(task.Id, back.Id);
+        Assert.Equal("wrap presents", back.Title);
+        Assert.Equal("paper\ntape", back.Notes);
+        Assert.Equal(due, back.Due);
+        Assert.True(back.IsDone);
+        Assert.Equal(task.Created, back.Created);
+    }
+
+    [Fact]
+    public void A_Bad_File_Gives_The_Defaults()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, Storage.SettingsFile), "{ not json");
+        File.WriteAllText(Path.Combine(_folder, Storage.TasksFile), "[{");
+
+        var storage = new Storage(_folder);
+        Assert.Equal("Cobalt", storage.LoadSettings().Accent);
+        Assert.Empty(storage.LoadTasks());
+    }
+
+    [Fact]
+    public void A_Save_Leaves_No_Temporary_File()
+    {
+        var storage = new Storage(_folder);
+        storage.SaveSettings(new AppSettings());
+        storage.SaveSettings(new AppSettings { Accent = "Red" });
+
+        Assert.Equal([Storage.SettingsFile], Directory.GetFiles(_folder).Select(Path.GetFileName));
+        Assert.Equal("Red", storage.LoadSettings().Accent);
+    }
+}

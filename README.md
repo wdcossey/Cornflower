@@ -118,6 +118,12 @@ under [`docs/controls/`](docs/controls/) has its own `Status:` line; the [roadma
 
 Targets .NET 8, 9, 10 and 11, with Avalonia 12. .NET 8 and 9 are out of support, and a later release will drop them.
 
+## Starting an app
+
+[`samples/Cornflower.Starter`](samples/Cornflower.Starter) is a small 8.1 style app to copy and build on: a to-do
+list as a Pivot app, with a task page, an app bar, and a settings page for the theme, the accent colour and motion,
+kept between starts. It runs on desktop and Android; its README says how to make it yours.
+
 ## Building
 
 ```sh

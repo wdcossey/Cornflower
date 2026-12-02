@@ -1,0 +1,7 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Cornflower.Starter.MainWindow"
+        Title="Cornflower Starter"
+        Width="450" Height="800" WindowStartupLocation="CenterScreen">
+  <!-- On desktop, the app in a phone-sized window. Esc, the mouse's back button and Alt+Left go back. -->
+</Window>
