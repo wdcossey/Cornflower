@@ -1,0 +1,11 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wp81="using:Cornflower.Themes.Wp81"
+             x:Class="Cornflower.Starter.App">
+  <!-- The theme: Simple first, then Wp81Theme, so Wp81's wins wherever it has one. The theme variant and the accent are
+       the user's settings, put on the app as it starts (Services/Appearance.cs). -->
+  <Application.Styles>
+    <SimpleTheme />
+    <wp81:Wp81Theme />
+  </Application.Styles>
+</Application>

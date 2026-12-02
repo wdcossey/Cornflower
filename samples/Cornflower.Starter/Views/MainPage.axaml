@@ -1,0 +1,75 @@
+<v:StarterPage xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:cf="using:Cornflower.Controls"
+               xmlns:v="using:Cornflower.Starter.Views"
+               xmlns:vm="using:Cornflower.Starter.ViewModels"
+               x:Class="Cornflower.Starter.Views.MainPage"
+               x:DataType="vm:MainViewModel">
+  <!--
+    The app's first page, an 8.1 Pivot app: the app's name as the Pivot's title, and two lists to swipe between.
+    Tap a task to open it; hold it for a menu. "select" puts the list in its check mode, to delete several, and locks
+    the Pivot until Back or delete.
+  -->
+  <v:StarterPage.Resources>
+    <DataTemplate x:Key="TaskTemplate" x:DataType="vm:TaskRow">
+      <!-- Transparent, so a hold anywhere on the line opens its menu. -->
+      <StackPanel Margin="0,0,0,9.5" Background="Transparent">
+        <StackPanel.ContextFlyout>
+          <MenuFlyout>
+            <MenuItem Header="{Binding ToggleDoneText}" Command="{Binding ToggleDone}" />
+            <MenuItem Header="delete" Command="{Binding Delete}" />
+          </MenuFlyout>
+        </StackPanel.ContextFlyout>
+        <TextBlock Text="{Binding Title}" Theme="{DynamicResource ListViewItemTextBlockStyle}" />
+        <TextBlock Text="{Binding Detail}" Theme="{DynamicResource ListViewItemSubheaderTextBlockStyle}"
+                   IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </DataTemplate>
+  </v:StarterPage.Resources>
+
+  <cf:Pivot x:Name="Pivot" Title="{x:Static v:MainPage.PivotTitle}" IsLocked="{Binding IsSelecting}">
+    <cf:PivotItem Header="to do">
+      <Panel>
+        <TextBlock Text="nothing to do. tap add to make a task." IsVisible="{Binding HasNothingToDo}"
+                   Theme="{DynamicResource ListViewEmptyStaticTextBlockStyle}" TextWrapping="Wrap" />
+        <ListBox x:Name="ToDoList" ItemsSource="{Binding ToDo}" ItemTemplate="{StaticResource TaskTemplate}"
+                 cf:ListBoxOptions.IsItemClickEnabled="True" cf:ListBoxOptions.ItemClick="OnItemClick"
+                 SelectionChanged="OnSelectionChanged" />
+      </Panel>
+    </cf:PivotItem>
+    <cf:PivotItem Header="done">
+      <Panel>
+        <TextBlock Text="nothing done yet. mark a task done from its page, or hold it." IsVisible="{Binding HasNothingDone}"
+                   Theme="{DynamicResource ListViewEmptyStaticTextBlockStyle}" TextWrapping="Wrap" />
+        <ListBox x:Name="DoneList" ItemsSource="{Binding Done}" ItemTemplate="{StaticResource TaskTemplate}"
+                 cf:ListBoxOptions.IsItemClickEnabled="True" cf:ListBoxOptions.ItemClick="OnItemClick"
+                 SelectionChanged="OnSelectionChanged" />
+      </Panel>
+    </cf:PivotItem>
+  </cf:Pivot>
+
+  <v:StarterPage.BottomCommandBar>
+    <CommandBar>
+      <CommandBarButton x:Name="AddButton" Label="add" Command="{Binding Add}" IsVisible="{Binding IsNotSelecting}">
+        <CommandBarButton.Icon>
+          <cf:LucideIcon Kind="Plus" />
+        </CommandBarButton.Icon>
+      </CommandBarButton>
+      <CommandBarButton x:Name="SelectButton" Label="select" Command="{Binding Select}" IsVisible="{Binding IsNotSelecting}">
+        <CommandBarButton.Icon>
+          <cf:LucideIcon Kind="ListChecks" />
+        </CommandBarButton.Icon>
+      </CommandBarButton>
+      <CommandBarButton x:Name="DeleteButton" Label="delete" Click="OnDeleteSelected"
+                        IsVisible="{Binding IsSelecting}" IsEnabled="{Binding CanDelete}">
+        <CommandBarButton.Icon>
+          <cf:LucideIcon Kind="Trash" />
+        </CommandBarButton.Icon>
+      </CommandBarButton>
+      <CommandBar.SecondaryCommands>
+        <CommandBarButton x:Name="SettingsButton" Label="settings" Command="{Binding OpenSettings}" />
+        <CommandBarButton x:Name="AboutButton" Label="about" Command="{Binding OpenAbout}" />
+      </CommandBar.SecondaryCommands>
+    </CommandBar>
+  </v:StarterPage.BottomCommandBar>
+</v:StarterPage>

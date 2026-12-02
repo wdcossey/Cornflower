@@ -1,0 +1,21 @@
+<v:StarterPage xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:v="using:Cornflower.Starter.Views"
+               xmlns:vm="using:Cornflower.Starter.ViewModels"
+               x:Class="Cornflower.Starter.Views.AboutPage"
+               x:DataType="vm:AboutViewModel">
+  <!-- What the app is, its version, and a link to Cornflower. -->
+  <Grid RowDefinitions="Auto,*">
+    <v:PageHeader Title="about" />
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="19,9.5,19,24">
+        <TextBlock Text="{Binding Name}" Theme="{DynamicResource SubheaderTextBlockStyle}" />
+        <TextBlock x:Name="VersionText" Text="{Binding Version, StringFormat='version {0}'}"
+                   Theme="{DynamicResource ControlContextualInfoTextBlockStyle}" />
+        <TextBlock Margin="0,19,0,9.5" TextWrapping="Wrap" Theme="{DynamicResource BodyTextBlockStyle}"
+                   Text="A small Windows Phone 8.1 style app, built with Cornflower for Avalonia. Copy it, rename it, and make it yours." />
+        <HyperlinkButton x:Name="RepositoryLink" Content="Cornflower on GitHub" NavigateUri="{Binding Repository}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</v:StarterPage>

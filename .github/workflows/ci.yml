@@ -60,7 +60,7 @@ jobs:
           path: artifacts/packages
           retention-days: 5
 
-  # The Android sample, in a job of its own (ADR 0002): it needs the android workload, which the
+  # The Android sample and starter app, in a job of its own (ADR 0002): it needs the android workload, which the
   # main job doesn't. Build only; the device run is tools/android/run.ps1, on the maintainer's phone.
   android:
     runs-on: ubuntu-latest
@@ -86,6 +86,9 @@ jobs:
 
       - name: Build the Android sample
         run: dotnet build samples/Cornflower.Sample.Android --configuration Release -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      - name: Build the Android starter app
+        run: dotnet build samples/Cornflower.Starter.Android --configuration Release -p:AndroidSdkDirectory="$ANDROID_HOME"
 
   # The repo's tools off Windows (#83): every PowerShell script parses under pwsh, and the portable tools'
   # self-tests pass. Windows-only scripts (tools/real-window's drive.ps1, and those that run on the reference VM) are

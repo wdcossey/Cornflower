@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The starter app: a small Windows Phone 8.1 style app, written as an app developer would write one, to copy and
+       build on. Its pages, view models and storage are shared by every head: Cornflower.Starter.Desktop and
+       Cornflower.Starter.Android hold only their platform's entry point. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- Every binding names its type (x:DataType), so a typo is a build error, not a blank field. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The app's own version, which the about page shows (the Android head's ApplicationDisplayVersion too), not the
+         version the repository's packages share. -->
+    <VersionPrefix>1.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <!-- Underneath Wp81Theme, for the few controls it doesn't theme. -->
+    <PackageReference Include="Avalonia.Themes.Simple" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- An app outside this repository takes the Cornflower package instead. -->
+    <ProjectReference Include="..\..\src\Cornflower.Themes.Wp81\Cornflower.Themes.Wp81.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cornflower.Tests" />
+  </ItemGroup>
+
+</Project>

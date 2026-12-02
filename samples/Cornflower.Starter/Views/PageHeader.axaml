@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Cornflower.Starter.Views.PageHeader">
+  <!-- An 8.1 page's title panel: the app's name small and in capitals, then the page's title, large and in lower case.
+       The spacing is the 8.1 page template's. -->
+  <StackPanel Margin="19,0,0,0">
+    <TextBlock x:Name="AppTitle" Margin="0,12,0,0" Theme="{DynamicResource TitleTextBlockStyle}" />
+    <TextBlock x:Name="PageTitle" Margin="0,-6.5,0,26.5" Theme="{DynamicResource HeaderTextBlockStyle}" />
+  </StackPanel>
+</UserControl>

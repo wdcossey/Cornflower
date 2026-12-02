@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The starter app on Android. Not in Cornflower.sln, because it needs the android workload; CI builds it in the
+       android job. Install it with `dotnet build -t:Install` (see the starter's README). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
+    <IsPackable>false</IsPackable>
+    <ApplicationId>io.github.wdcossey.cornflower.starter</ApplicationId>
+    <ApplicationTitle>Starter</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- Debug builds too, so the APK installs and starts with plain adb, without Fast Deployment. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cornflower.Starter\Cornflower.Starter.csproj" />
+  </ItemGroup>
+
+</Project>

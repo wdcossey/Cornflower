@@ -26,6 +26,8 @@
     <ProjectReference Include="..\..\src\Cornflower.Themes.Wp81.DataGrid\Cornflower.Themes.Wp81.DataGrid.csproj" />
     <ProjectReference Include="..\..\src\Cornflower.Themes.Wp81.ColorPicker\Cornflower.Themes.Wp81.ColorPicker.csproj" />
     <ProjectReference Include="..\..\samples\Cornflower.Sample\Cornflower.Sample.csproj" />
+    <!-- The starter app, tested in Starter/. -->
+    <ProjectReference Include="..\..\samples\Cornflower.Starter\Cornflower.Starter.csproj" />
     <!-- The checklist generator, tested on fixtures in Tools/. -->
     <ProjectReference Include="..\..\tools\winrt-api\winrt-api.csproj" />
     <!-- The Lucide generator, tested on icons of our own in Tools/. -->
