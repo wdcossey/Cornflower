@@ -285,6 +285,49 @@ public class KeyboardPanTests
         Assert.Equal(rest, page.InWindow(box).Y, 0.01);
     }
 
+    // A rotation that keeps the keyboard down longer has the whole of PaneKeyboard.DownAfter from its new size (the
+    // review of #309): the focus stays until DownAfter after the size, not after the first read down.
+    [AvaloniaFact]
+    public void A_New_Size_While_The_Keyboard_Is_Down_Counts_The_Moment_Afresh()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        var box = page.Boxes[0];
+        page.Tap(box);
+        var after = PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds;
+
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+        clock.At(after - 200);
+        page.Window.Width = 500;
+        Dispatcher.UIThread.RunJobs();
+        clock.At(2 * after - 201);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsFocused);
+
+        clock.At(2 * after - 200);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(box.IsFocused);
+    }
+
+    // A window that closes while its keyboard is read down lets the read again go (the review of #309): nothing comes
+    // to the closed window's pan.
+    [AvaloniaFact]
+    public void A_Window_Closed_With_The_Keyboard_Read_Down_Leaves_Nothing_Pending()
+    {
+        using var clock = new TestClock();
+        using var page = new Page(tops: 600);
+        page.Tap(page.Boxes[0]);
+        page.KeyboardFake.InsetsBeforeState(default, InputPaneState.Closed);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(clock.Pending > 0, "no read again is pending");
+
+        page.Window.Close();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(0, clock.Pending);
+    }
+
     // #232 on the Pixel (2026-12-02): Android takes the keyboard down for a moment across a rotation, and the new size
     // comes in that moment, so the page laid out anew found no keyboard; the keyboard back up, the page moved for the
     // caret, and the page's ScrollViewer kept the box cut off below its landscape view. The box's caret line is brought

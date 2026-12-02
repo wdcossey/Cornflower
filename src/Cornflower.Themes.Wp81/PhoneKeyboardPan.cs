@@ -168,6 +168,7 @@ internal static class PhoneKeyboardPan
         private TimeSpan _length;
         private bool _up;
         private bool _resizePosted;
+        private bool _closed;
 
         /// <summary>
         /// The box a new client size found focused with the keyboard down for a moment (Android takes it down across a
@@ -179,6 +180,16 @@ internal static class PhoneKeyboardPan
         {
             _top = top;
             _top.PropertyChanged += OnTopChanged;
+            // A window closed lets its keyboard go, so nothing it has pending (a read again, PaneKeyboard.DownAfter
+            // after a read found it down) comes to a pan whose window has gone.
+            if (top is WindowBase window)
+                window.Closed += (_, _) =>
+                {
+                    _closed = true;
+                    _keyboard?.Dispose();
+                    _keyboard = null;
+                    _intoViewOwed = null;
+                };
         }
 
         /// <summary>Where the page is going: how far up it is once the slide ends.</summary>
@@ -230,8 +241,12 @@ internal static class PhoneKeyboardPan
         /// </param>
         public void Update(bool keyboardChanged)
         {
-            // Asked for again until the window has one (an input pane not there yet at the first focus).
-            if (_keyboard is null && (_keyboard = PhoneSuggestionList.KeyboardOf(_top)) is not null)
+            // A box that no longer has the focus is owed nothing.
+            if (_intoViewOwed is not null && BoxWithFocus(_top) != _intoViewOwed)
+                _intoViewOwed = null;
+            // Asked for again until the window has one (an input pane not there yet at the first focus); none once the
+            // window has closed.
+            if (_keyboard is null && !_closed && (_keyboard = PhoneSuggestionList.KeyboardOf(_top)) is not null)
             {
                 _keyboardWasOpen = _keyboard.IsOpen;
                 _keyboard.Changed += (_, _) => OnKeyboardChanged();

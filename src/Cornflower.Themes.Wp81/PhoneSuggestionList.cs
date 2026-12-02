@@ -416,6 +416,9 @@ internal static class PhoneSuggestionList
         /// <summary>The read again, <see cref="DownAfter"/> after a read found the keyboard down.</summary>
         private IDisposable? _downCheck;
 
+        /// <summary>The window's client size has changed since the last read.</summary>
+        private bool _sizeChanged;
+
         /// <summary>The pane has had a rect of its own since its last change: an empty one is then what it covers.</summary>
         private bool _paneHasOne;
 
@@ -425,7 +428,11 @@ internal static class PhoneSuggestionList
             _pane.StateChanged += OnStateChanged;
             _pane.InsetsChanged += OnInsetsChanged;
             _clientSize = top.GetPropertyChangedObservable(TopLevel.ClientSizeProperty)
-                .Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs>(_ => ReadSoon()));
+                .Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs>(_ =>
+                {
+                    _sizeChanged = true;
+                    ReadSoon();
+                }));
             _told = Now;
         }
 
@@ -475,11 +482,15 @@ internal static class PhoneSuggestionList
         /// (a rotation's or a grown keyboard's makes that stale) once it has had one, an empty one then included (a
         /// keyboard turned floating covers nothing); before that, an empty one is the pane not caught up with its own
         /// change yet, and the end rect stands. Down is not told at once, as Android can report the keyboard hidden for
-        /// a moment in a rotation's insets: it is read again <see cref="DownAfter"/> later (<see cref="ReadDownAgain"/>).
+        /// a moment in a rotation's insets: it is read again <see cref="DownAfter"/> later (<see cref="ReadDownAgain"/>),
+        /// counted afresh from a new client size that comes while it is down, so a slow rotation has the whole of it
+        /// from its own size.
         /// </summary>
         private void Read()
         {
             _readPosted = false;
+            var sizeChanged = _sizeChanged;
+            _sizeChanged = false;
             if (_disposed)
                 return;
             if (!IsOpen)
@@ -488,6 +499,11 @@ internal static class PhoneSuggestionList
                 if (_told.Open)
                 {
                     _readDown = true;
+                    if (sizeChanged)
+                    {
+                        _downCheck?.Dispose();
+                        _downCheck = null;
+                    }
                     _downCheck ??= CornflowerClock.Schedule(ReadDownAgain, DownAfter);
                 }
                 return;

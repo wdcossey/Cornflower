@@ -107,7 +107,8 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   change of height, and a rotation lays the whole window out anew, so a jump would be the one motion here that doesn't
   follow the keyboard. A keyboard the read finds down is not reported at once, as Android takes it down for a moment
   across a rotation (the Pixel, 2026-12-02: about 130 ms, no state change either way). It is read again
-  `PaneKeyboard.DownAfter` (1 s) later, on `CornflowerClock`, and reported then if it is still down, so the focus
+  `PaneKeyboard.DownAfter` (1 s) later, on `CornflowerClock` (counted afresh from a new client size that comes while
+  it is down, so a slow rotation has the whole second from its own size), and reported then if it is still down, so the focus
   goes and the page comes back: an app sent Home with the keyboard up comes back with it down and no state change at
   all (#232's third point; the page stayed moved and the box kept the focus). A keyboard found up again after such a
   read is reported even over the rect it covered before, as the moment it was down has been read by the pan. The same read places the
@@ -203,7 +204,8 @@ numbers are #150's and #200's, its motion #205's.
   The size coming in the keyboard's moment down (Android's), the line is brought into view as the keyboard comes
   back; the keyboard back over the rect it covered before moves the page again.
 - The insets alone showing the keyboard down take nothing for a moment, nor after it if the keyboard comes back in
-  it; still down `PaneKeyboard.DownAfter` later (Home and back), the focus goes and the page comes back (#232).
+  it; still down `PaneKeyboard.DownAfter` later (Home and back), the focus goes and the page comes back (#232). A new
+  size while it is down counts the second afresh; a window closed meanwhile leaves nothing pending.
 - A box in an overlay popup moves nothing. (A popup that is a window of its own the headless platform never makes,
   so that guard has no test.)
 - A keyboard over none of the window (Windows' touch keyboard beside it) moves nothing.
