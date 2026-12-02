@@ -48,32 +48,32 @@ public class ViewModelTests
     }
 
     [AvaloniaFact]
-    public async Task Delete_Asks_First_And_Keeps_The_Tasks_If_The_Answer_Is_No()
+    public void Delete_Asks_First_And_Keeps_The_Tasks_If_The_Answer_Is_No()
     {
         using var scope = new StarterScope(tasks: [new TaskItem { Title = "a" }, new TaskItem { Title = "b" }]);
         var shell = new FakeShell { Confirms = false };
         var model = new MainViewModel(scope.Services, shell);
         model.Select();
 
-        await model.DeleteAsync(model.ToDo.ToList());
+        Done(model.DeleteAsync(model.ToDo.ToList()));
         Assert.Equal("delete?|These 2 tasks will be deleted.|delete", Assert.Single(shell.Asked));
         Assert.Equal(2, model.ToDo.Count);
         Assert.True(model.IsSelecting);
 
         shell.Confirms = true;
-        await model.DeleteAsync(model.ToDo.ToList());
+        Done(model.DeleteAsync(model.ToDo.ToList()));
         Assert.Empty(model.ToDo);
         Assert.False(model.IsSelecting);
     }
 
     [AvaloniaFact]
-    public async Task With_Ask_Before_Deleting_Off_Delete_Asks_Nothing()
+    public void With_Ask_Before_Deleting_Off_Delete_Asks_Nothing()
     {
         using var scope = new StarterScope(new AppSettings { ConfirmDelete = false }, [new TaskItem { Title = "a" }]);
         var shell = new FakeShell();
         var model = new MainViewModel(scope.Services, shell);
 
-        await model.ToDo.Single().Delete();
+        Done(model.ToDo.Single().Delete());
 
         Assert.Empty(shell.Asked);
         Assert.Empty(model.ToDo);
@@ -106,6 +106,65 @@ public class ViewModelTests
         Assert.Equal(new DateTime(2026, 12, 24), task.Due!.Value.Date);
         Assert.Equal(TimeSpan.Zero, task.Due.Value.TimeOfDay);
         Assert.Equal(1, shell.Backs);
+    }
+
+    [AvaloniaFact]
+    public void Save_And_Delete_Work_Once_As_The_Page_Turns_Away()
+    {
+        using var scope = new StarterScope(new AppSettings { ConfirmDelete = false }, [new TaskItem { Title = "a" }]);
+        var shell = new FakeShell();
+        var editor = new TaskEditorViewModel(null, scope.Services, shell) { Title = "b" };
+
+        editor.Save();
+        editor.Save();
+        Assert.Equal(["a", "b"], scope.Services.Tasks.ToDo.Select(t => t.Title).Order());
+        Assert.Equal(1, shell.Backs);
+
+        var existing = new TaskEditorViewModel(scope.Services.Tasks.ToDo.Single(t => t.Title == "a"), scope.Services, shell);
+        Done(existing.Delete());
+        existing.Save();
+        Assert.Equal(["b"], scope.Services.Tasks.ToDo.Select(t => t.Title));
+        Assert.Equal(2, shell.Backs);
+    }
+
+    [AvaloniaFact]
+    public void Stopped_The_Main_Page_Follows_No_Change_And_Started_It_Catches_Up()
+    {
+        using var scope = new StarterScope(tasks: [new TaskItem { Title = "a" }]);
+        var model = new MainViewModel(scope.Services, new FakeShell());
+
+        model.Stop();
+        scope.Services.Tasks.Save(new TaskItem { Title = "b" });
+        Assert.Single(model.ToDo);
+
+        model.Start();
+        Assert.Equal(2, model.ToDo.Count);
+        model.Start();
+        scope.Services.Tasks.Save(new TaskItem { Title = "c" });
+        Assert.Equal(3, model.ToDo.Count);
+    }
+
+    [AvaloniaFact]
+    public void A_Change_To_The_Tasks_Leaves_Nothing_Checked()
+    {
+        using var scope = new StarterScope(tasks: [new TaskItem { Title = "a" }, new TaskItem { Title = "b" }]);
+        var model = new MainViewModel(scope.Services, new FakeShell());
+        model.Select();
+        model.SelectedCount = 2;
+
+        model.SetDone(model.ToDo[0].Item, true);
+
+        Assert.Equal(0, model.SelectedCount);
+        Assert.False(model.CanDelete);
+    }
+
+    [AvaloniaFact]
+    public void A_Theme_The_App_Doesnt_Know_Shows_As_The_First_Choice()
+    {
+        using var scope = new StarterScope();
+        scope.Services.Settings.Theme = (ThemeChoice)5;
+
+        Assert.Equal(ThemeChoice.Dark, new SettingsViewModel(scope.Services, Application.Current!).SelectedTheme.Choice);
     }
 
     [AvaloniaFact]
@@ -207,8 +266,15 @@ public class ViewModelTests
     public void The_About_Page_Shows_The_Version_Without_The_Commit()
     {
         var model = new AboutViewModel();
-        Assert.False(string.IsNullOrEmpty(model.Version));
-        Assert.DoesNotContain('+', model.Version);
+        // The app's own version, as the Android head's ApplicationDisplayVersion, not the packages'.
+        Assert.Equal("1.0", model.Version);
         Assert.Equal("https://github.com/wdcossey/Cornflower", model.Repository.ToString());
+    }
+
+    /// <summary>A task that has already finished, as the fake frame's answers are: the scope isn't held across an await.</summary>
+    private static void Done(Task task)
+    {
+        Assert.True(task.IsCompleted);
+        task.GetAwaiter().GetResult();
     }
 }

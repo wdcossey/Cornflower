@@ -17,6 +17,7 @@ public sealed class TaskEditorViewModel : ObservableObject
     private bool _hasDue;
     private DateTimeOffset? _due;
     private bool _isDone;
+    private bool _closed;
 
     /// <summary>For <paramref name="task"/>, or a new task when it is null.</summary>
     public TaskEditorViewModel(TaskItem? task, AppServices services, IShell shell)
@@ -78,11 +79,13 @@ public sealed class TaskEditorViewModel : ObservableObject
     /// <summary>A task needs a title.</summary>
     public bool CanSave => !string.IsNullOrWhiteSpace(Title);
 
-    /// <summary>Keeps the changes and goes back.</summary>
+    /// <summary>Keeps the changes and goes back. Once: a second tap while the page turns away does nothing.</summary>
     public void Save()
     {
-        if (!CanSave)
+        if (!CanSave || _closed)
             return;
+
+        _closed = true;
 
         var task = _task ?? new TaskItem();
         task.Title = Title.Trim();
@@ -96,12 +99,15 @@ public sealed class TaskEditorViewModel : ObservableObject
     /// <summary>Deletes the task, asking first if the settings say to, and goes back.</summary>
     public async Task Delete()
     {
-        if (_task is null)
+        if (_task is null || _closed)
             return;
         if (_services.Settings.ConfirmDelete &&
             !await _shell.ConfirmAsync("delete?", $"\"{_task.Title}\" will be deleted.", "delete"))
             return;
+        if (_closed)
+            return;
 
+        _closed = true;
         _services.Tasks.Delete([_task]);
         _shell.GoBack();
     }

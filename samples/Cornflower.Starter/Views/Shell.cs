@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Reactive;
 using Cornflower.Controls;
 using Cornflower.Starter.Models;
 using Cornflower.Starter.Services;
@@ -29,8 +30,14 @@ public sealed class Shell : IShell
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Stretch,
         };
-        Main = new MainPage { DataContext = new MainViewModel(services, this) };
+        var main = new MainViewModel(services, this);
+        Main = new MainPage { DataContext = main };
         _ = Navigation.PushAsync(Main);
+
+        // Android makes a new view, and so a new Shell, each time it makes the activity again: the old main page stops
+        // following the tasks when its view goes, so the shared task list doesn't keep it.
+        Root.AttachedToVisualTree += (_, _) => main.Start();
+        Root.DetachedFromVisualTree += (_, _) => main.Stop();
     }
 
     /// <summary>What a window or a phone's view shows.</summary>
@@ -48,10 +55,24 @@ public sealed class Shell : IShell
 
     public void ShowAbout() => Show(new AboutPage { DataContext = new AboutViewModel() });
 
-    public void GoBack()
+    /// <summary>
+    /// Goes back from the page shown now. A NavigationPage drops a navigation asked for while one runs, so a save tapped
+    /// while its page is still turning in waits for the turn to end, then goes back if that page is still shown.
+    /// </summary>
+    public async void GoBack()
     {
-        if (Navigation.StackDepth > 1 && !Navigation.IsNavigating)
-            _ = Navigation.PopAsync();
+        var from = Navigation.CurrentPage;
+        try
+        {
+            if (Navigation.IsNavigating)
+                await NavigationEnds();
+            if (ReferenceEquals(Navigation.CurrentPage, from) && Navigation.StackDepth > 1 && !Navigation.IsNavigating)
+                await Navigation.PopAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // The turn was cancelled: the page stays, as after a Back the frame didn't take.
+        }
     }
 
     public async Task<bool> ConfirmAsync(string title, string message, string accept)
@@ -65,6 +86,20 @@ public sealed class Shell : IShell
         };
         var result = TopLevel.GetTopLevel(Root) is { } top ? await dialog.ShowAsync(top) : await dialog.ShowAsync();
         return result == ContentDialogResult.Primary;
+    }
+
+    private Task NavigationEnds()
+    {
+        var ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        IDisposable? watch = null;
+        watch = Navigation.GetObservable(NavigationPage.IsNavigatingProperty).Subscribe(new AnonymousObserver<bool>(navigating =>
+        {
+            if (!navigating && ended.TrySetResult())
+                watch?.Dispose();
+        }));
+        if (ended.Task.IsCompleted)
+            watch.Dispose();
+        return ended.Task;
     }
 
     private void Show(Page page)

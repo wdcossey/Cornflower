@@ -71,6 +71,40 @@ public sealed class StorageTests : IDisposable
     }
 
     [Fact]
+    public void Values_The_App_Cant_Use_Give_Their_Defaults()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, Storage.SettingsFile), """{ "Theme": 5, "Accent": null }""");
+        File.WriteAllText(Path.Combine(_folder, Storage.TasksFile), """[null, { "Title": null, "Notes": null }]""");
+
+        var storage = new Storage(_folder);
+        var settings = storage.LoadSettings();
+        Assert.Equal(ThemeChoice.Dark, settings.Theme);
+        Assert.Equal("Cobalt", settings.Accent);
+        var task = Assert.Single(storage.LoadTasks());
+        Assert.Equal("", task.Title);
+        Assert.Equal("", task.Notes);
+    }
+
+    [Fact]
+    public void A_Save_That_Fails_Doesnt_Throw()
+    {
+        // A file where the folder should be: nothing can be saved in it.
+        File.WriteAllText(_folder, "");
+        try
+        {
+            var storage = new Storage(_folder);
+            storage.SaveSettings(new AppSettings());
+            storage.SaveTasks([new TaskItem { Title = "a" }]);
+            Assert.Empty(storage.LoadTasks());
+        }
+        finally
+        {
+            File.Delete(_folder);
+        }
+    }
+
+    [Fact]
     public void A_Save_Leaves_No_Temporary_File()
     {
         var storage = new Storage(_folder);

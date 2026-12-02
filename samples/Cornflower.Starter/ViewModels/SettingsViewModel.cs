@@ -32,7 +32,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     public ThemeOption SelectedTheme
     {
-        get => Themes.First(t => t.Choice == _services.Settings.Theme);
+        get => Themes.FirstOrDefault(t => t.Choice == _services.Settings.Theme) ?? Themes[0];
         set
         {
             // A ComboBox's selection is null for a moment while its items change: nothing to save then.

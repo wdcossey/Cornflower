@@ -141,6 +141,26 @@ public class StarterAppTests
     }
 
     [AvaloniaFact]
+    public void Save_Tapped_While_The_Page_Turns_In_Goes_Back_When_The_Turn_Ends()
+    {
+        using var scope = new StarterScope(new AppSettings { ConfirmDelete = false }, [new TaskItem { Title = "a" }]);
+        using var clock = new TestClock();
+        var shell = scope.Show();
+        var main = Current<MainPage>(shell);
+
+        Tap(scope.Window, Items(main.FindControl<ListBox>("ToDoList")!).Single());
+        Assert.True(shell.Navigation.IsNavigating);
+        var page = Current<TaskPage>(shell);
+        page.FindControl<TextBox>("TitleBox")!.Text = "b";
+        Dispatcher.UIThread.RunJobs();
+        Click(page.FindControl<CommandBarButton>("SaveButton")!);
+        Settle(clock);
+
+        Assert.Same(main, Current<MainPage>(shell));
+        Assert.Equal("b", scope.Services.Tasks.ToDo.Single().Title);
+    }
+
+    [AvaloniaFact]
     public void Select_Puts_The_List_In_Its_Check_Mode_And_Locks_The_Pivot_Until_Back()
     {
         using var scope = new StarterScope(new AppSettings { ConfirmDelete = false },

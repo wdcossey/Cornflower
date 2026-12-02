@@ -11,14 +11,34 @@ public sealed class MainViewModel : ObservableObject
     private readonly IShell _shell;
     private bool _isSelecting;
     private int _selectedCount;
+    private bool _following;
 
     public MainViewModel(AppServices services, IShell shell)
     {
         _services = services;
         _shell = shell;
-        services.Tasks.Changed += (_, _) => Refresh();
+        Start();
+    }
+
+    /// <summary>Follows the task list, from now: made, it does.</summary>
+    public void Start()
+    {
+        if (_following)
+            return;
+
+        _following = true;
+        _services.Tasks.Changed += OnTasksChanged;
         Refresh();
     }
+
+    /// <summary>Stops following the task list, so it doesn't keep this page once the page's view is gone.</summary>
+    public void Stop()
+    {
+        _following = false;
+        _services.Tasks.Changed -= OnTasksChanged;
+    }
+
+    private void OnTasksChanged(object? sender, EventArgs e) => Refresh();
 
     public ObservableCollection<TaskRow> ToDo { get; } = [];
 
@@ -103,6 +123,8 @@ public sealed class MainViewModel : ObservableObject
     {
         Fill(ToDo, _services.Tasks.ToDo);
         Fill(Done, _services.Tasks.Done);
+        // The rows are new, so nothing is checked any more.
+        SelectedCount = 0;
         OnPropertyChanged(nameof(HasNothingToDo));
         OnPropertyChanged(nameof(HasNothingDone));
     }

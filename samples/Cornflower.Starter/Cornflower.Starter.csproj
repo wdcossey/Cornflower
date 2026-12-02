@@ -7,6 +7,10 @@
     <IsPackable>false</IsPackable>
     <!-- Every binding names its type (x:DataType), so a typo is a build error, not a blank field. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The app's own version, which the about page shows (the Android head's ApplicationDisplayVersion too), not the
+         version the repository's packages share. -->
+    <VersionPrefix>1.0</VersionPrefix>
+    <VersionSuffix></VersionSuffix>
   </PropertyGroup>
 
   <ItemGroup>
