@@ -210,7 +210,9 @@ numbers are #150's and #200's, its motion #205's.
   so that guard has no test.)
 - A keyboard over none of the window (Windows' touch keyboard beside it) moves nothing.
 - Under Simple alone nothing moves.
-- The keyboard going down takes the focus from a TextBox or PasswordBox, and the next Back is the page's; a keyboard
+- The keyboard going down takes the focus from a TextBox or PasswordBox, not inside the pane's change (the Pixel,
+  2026-12-02: Android raises it inside its insets animation callback, and the keyboard hidden there cancels the
+  animation its keyboard Back drives, which throws and kills the app), and the next Back is the page's; a keyboard
   that changes while up takes nothing, nor does its going with the focus elsewhere, on a read-only box (which has no
   keyboard) or on a box not ours. A Back with a box focused takes the focus and is taken; one under an open popup
   leaves Back to the popup. In a ContentDialog either takes the focus, the dialog staying, and the next Back closes
