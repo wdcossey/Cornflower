@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Cornflower.Controls;
 
 namespace Cornflower.Themes.Wp81.DataGrid;
 
@@ -91,7 +92,8 @@ internal static class PlainGridKeepsScroll
 
     private static void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
     {
+        // Kept, not only handled: a Hub round the grid hears handled requests, and would move to the grid's section.
         if (ReferenceEquals(sender, _pressFocused))
-            e.Handled = true;
+            KeptRequests.Keep(e);
     }
 }
