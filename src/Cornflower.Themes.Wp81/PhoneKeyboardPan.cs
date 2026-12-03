@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -336,6 +337,21 @@ internal static class PhoneKeyboardPan
             Shown = shift;
             _transform.Y = -shift;
             _clip.Rect = ClipFor(_moved, shift);
+            AskForLayout(_moved);
+        }
+
+        /// <summary>
+        /// Asks for a layout pass after the move, which only changes a transform and so starts none: the pass works out
+        /// the effective viewports afresh, through the transform, and Avalonia places a focused box's caret and selection
+        /// handles again on its box's (they are in the window's overlay, which the pan doesn't move). Without it the caret
+        /// handle stayed where the box was before the move. A pass in the same frame: a frame's callbacks, the slide's
+        /// step among them, run ahead of its layout. Only the moved content's own arrange is asked for; its children, at
+        /// the same places, are not arranged again.
+        /// </summary>
+        private static void AskForLayout(Visual moved)
+        {
+            if (moved is Layoutable layoutable)
+                layoutable.InvalidateArrange();
         }
 
         /// <summary>
@@ -374,6 +390,8 @@ internal static class PhoneKeyboardPan
             _clipped?.Dispose();
             _backed?.Dispose();
             _frame = _transformed = _clipped = _backed = null;
+            if (_moved is not null)
+                AskForLayout(_moved);
             _moved = null;
             Shown = 0;
         }
