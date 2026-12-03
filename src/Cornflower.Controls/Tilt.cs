@@ -114,7 +114,8 @@ public static class Tilt
 
     /// <summary>
     /// The transform from <paramref name="from"/>'s space to <paramref name="ancestor"/>'s as <c>TranslatePoint</c>
-    /// takes it (each visual's offset, and its <c>RenderTransform</c> about its origin), but with every tilt shown on
+    /// takes it (each visual's mirror if it is right to left, its <c>RenderTransform</c> about its origin and its
+    /// offset), but with every tilt shown on
     /// the way left out, its target's own transform taken instead: where a tilted part is at rest. Null when
     /// <paramref name="ancestor"/> is neither <paramref name="from"/> nor above it. For the eye, and for the keyboard pan,
     /// which measures a box in a tilting container as at rest (#302).
@@ -125,6 +126,9 @@ public static class Tilt
         Visual? v = from;
         for (; v is not null && !ReferenceEquals(v, ancestor); v = v.GetVisualParent())
         {
+            // A right-to-left visual's mirror, first, as Avalonia's own walk (VisualExtensions.GetOffsetFrom) takes it.
+            if (v.HasMirrorTransform)
+                matrix *= new Matrix(-1, 0, 0, 1, v.Bounds.Width, 0);
             var transform = v.RenderTransform;
             if (transform is MatrixTransform shown && TiltTransforms.TryGetValue(shown, out _))
                 transform = v.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault();

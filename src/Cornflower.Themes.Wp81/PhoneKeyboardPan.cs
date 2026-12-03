@@ -518,7 +518,7 @@ internal static class PhoneKeyboardPan
     /// through it, the box sank by the tilt's sink once it was over, its caret line 6 to 10 below the keyboard's top.
     /// The phone's pan with a tilted box is unread: assumed to stop at the keyboard's top, as it does for one at rest.
     /// </summary>
-    private static Point? InAtRest(Visual from, Point point, Visual to) =>
+    internal static Point? InAtRest(Visual from, Point point, Visual to) =>
         Tilt.ToAncestorUntilted(from, to) is { } matrix ? matrix.Transform(point) : null;
 
     /// <summary>
