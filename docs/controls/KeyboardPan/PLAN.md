@@ -57,6 +57,11 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
 
 ## What is assumed (not read)
 
+- **A box in a tilting container is measured as at rest** (#302). A tap on a box inside a ListView item, a Button's
+  content or any control with `Tilt.IsEnabled` tilts that container, and the keyboard comes up while the tilt holds
+  and eases back (182.6 ms and 167 ms). The page moves for where the box will be once the tilt is over, as the rule is
+  read for a box at rest; the phone's pan for a tilted box is unread. Measured through the tilt, the box sank under the
+  keyboard by the tilt's sink as it ended (6 to 10 in #297's DataGrid).
 - **The caret is its line.** The phone's caret is 27.08 tall from 3.33 inside the border; here the caret's line (the
   text presenter's, 1.33 em), from where the presenter's layout puts it, ends 30.28 inside the border against the
   phone's 30.41. The page stops with that line's bottom at the keyboard's top, no gap: the phone stopped 0.41 and 0.83
@@ -165,6 +170,10 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   Back Avalonia does see while a box has the focus (a hardware keyboard, a desktop) clears it too, through
   `PhonePopupHost.TakeBackFirst`, before any popup, and is taken; the next Back goes on. Android's own hide key (none
   on the phone) does the same; so does the keyboard going as the app leaves the screen, the box unfocused on return.
+- **Measured through every transform but the tilt's.** The box's place, its caret line's and its bottom are taken to
+  the window, or to a ScrollViewer's presenter, through each ancestor's offset and `RenderTransform` as `TranslatePoint`
+  takes them, the page's own move and a Pivot's or Hub's included, but a tilt shown on the way is left out and its
+  target's own transform taken instead (`Tilt.ToAncestorUntilted`, the walk the tilt's eye already made).
 - **Avalonia's caret handle goes with the box.** Avalonia draws a box's caret and selection handles in the window's
   overlay, which the pan doesn't move, and places them again only after a layout pass, from the box's effective
   viewport, which takes the pan's transform in. The pan changes only its transform, which starts no pass, so each move
@@ -237,6 +246,8 @@ numbers are #150's and #200's, its motion #205's.
   given back at rest; the config's time read (150 ms), 0 or less or `Animated` off jumping; a keyboard changing midway
   aims from where the box rests; a slide turned midway goes from where the page is; the list opened as the page starts
   to rise is sized for where it ends.
+- A box in a ListView item, tapped and the keyboard up 100 ms later while the item is tilted, stops with its caret
+  line at the keyboard's top once the tilt is over (#302).
 - The caret handle of a box tapped by touch goes with the box at each frame of the slide up and of the slide down
   (a keyboard grown shorter, the box still focused), at its caret line's bottom at rest, and back at its place once
   the page is given back.

@@ -440,7 +440,7 @@ internal static class PhoneKeyboardPan
             if (covered.Height <= 0)
                 return (0, null);
             Visual target = PhoneSuggestionList.BoxWithFocus(_top) is { } suggest && suggest.IsVisualAncestorOf(box) ? suggest : box;
-            if (target.TranslatePoint(default, _top) is not { } at)
+            if (InAtRest(target, default, _top) is not { } at)
                 return (0, null);
             // Where it would be were nothing moved: the page as it is now, mid-slide.
             var moved = _moved?.IsVisualAncestorOf(target) == true ? Shown : 0;
@@ -510,18 +510,33 @@ internal static class PhoneKeyboardPan
     /// <summary>Whether the pan moves <paramref name="visual"/> with the page: not one in a popup (a ContentDialog's).</summary>
     internal static bool Moves(TopLevel top, Visual visual) => MoverOf(top)?.IsVisualAncestorOf(visual) == true;
 
-    /// <summary>The bottom of <paramref name="box"/>'s border in <paramref name="to"/>, as the box is placed now.</summary>
-    private static double? BottomOf(TextBox box, Visual to) => box.TranslatePoint(new Point(0, box.Bounds.Height), to)?.Y;
+    /// <summary>
+    /// <paramref name="point"/> of <paramref name="from"/> in <paramref name="to"/>, one of its ancestors, as
+    /// <c>TranslatePoint</c> gives it but with every tilt on the way at rest (#302): a box in a tilting container (a
+    /// ListView item, a Button's content, any control with <see cref="Tilt.IsEnabledProperty"/> on) is measured where it
+    /// will be once the tilt is over. The keyboard comes up as the tap's tilt holds and eases back, 350 ms; measured
+    /// through it, the box sank by the tilt's sink once it was over, its caret line 6 to 10 below the keyboard's top.
+    /// The phone's pan with a tilted box is unread: assumed to stop at the keyboard's top, as it does for one at rest.
+    /// </summary>
+    private static Point? InAtRest(Visual from, Point point, Visual to) =>
+        Tilt.ToAncestorUntilted(from, to) is { } matrix ? matrix.Transform(point) : null;
 
     /// <summary>
-    /// The bottom of the caret's line in <paramref name="to"/>, as the box is placed now: for a box of many lines, the
-    /// line the caret is on. The box's bottom where its template has no text presenter.
+    /// The bottom of <paramref name="box"/>'s border in <paramref name="to"/>, as the box is placed now, any tilt
+    /// round it at rest (<see cref="InAtRest"/>).
+    /// </summary>
+    private static double? BottomOf(TextBox box, Visual to) => InAtRest(box, new Point(0, box.Bounds.Height), to)?.Y;
+
+    /// <summary>
+    /// The bottom of the caret's line in <paramref name="to"/>, as the box is placed now, any tilt round it at rest
+    /// (<see cref="InAtRest"/>): for a box of many lines, the line the caret is on. The box's bottom where its template
+    /// has no text presenter.
     /// </summary>
     internal static double? CaretBottomOf(TextBox box, Visual to)
     {
         if (box.GetVisualDescendants().OfType<TextPresenter>().FirstOrDefault(p => p.TemplatedParent == box) is not { } presenter)
             return BottomOf(box, to);
         var line = presenter.TextLayout.HitTestTextPosition(presenter.CaretIndex);
-        return presenter.TranslatePoint(line.BottomLeft, to)?.Y;
+        return InAtRest(presenter, line.BottomLeft, to)?.Y;
     }
 }

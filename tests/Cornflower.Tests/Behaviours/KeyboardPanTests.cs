@@ -1269,4 +1269,50 @@ public class KeyboardPanTests
     }
 
     private const double Pixel = 1 / 2.4;
+
+    // A box in a tilting container (a ListView item, #302) is measured as at rest: the keyboard comes up 100 ms after
+    // the tap, the item still tilted, and once the tilt is over the caret's line ends at the keyboard's top, as #200's
+    // read has it for a box at rest. Measured through the tilt, the box sank under the keyboard as the tilt eased back
+    // (5.87 here, #297's 6 to 10 in a DataGrid).
+    [AvaloniaFact]
+    public void A_Box_In_A_Tilting_Item_Is_Measured_As_At_Rest()
+    {
+        var keyboardOf = PhoneSuggestionList.KeyboardOf;
+        var keyboard = new FakeKeyboard();
+        using var config = new ConfigScope();
+        CornflowerConfig.KeyboardPanSlide = TimeSpan.Zero;
+        using var clock = new TestClock();
+        PhoneSuggestionList.KeyboardOf = keyboard.For;
+        try
+        {
+            var box = new TextBox { Width = 300, Text = "in a tilting item" };
+            var list = new ListBox { ItemsSource = new object[] { "first item", box, "third item" }, Margin = new Thickness(19, 0) };
+            var page = new StackPanel { Children = { new Border { Height = 540 }, list } };
+            using var scene = new Scene(page);
+            var item = box.GetVisualAncestors().OfType<ListBoxItem>().First();
+            var at = box.TranslatePoint(new Point(40, box.Bounds.Height / 2), scene.Window)!.Value;
+            var touch = scene.Window.TouchBegin(at);
+            Dispatcher.UIThread.RunJobs();
+            scene.Window.TouchEnd(touch, at);
+            Dispatcher.UIThread.RunJobs();
+            if (scene.Window.FocusManager?.GetFocusedElement() != box)
+                Assert.True(box.Focus());
+            Dispatcher.UIThread.RunJobs();
+
+            clock.At(100);
+            Assert.NotEqual(TiltState.Rest, Tilt.Current(item));
+            keyboard.Show(Keyboard);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(PhoneKeyboardPan.ShiftOf(scene.Window) > 0);
+
+            clock.At(1000);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(TiltState.Rest, Tilt.Current(item));
+            Assert.Equal(Keyboard.Top, CaretBottomIn(box, scene.Window), 0.01);
+        }
+        finally
+        {
+            PhoneSuggestionList.KeyboardOf = keyboardOf;
+        }
+    }
 }

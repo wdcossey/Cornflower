@@ -112,6 +112,34 @@ public static class Tilt
     /// <summary>Sets <see cref="IsTargetProperty"/>.</summary>
     public static void SetIsTarget(Control control, bool value) => control.SetValue(IsTargetProperty, value);
 
+    /// <summary>
+    /// The transform from <paramref name="from"/>'s space to <paramref name="ancestor"/>'s as <c>TranslatePoint</c>
+    /// takes it (each visual's offset, and its <c>RenderTransform</c> about its origin), but with every tilt shown on
+    /// the way left out, its target's own transform taken instead: where a tilted part is at rest. Null when
+    /// <paramref name="ancestor"/> is neither <paramref name="from"/> nor above it. For the eye, and for the keyboard pan,
+    /// which measures a box in a tilting container as at rest (#302).
+    /// </summary>
+    internal static Matrix? ToAncestorUntilted(Visual from, Visual ancestor)
+    {
+        var matrix = Matrix.Identity;
+        Visual? v = from;
+        for (; v is not null && !ReferenceEquals(v, ancestor); v = v.GetVisualParent())
+        {
+            var transform = v.RenderTransform;
+            if (transform is MatrixTransform shown && TiltTransforms.TryGetValue(shown, out _))
+                transform = v.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault();
+            if (transform is not null)
+            {
+                var origin = v.RenderTransformOrigin.ToPixels(v.Bounds.Size);
+                matrix *= Matrix.CreateTranslation(-origin) * transform.Value * Matrix.CreateTranslation(origin);
+            }
+
+            matrix *= Matrix.CreateTranslation(v.Bounds.Position);
+        }
+
+        return v is null ? null : matrix;
+    }
+
     /// <summary>The tilt showing on <paramref name="control"/> now, or <see cref="TiltState.Rest"/>. For tests.</summary>
     internal static TiltState Current(Control control) => control.GetValue(TrackerProperty)?.State ?? TiltState.Rest;
 
@@ -421,23 +449,7 @@ public static class Tilt
         {
             if (TopLevel.GetTopLevel(_control) is not { } top) return null;
 
-            var toTop = Matrix.Identity;
-            Visual? v = parent;
-            for (; v is not null && !ReferenceEquals(v, top); v = v.GetVisualParent())
-            {
-                var transform = v.RenderTransform;
-                if (transform is MatrixTransform shown && TiltTransforms.TryGetValue(shown, out _))
-                    transform = v.GetBaseValue(Visual.RenderTransformProperty).GetValueOrDefault();
-                if (transform is not null)
-                {
-                    var origin = v.RenderTransformOrigin.ToPixels(v.Bounds.Size);
-                    toTop *= Matrix.CreateTranslation(-origin) * transform.Value * Matrix.CreateTranslation(origin);
-                }
-
-                toTop *= Matrix.CreateTranslation(v.Bounds.Position);
-            }
-
-            if (v is null || !toTop.TryInvert(out var fromTop)) return null;
+            if (ToAncestorUntilted(parent, top) is not { } toTop || !toTop.TryInvert(out var fromTop)) return null;
 
             var bounds = target.Bounds;
             var centre = fromTop.Transform(new Point(top.ClientSize.Width / 2, top.ClientSize.Height / 2));
