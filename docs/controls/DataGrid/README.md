@@ -71,8 +71,9 @@ DataGrid brings its current row into view in its own rows only (`ScrollIntoView`
 a selection at load or from code moves no `ScrollViewer` round the grid, nor the grid's own rows. A press, though,
 focuses the grid, and a `ScrollViewer` brings a focused element into view: a tap on a row half off the page's edge
 would scroll the page by that half. `PlainGridKeepsScroll` (internal) stops that request at the grid, as Wp81's lists
-stop theirs (`ListBoxOptions.KeepsScrollInList`, #220). Focus the keyboard or code moves (an edit's `TextBox`) still
-brings its element into view.
+stop theirs (`ListBoxOptions.KeepsScrollInList`, #220), and keeps it from a `Hub` round the grid, which hears handled
+requests and would move to the grid's section (Cornflower.Controls' internal `KeptRequests`, which the Hub reads, #304).
+Focus the keyboard or code moves (an edit's `TextBox`) still brings its element into view.
 
 A press's focus counts as the pointer's whichever way it comes (#288). A cell's own press handler focuses the grid
 with no method as the press is routed. Under a mouse, Avalonia has focused the cell on the press just before; under a

@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -530,6 +531,89 @@ public class DataGridTests
 
         Assert.Equal(0, grid.SelectedIndex);
         Assert.Equal(0, page.Offset.Y);
+    }
+
+    // In a Hub too (#304): the Hub hears handled requests, as a ScrollViewer in a section takes them, and pans to the
+    // section of what asks to be seen. A tap on a row of a grid whose section is partly in view leaves the Hub where it
+    // is, as a list's tap does (#230).
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Row_Of_A_Grid_In_A_Hub_Section_Partly_In_View_Leaves_The_Hub(string pointer)
+    {
+        using var clock = new TestClock();
+        var grid = Grid(5);
+        var hub = new Hub { Header = "hub" };
+        hub.Sections.Add(new HubSection
+        {
+            Header = "first",
+            Width = 120,
+            ContentTemplate = new FuncDataTemplate<object?>((_, _) => new TextBlock { Text = "first" }),
+        });
+        hub.Sections.Add(new HubSection { Header = "grid", ContentTemplate = new FuncDataTemplate<object?>((_, _) => grid) });
+        using var scene = Show(hub);
+        hub.Entrance.Finish();
+        clock.At(2000);
+        Dispatcher.UIThread.RunJobs();
+        var section = hub.Sections[1];
+        var before = section.TranslatePoint(default, scene.Window)!.Value;
+        Assert.True(before.X > 0 && before.X < 300, $"the grid's section isn't partly in view: {before.X}");
+
+        var row = Row(grid, 1);
+        var at = new Point(400, row.TranslatePoint(new Point(0, row.Bounds.Height / 2), scene.Window)!.Value.Y);
+        if (pointer == "touch")
+        {
+            var touch = scene.Window.TouchBegin(at);
+            Dispatcher.UIThread.RunJobs();
+            scene.Window.TouchEnd(touch, at);
+            Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+            Release(scene, at);
+        }
+        for (var t = 2100; t <= 4000; t += 100)
+        {
+            clock.At(t);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Equal(1, grid.SelectedIndex);
+        Assert.Equal(before, section.TranslatePoint(default, scene.Window)!.Value);
+    }
+
+    // The Hub's side of it (#304): focus the keyboard moves into the grid is still brought into view, and the Hub moves
+    // to the grid's section, as for any control in a section; only a press's request is kept.
+    [AvaloniaFact]
+    public void Focus_The_Keyboard_Moves_Into_A_Grid_In_A_Hub_Section_Partly_In_View_Brings_The_Section()
+    {
+        using var clock = new TestClock();
+        var grid = Grid(5);
+        var hub = new Hub { Header = "hub" };
+        hub.Sections.Add(new HubSection
+        {
+            Header = "first",
+            Width = 120,
+            ContentTemplate = new FuncDataTemplate<object?>((_, _) => new TextBlock { Text = "first" }),
+        });
+        hub.Sections.Add(new HubSection { Header = "grid", ContentTemplate = new FuncDataTemplate<object?>((_, _) => grid) });
+        using var scene = Show(hub);
+        hub.Entrance.Finish();
+        clock.At(2000);
+        Dispatcher.UIThread.RunJobs();
+        var section = hub.Sections[1];
+        Assert.Equal(120, section.TranslatePoint(default, scene.Window)!.Value.X, 0.01);
+
+        Assert.True(grid.Focus(Avalonia.Input.NavigationMethod.Tab));
+        for (var t = 2100; t <= 4000; t += 100)
+        {
+            clock.At(t);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Equal(0, section.TranslatePoint(default, scene.Window)!.Value.X, 0.01);
     }
 
     // Only the grid's own focus in a press is stopped: with the grid focused (as a first tap leaves it), a touch's tap on
