@@ -367,7 +367,7 @@ public class DataGridEditTests
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(root.RenderTransform);
-            Assert.Equal(AutoSuggestBoxReadings.Keyboard.Top, Behaviours.KeyboardPanTests.CaretBottomIn(box, scene.Window), 0.01);
+            Behaviours.KeyboardPanTests.AssertLineAtTop(AutoSuggestBoxReadings.Keyboard.Top, Behaviours.KeyboardPanTests.CaretBottomIn(box, scene.Window));
         }
         finally
         {

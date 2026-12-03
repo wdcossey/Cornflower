@@ -87,10 +87,10 @@ internal static class PhoneKeyboardPan
 
     /// <summary>
     /// How much further the page goes for an AutoSuggestBox not maximized once its list opens (#205: the box's bottom
-    /// 10.42 above the keyboard, 195 against 184.58). Why is unread (the text and the list came together): it is taken
-    /// as the list's.
+    /// 10.42 above the keyboard, 195 against 184.58: 25 raw pixels at 2.4, written so, as the pan stops on the grid,
+    /// #315). Why is unread (the text and the list came together): it is taken as the list's.
     /// </summary>
-    internal const double ListAboveLift = 10.42;
+    internal const double ListAboveLift = 25 / 2.4;
 
     /// <summary>The slide up's ease-out exponent, fitted to #205's frames (0.23, 0.42, 0.58, ... of the move).</summary>
     internal const double UpExponent = 2;
@@ -100,6 +100,9 @@ internal static class PhoneKeyboardPan
 
     /// <summary>The slide down's time, as a share of the slide up's (#205: about 0.2 s against 0.3).</summary>
     internal const double DownShare = 2.0 / 3;
+
+    /// <summary>How far past a raw pixel a shift can be and still be on it, the error of the sums that make it.</summary>
+    private const double GridSlack = 1e-3;
 
     /// <summary>Raised with the window as its content moves, after it has.</summary>
     internal static event Action<TopLevel>? Moved;
@@ -253,7 +256,8 @@ internal static class PhoneKeyboardPan
                 _keyboard.Changed += (_, _) => OnKeyboardChanged();
             }
             var mover = Mover();
-            var (shift, box) = Wanted(mover, keyboardChanged);
+            var (wanted, box) = Wanted(mover, keyboardChanged);
+            var shift = OnGrid(wanted, up: true);
             Follow(shift > 0 ? box : null);
             // Arithmetic's error (the box's place read back through the transform mid-slide) is no change.
             if (Math.Abs(shift - Shift) < 1e-6 && (shift == 0 || mover == _moved))
@@ -334,10 +338,29 @@ internal static class PhoneKeyboardPan
             }
             if (_moved is null)
                 return;
-            Shown = shift;
-            _transform.Y = -shift;
-            _clip.Rect = ClipFor(_moved, shift);
+            // Where the slide ends is on the grid already; a frame on its way is put on the nearest raw pixel.
+            Shown = shift == Shift ? shift : OnGrid(shift, up: false);
+            _transform.Y = -Shown;
+            _clip.Rect = ClipFor(_moved, Shown);
             AskForLayout(_moved);
+        }
+
+        /// <summary>
+        /// <paramref name="shift"/> on the window's raw pixel grid (#315): up to the next raw pixel for where the page
+        /// goes (<paramref name="up"/>), so the caret's line still clears the keyboard, and to the nearest for a frame
+        /// of the slide. The page is laid out on the grid; moved off it, a box's border and its background meet inside
+        /// a pixel, and their edges, each smoothed, leave a seam there (the Pixel, 2026-12-03: a darker row inside
+        /// each box the page moved). The phone moves its page by whole pixels: #200's caret line ends at 452.92, one
+        /// raw pixel at 2.4 above the keyboard's 453.33.
+        /// </summary>
+        private double OnGrid(double shift, bool up)
+        {
+            var scaling = _top.RenderScaling;
+            if (shift <= 0 || scaling <= 0)
+                return shift;
+            var pixels = shift * scaling;
+            // A sum's error (443.0000001 raw pixels) is not a pixel more.
+            return (up ? Math.Ceiling(pixels - GridSlack) : Math.Round(pixels)) / scaling;
         }
 
         /// <summary>

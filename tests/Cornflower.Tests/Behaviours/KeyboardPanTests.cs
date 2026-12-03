@@ -138,9 +138,9 @@ public class KeyboardPanTests
         page.Tap(box);
 
         var moved = page.InWindow(box);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
         Assert.True(moved.Bottom > Keyboard.Top, "the box's bottom stays under the keyboard");
-        Assert.Equal(restCaret - Keyboard.Top, PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
+        AssertShiftOnGrid(restCaret - Keyboard.Top, PhoneKeyboardPan.ShiftOf(page.Window));
         // The hit test is the compositor's: two frames for the move to reach it.
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
@@ -154,13 +154,38 @@ public class KeyboardPanTests
         Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
     }
 
+    // #315: the page moved stops on the raw pixel grid, so a box it moves is drawn as at rest, its fill one colour from
+    // its border's inside edge to the other. Off the grid (the Pixel, 2026-12-03), the border's inside edge and the
+    // fill met inside a pixel, and a darker row showed there, at the top and the bottom of each box the page moved.
+    [AvaloniaFact]
+    public void A_Box_The_Page_Moves_Is_Drawn_On_The_Pixel_Grid_With_No_Seam()
+    {
+        using var page = new Page(tops: [400, 600]);
+        var other = page.Boxes[0];
+
+        page.Tap(page.Boxes[1]);
+
+        var shift = PhoneKeyboardPan.ShiftOf(page.Window);
+        Assert.True(shift > 0);
+        Assert.Equal(Math.Round(shift / Pixel), shift / Pixel, 1e-6);
+        var at = page.InWindow(other);
+        using var frame = page.Scene.Capture();
+        var x = (int)((at.X + at.Width / 2) / Pixel);
+        // Inside the border's two raw pixel rows at each edge: the fill alone.
+        var top = (int)Math.Ceiling(at.Top / Pixel) + 2;
+        var bottom = (int)Math.Floor(at.Bottom / Pixel) - 3;
+        var fill = Frames.PixelAt(frame, x, (top + bottom) / 2);
+        var off = Enumerable.Range(top, bottom - top + 1).Where(y => Frames.PixelAt(frame, x, y) != fill).ToList();
+        Assert.True(off.Count == 0, $"rows {string.Join(", ", off.Select(y => $"{y}: {Frames.PixelAt(frame, x, y)}"))} aren't the fill {fill}");
+    }
+
     // The PasswordBox theme turns it on too.
     [AvaloniaFact]
     public void A_PasswordBox_Under_The_Keyboard_Moves_Up()
     {
         using var page = new Page(theme: "PasswordBox", tops: 600);
         page.Tap(page.Boxes[0]);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(page.Boxes[0]), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(page.Boxes[0]));
     }
 
     // #200's read: a box 560 down (its border 598.75 to 637.92) moved 176.25 for the TextBox's keyboard (top 453.33)
@@ -181,10 +206,10 @@ public class KeyboardPanTests
         page.Tap(box);
 
         // Within a view pixel and a half: the phone's caret stopped 0.41 and 0.83 short of the keyboard (one and two raw
-        // pixels), and ends 30.41 inside the border against our line's 30.28; ours stops at the keyboard, with no gap,
-        // 0.55 and 0.97 less.
+        // pixels), and ends 30.41 inside the border against our line's 30.28; ours stops at the keyboard or less than a
+        // raw pixel short of it, the page on the grid (#315).
         Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window), 1.5);
-        Assert.Equal(keyboardTop, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(keyboardTop, page.CaretBottom(box));
     }
 
     // #232: a keyboard that grows with no new state change (Gboard's emoji panel, its suggestions strip), which only the
@@ -196,14 +221,14 @@ public class KeyboardPanTests
         using var page = new Page(tops: 600);
         var box = page.Boxes[0];
         page.Tap(box);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
         var taller = new Rect(0, Keyboard.Top - 100, Keyboard.Width, Keyboard.Height + 100);
 
         page.KeyboardFake.Cover(taller);
-        Assert.Equal(taller.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(taller.Top, page.CaretBottom(box));
 
         page.KeyboardFake.Cover(Keyboard);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // #232's review: a keyboard that stays up but comes to cover nothing (Gboard turned floating) brings the page back,
@@ -217,7 +242,7 @@ public class KeyboardPanTests
         var rest = page.InWindow(box);
         page.Tap(box);
         page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
 
         page.KeyboardFake.Cover(Keyboard);
         page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
@@ -229,7 +254,7 @@ public class KeyboardPanTests
         page.KeyboardFake.Hide();
         page.Tap(box);
         page.KeyboardFake.Cover(new Rect(0, Keyboard.Bottom, Keyboard.Width, 0));
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // #232's review: the insets showing the keyboard down with no word from the pane (a moment of a rotation's: about
@@ -352,7 +377,7 @@ public class KeyboardPanTests
 
         Assert.True(scroll.Offset.Y > 0, "the ScrollViewer didn't scroll");
         Assert.Equal(scroll.Viewport.Height, CaretBottomIn(box, scroll), 1 / 2.4);
-        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(landscape.Top, page.CaretBottom(box));
         clock.At(2 * PhoneSuggestionList.PaneKeyboard.DownAfter.TotalMilliseconds);
         Dispatcher.UIThread.RunJobs();
         Assert.True(box.IsFocused);
@@ -377,7 +402,7 @@ public class KeyboardPanTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(shift, PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // #232: a rotation with the keyboard up. The window's new size is read as a change of the keyboard's, as Android's
@@ -392,7 +417,7 @@ public class KeyboardPanTests
         // The band 500 down in portrait, 150 in landscape: the box 350 higher.
         var portrait = page.InWindow(box).Y;
         page.Tap(box);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
         var landscape = new Rect(0, 200, 800, 250);
 
         page.KeyboardFake.Cover(landscape, insets: false);
@@ -400,7 +425,7 @@ public class KeyboardPanTests
         page.Window.Height = 450;
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(landscape.Top, page.CaretBottom(box));
         Assert.Equal(portrait - 350, page.InWindow(box).Y + PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
         Assert.True(PhoneKeyboardPan.ShiftOf(page.Window) > 0, "the landscape keyboard covers the caret");
 
@@ -425,7 +450,7 @@ public class KeyboardPanTests
         using var page = new Page(wrap: c => scroll = new ScrollViewer { Content = c }, tops: 500);
         var box = page.Boxes[0];
         page.Tap(box);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
         Assert.Equal(0, scroll!.Offset.Y);
         var landscape = new Rect(0, 200, 800, 250);
 
@@ -444,7 +469,7 @@ public class KeyboardPanTests
         // offset is laid out on the pixel grid).
         Assert.Equal(scroll.Viewport.Height, CaretBottomIn(box, scroll), 1 / 2.4);
         Assert.True(scroll.Offset.Y > 0, "the ScrollViewer didn't scroll");
-        Assert.Equal(landscape.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(landscape.Top, page.CaretBottom(box));
     }
 
     // The caret's line, not the box from its top: a box of many lines, the caret on its last, taller than the landscape
@@ -497,7 +522,7 @@ public class KeyboardPanTests
         Assert.True(outer!.Offset.Y > 0, "the page's ScrollViewer didn't scroll");
         Assert.Equal(inner.Viewport.Height, CaretBottomIn(box, inner), 1 / 2.4);
         Assert.Equal(outer.Viewport.Height, CaretBottomIn(box, outer), 1 / 2.4);
-        Assert.Equal(200, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(200, page.CaretBottom(box));
     }
 
     // A keyboard's change scrolls nothing: a page the user scrolled with the keyboard up stays where they put it (#205:
@@ -552,7 +577,7 @@ public class KeyboardPanTests
 
         page.Tap(box);
 
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // A keyboard growing or shrinking (a strip of suggestions coming and going) moves the page afresh: the box sits on
@@ -564,11 +589,11 @@ public class KeyboardPanTests
         var box = page.Boxes[0];
         page.KeyboardFake.Show(new Rect(0, Keyboard.Top - 50, Keyboard.Width, Keyboard.Height + 50));
         page.Tap(box);
-        Assert.Equal(Keyboard.Top - 50, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top - 50, page.CaretBottom(box));
 
         page.KeyboardFake.Show(Keyboard);
 
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // The box the page moved for leaving the window, still focused, brings the page back.
@@ -599,7 +624,7 @@ public class KeyboardPanTests
 
         Assert.Same(own, ((Control)page.Window.Content!).RenderTransform);
         Assert.Equal(rest.X, page.InWindow(page.Boxes[0]).X, 0.01);
-        Assert.Equal(Keyboard.Top, page.CaretBottom(page.Boxes[0]), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(page.Boxes[0]));
     }
 
     // The moved content is cut at the safe area's top (the window's top here: the headless window has no insets), so it
@@ -712,7 +737,7 @@ public class KeyboardPanTests
 
         Assert.Same(box, page.Window.FocusManager!.GetFocusedElement());
         Assert.True(box.CaretIndex <= "one".Length, "the press put the caret on the first line");
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
     }
 
     // A box at the end of a ScrollViewer, which can scroll no further, moves with the page; the scroll stays.
@@ -725,7 +750,7 @@ public class KeyboardPanTests
         Dispatcher.UIThread.RunJobs();
         page.Tap(page.Boxes[0]);
 
-        Assert.Equal(Keyboard.Top, page.CaretBottom(page.Boxes[0]), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(page.Boxes[0]));
         Assert.Equal(100, scroll.Offset.Y, 0.01);
     }
 
@@ -915,13 +940,13 @@ public class KeyboardPanTests
         foreach (var at in new[] { 16, 96, 192, 288 })
         {
             clock.At(at);
-            var shown = shift * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, at / 300d);
+            var shown = OnGrid(shift * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, at / 300d));
             Assert.Equal(shown, PhoneKeyboardPan.ShownShiftOf(page.Window), 1e-6);
             Assert.Equal(rest - shown, page.InWindow(box).Y, 0.01);
         }
         clock.At(304);
         Assert.Equal(shift, PhoneKeyboardPan.ShownShiftOf(page.Window));
-        Assert.Equal(Keyboard.Top, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(Keyboard.Top, page.CaretBottom(box));
 
         clock.At(400);
         page.KeyboardFake.Hide();
@@ -930,7 +955,7 @@ public class KeyboardPanTests
         foreach (var at in new[] { 16, 96, 192 })
         {
             clock.At(400 + at);
-            var shown = shift * (1 - PhoneEase.ExponentialIn(PhoneKeyboardPan.DownExponent, at / 200d));
+            var shown = OnGrid(shift * (1 - PhoneEase.ExponentialIn(PhoneKeyboardPan.DownExponent, at / 200d)));
             Assert.Equal(shown, PhoneKeyboardPan.ShownShiftOf(page.Window), 1e-6);
             Assert.Equal(rest - shown, page.InWindow(box).Y, 0.01);
         }
@@ -961,7 +986,7 @@ public class KeyboardPanTests
         if (!jumps)
         {
             clock.At(64);
-            Assert.Equal(shift * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, 64 / milliseconds), PhoneKeyboardPan.ShownShiftOf(page.Window), 1e-6);
+            Assert.Equal(OnGrid(shift * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, 64 / milliseconds)), PhoneKeyboardPan.ShownShiftOf(page.Window), 1e-6);
             clock.At(milliseconds + 16);
             Assert.Equal(shift, PhoneKeyboardPan.ShownShiftOf(page.Window));
         }
@@ -990,10 +1015,10 @@ public class KeyboardPanTests
         Assert.True(midway > 0);
 
         page.KeyboardFake.Show(new Rect(0, 500, Keyboard.Width, 300));
-        Assert.Equal(restCaret - 500, PhoneKeyboardPan.ShiftOf(page.Window), 0.01);
+        AssertShiftOnGrid(restCaret - 500, PhoneKeyboardPan.ShiftOf(page.Window));
         // Aimed again the same way: it ends when the first slide would have, at 300 ms, not a whole slide later.
         clock.At(304);
-        Assert.Equal(500, page.CaretBottom(box), 0.01);
+        AssertLineAtTop(500, page.CaretBottom(box));
 
         page.KeyboardFake.Hide();
         clock.At(448);
@@ -1001,9 +1026,9 @@ public class KeyboardPanTests
         Assert.True(midway > 0 && midway < restCaret - 500);
         page.Tap(box);
         var shift = PhoneKeyboardPan.ShiftOf(page.Window);
-        Assert.Equal(restCaret - Keyboard.Top, shift, 0.01);
+        AssertShiftOnGrid(restCaret - Keyboard.Top, shift);
         clock.At(464);
-        Assert.Equal(midway + (shift - midway) * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, 16 / 300d),
+        Assert.Equal(OnGrid(midway + (shift - midway) * PhoneEase.ExponentialOut(PhoneKeyboardPan.UpExponent, 16 / 300d)),
             PhoneKeyboardPan.ShownShiftOf(page.Window), 1e-6);
     }
 
@@ -1270,6 +1295,23 @@ public class KeyboardPanTests
 
     private const double Pixel = 1 / 2.4;
 
+    /// <summary>
+    /// A line (the caret's) at <paramref name="top"/> (the keyboard's): the pan stops on the raw pixel grid, rounded up
+    /// (#315), so the line ends at the top or less than a raw pixel above it, as the phone's did (#200: 452.92 against
+    /// 453.33, one raw pixel).
+    /// </summary>
+    internal static void AssertLineAtTop(double top, double line) => Assert.InRange(line, top - Pixel, top + 1e-6);
+
+    /// <summary>A shift that moves <paramref name="needed"/> or up to a raw pixel more, onto the grid (#315).</summary>
+    internal static void AssertShiftOnGrid(double needed, double shift)
+    {
+        Assert.InRange(shift, needed - 1e-6, needed + Pixel);
+        Assert.Equal(Math.Round(shift / Pixel), shift / Pixel, 1e-6);
+    }
+
+    /// <summary>A frame of the slide: on the nearest raw pixel (#315).</summary>
+    internal static double OnGrid(double shift) => Math.Round(shift / Pixel) * Pixel;
+
     // A box in a tilting container (a ListView item, #302) is measured as at rest: the keyboard comes up 100 ms after
     // the tap, the item still tilted, and once the tilt is over the caret's line ends at the keyboard's top, as #200's
     // read has it for a box at rest. Measured through the tilt, the box sank under the keyboard as the tilt eased back
@@ -1308,7 +1350,7 @@ public class KeyboardPanTests
             clock.At(1000);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal(TiltState.Rest, Tilt.Current(item));
-            Assert.Equal(Keyboard.Top, CaretBottomIn(box, scene.Window), 0.01);
+            AssertLineAtTop(Keyboard.Top, CaretBottomIn(box, scene.Window));
         }
         finally
         {
