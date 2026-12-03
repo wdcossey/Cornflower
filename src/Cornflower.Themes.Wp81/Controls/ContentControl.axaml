@@ -23,6 +23,13 @@
     DataValidationErrors in its Simple TextBoxes) keeps Avalonia's own, as under Simple alone: HoleParts.FallBack, and
     HoleParts.FallBackToOwn, as Simple has no ContentControl theme to fall back to. An app that hosts its pages in a
     ContentControl sets both content alignments to Stretch, as the phone's Frame has them (frame.json).
+
+    Avalonia's PageNavigationHost, which hosts an app's root page, is a ContentControl and takes ContentControl as its
+    style key, so it wears the theme keyed by type below. It is the phone's Frame, not its ContentControl: the theme
+    stretches its content as frame.json does, so a NavigationPage in it fills the window and a page's app bar sits at
+    its foot (#307). No selector tells the host apart (a selector's type is matched against the style key), so the
+    type-keyed theme binds both alignments to the control itself through PhoneFrameAlignment: Left and Top, but Stretch
+    for a PageNavigationHost. The keyed theme stays the phone's ContentControl, whatever wears it.
   -->
   <ControlTheme x:Key="Wp81ContentControlTheme" TargetType="ContentControl">
     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -43,5 +50,7 @@
   <ControlTheme x:Key="{x:Type ContentControl}" TargetType="ContentControl" BasedOn="{StaticResource Wp81ContentControlTheme}">
     <Setter Property="wp81:HoleParts.FallBackToOwn" Value="True" />
     <Setter Property="wp81:HoleParts.FallBack" Value="True" />
+    <Setter Property="HorizontalContentAlignment" Value="{Binding RelativeSource={RelativeSource Self}, Converter={x:Static wp81:PhoneFrameAlignment.Horizontal}}" />
+    <Setter Property="VerticalContentAlignment" Value="{Binding RelativeSource={RelativeSource Self}, Converter={x:Static wp81:PhoneFrameAlignment.Vertical}}" />
   </ControlTheme>
 </ResourceDictionary>

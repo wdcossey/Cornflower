@@ -108,7 +108,8 @@ control, Simple then Wp81, before and after):
    so it leaves Wp81's in place.
 2. **A page host.** An Avalonia app hosts its pages in a ContentControl (the sample's `SampleShell` does: `Host`); the
    phone hosts them in a `Frame`, whose style sets both content alignments to Stretch (`frame.json`). Under the type key
-   every sample page shrinks to its content: seven sample tests go red.
+   every sample page shrinks to its content: seven sample tests go red. Avalonia's own page host, `PageNavigationHost`,
+   is one too, and the theme stretches it (#307: README, Behaviours).
 3. **A test fixture.** `TiltTests.An_Outer_Tilt_Returning_Doesnt_Move_An_Inner_Ones_Eye` presses a ContentControl's
    transparent background, which the phone's template doesn't draw.
 

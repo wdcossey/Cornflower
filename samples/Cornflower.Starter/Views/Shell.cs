@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Reactive;
 using Cornflower.Controls;
 using Cornflower.Starter.Models;
@@ -22,14 +21,7 @@ public sealed class Shell : IShell
     {
         _services = services;
         Navigation = new NavigationPage();
-        Root = new PageNavigationHost
-        {
-            Page = Navigation,
-            // The host is a ContentControl, which Wp81Theme lays out at the top left as the phone's ContentControl
-            // does: stretched, the page fills the screen and its app bar sits at the foot (#307).
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Stretch,
-        };
+        Root = new PageNavigationHost { Page = Navigation };
         var main = new MainViewModel(services, this);
         Main = new MainPage { DataContext = main };
         _ = Navigation.PushAsync(Main);

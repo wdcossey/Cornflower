@@ -240,6 +240,56 @@ public class ContentControlTests
         Assert.True(PhoneHeaderLine.GetIsEnabled(PresenterOf(control)));
     }
 
+    /// <summary>A NavigationPage showing a page with a line of text and an app bar, in a PageNavigationHost.</summary>
+    private static (PageNavigationHost Host, NavigationPage Nav, ContentPage Page, CommandBar Bar) Hosted()
+    {
+        var bar = new CommandBar { PrimaryCommands = { new CommandBarButton { Label = "add" } } };
+        var page = new ContentPage { Content = new TextBlock { Text = "no tasks yet" }, BottomCommandBar = bar };
+        var nav = new NavigationPage();
+        _ = nav.PushAsync(page, null);
+        return (new PageNavigationHost { Page = nav }, nav, page, bar);
+    }
+
+    // #307: Avalonia's PageNavigationHost is a ContentControl with ContentControl as its style key, so it wears the
+    // theme by type; but it is the phone's Frame, whose style sets both content alignments to Stretch (frame.json). So
+    // the root NavigationPage fills the window and a page's app bar sits at its foot, not under the page's content.
+    [AvaloniaFact]
+    public void A_PageNavigationHost_Stretches_Its_Page_As_The_Phones_Frame_Does()
+    {
+        var (host, nav, page, bar) = Hosted();
+        using var scene = new Scene(host);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(HorizontalAlignment.Stretch, host.HorizontalContentAlignment);
+        Assert.Equal(VerticalAlignment.Stretch, host.VerticalContentAlignment);
+        var window = new Rect(0, 0, Scene.ReferenceWidth, Scene.ReferenceHeight);
+        Assert.Equal(window, BoundsIn(nav, scene.Window));
+        Assert.Equal(window, BoundsIn(page, scene.Window));
+        Assert.Equal(Scene.ReferenceHeight, BoundsIn(bar, scene.Window).Bottom, 0.01);
+    }
+
+    // The stretch is the theme's, at style priority: an app's own alignments on the host win, and the keyed theme,
+    // given by name, stays the phone's ContentControl, its content at the top left.
+    [AvaloniaFact]
+    public void A_PageNavigationHosts_Own_Alignments_And_The_Keyed_Theme_Keep_The_Top_Left()
+    {
+        var (own, ownNav, _, _) = Hosted();
+        own.HorizontalContentAlignment = HorizontalAlignment.Left;
+        own.VerticalContentAlignment = VerticalAlignment.Top;
+        var (keyed, keyedNav, _, _) = Hosted();
+        keyed.Bind(StyledElement.ThemeProperty, keyed.GetResourceObservable(Key));
+        using var scene = new Scene(new UniformGrid { Rows = 2, Children = { own, keyed } });
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(VerticalAlignment.Top, keyed.VerticalContentAlignment);
+        foreach (var (host, nav) in new[] { (own, ownNav), (keyed, keyedNav) })
+        {
+            Assert.Equal(new Point(0, 0), nav.TranslatePoint(default, host));
+            Assert.True(nav.Bounds.Width < host.Bounds.Width && nav.Bounds.Height < host.Bounds.Height,
+                $"the page fills its host: {nav.Bounds} in {host.Bounds}");
+        }
+    }
+
     // The phone's ContentPresenter style (Left, Top) isn't applied to a presenter in a template: the ToggleSwitch's
     // SwitchCurtainBounds and SwitchCurtainClip, two presenters with nothing set round a 64-wide Rectangle, fill the
     // InnerBorder's 66.25 × 21.6667 inside its 2.5 border, 61.25 × 16.6667, and read Stretch (run 20261108-1732-dev11,
