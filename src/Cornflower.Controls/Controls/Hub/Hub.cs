@@ -557,11 +557,13 @@ public class Hub : TemplatedControl, ISidewaysSwipeTarget
 
     /// <summary>
     /// A control in a section asks to be seen (keyboard focus, say): the Hub moves to its section. Not for a list's
-    /// scroll to one of its items, which stays in the list (<see cref="ListBoxOptions.KeepsScrollInListProperty"/>, #230).
+    /// scroll to one of its items, which stays in the list (<see cref="ListBoxOptions.KeepsScrollInListProperty"/>, #230),
+    /// nor for one another control kept to itself (<see cref="KeptRequests"/>: the plain DataGrid's press, #304).
     /// </summary>
     private void OnRequestBringIntoView(object? sender, RequestBringIntoViewEventArgs e)
     {
-        if (e.TargetObject is not Visual target || !IsLaidOut || _motion.IsDragging || ListBoxOptions.StaysInList(e) is not null)
+        if (e.TargetObject is not Visual target || !IsLaidOut || _motion.IsDragging || ListBoxOptions.StaysInList(e) is not null ||
+            KeptRequests.IsKept(e))
             return;
         var section = target as HubSection ?? target.FindAncestorOfType<HubSection>();
         if (section is null || !ReferenceEquals(section.Owner, this) || IsInView(target, e.TargetRect))

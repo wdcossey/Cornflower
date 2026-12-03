@@ -23,6 +23,8 @@
     <InternalsVisibleTo Include="Cornflower.Tests" />
     <!-- The theme's timelines run on CornflowerClock, as Tilt does. -->
     <InternalsVisibleTo Include="Cornflower.Themes.Wp81" />
+    <!-- The plain DataGrid keeps a press's bring-into-view request from a Hub round it (KeptRequests, #304). -->
+    <InternalsVisibleTo Include="Cornflower.Themes.Wp81.DataGrid" />
   </ItemGroup>
 
 </Project>
