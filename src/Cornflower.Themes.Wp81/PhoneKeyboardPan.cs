@@ -343,10 +343,10 @@ internal static class PhoneKeyboardPan
         /// <summary>
         /// Asks for a layout pass after the move, which only changes a transform and so starts none: the pass works out
         /// the effective viewports afresh, through the transform, and Avalonia places a focused box's caret and selection
-        /// handles again on its box's (they are in the window's overlay, which the pan doesn't move), and a virtualizing
-        /// list realizes what the move shows. Without it the caret handle stayed where the box was before the move. A
-        /// pass in the same frame: a frame's callbacks, the slide's step among them, run ahead of its layout. Only the
-        /// moved content's own arrange is asked for; its children, at the same places, are not arranged again.
+        /// handles again on its box's (they are in the window's overlay, which the pan doesn't move). Without it the caret
+        /// handle stayed where the box was before the move. A pass in the same frame: a frame's callbacks, the slide's
+        /// step among them, run ahead of its layout. Only the moved content's own arrange is asked for; its children, at
+        /// the same places, are not arranged again.
         /// </summary>
         private static void AskForLayout(Visual moved)
         {

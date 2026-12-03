@@ -1201,7 +1201,7 @@ public class KeyboardPanTests
     }
 
     // The caret's handle, Avalonia's, in the window's overlay, which the pan doesn't move, goes with the box as the page
-    // moves up, frame by frame. Avalonia places it again only after a layout pass, from the box's effective viewport,
+    // moves up, and down again, frame by frame. Avalonia places it again only after a layout pass, from the box's effective viewport,
     // which takes the pan's transform in; a transform changed in place starts no pass, so the pan asks for one at each
     // move. Without it the handle stayed where the box was, low in the keyboard (the #302 frames, 2026-12-02).
     [AvaloniaFact]
@@ -1236,6 +1236,25 @@ public class KeyboardPanTests
         }
         Assert.Equal(shift, PhoneKeyboardPan.ShownShiftOf(page.Window));
         Assert.Equal(page.CaretBottom(box), TopOf(handle), Pixel);
+
+        // A keyboard grown shorter, clear of the caret, brings the page down with the box still focused: the handle
+        // comes down with it, and back to its place once the page is given back.
+        clock.At(400);
+        page.KeyboardFake.Show(new Rect(0, 700, Keyboard.Width, 100));
+        Assert.Equal(0, PhoneKeyboardPan.ShiftOf(page.Window));
+        foreach (var ms in new[] { 416, 496, 592 })
+        {
+            clock.At(ms);
+            Render();
+            Assert.True(PhoneKeyboardPan.ShownShiftOf(page.Window) > 0);
+            Assert.Equal(rest - PhoneKeyboardPan.ShownShiftOf(page.Window), TopOf(handle), Pixel);
+        }
+        clock.At(608);
+        Render();
+        Assert.Null(page.Window.Presenter!.RenderTransform);
+        Assert.Same(box, page.Window.FocusManager!.GetFocusedElement());
+        Assert.True(handle.IsEffectivelyVisible);
+        Assert.Equal(rest, TopOf(handle), Pixel);
 
         void Render()
         {

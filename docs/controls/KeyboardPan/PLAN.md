@@ -170,7 +170,7 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   viewport, which takes the pan's transform in. The pan changes only its transform, which starts no pass, so each move
   (each frame of the slide, and the page given back) asks for one, the moved content's own arrange; a frame's
   callbacks run ahead of its layout, so the handle moves in the same frame. Without it the handle stayed where the box
-  was (seen in #302's frames, 2026-12-02). A virtualizing list in the page realizes what the move shows the same way.
+  was (seen in #302's frames, 2026-12-02).
 
 ## From Avonic
 
@@ -237,8 +237,9 @@ numbers are #150's and #200's, its motion #205's.
   given back at rest; the config's time read (150 ms), 0 or less or `Animated` off jumping; a keyboard changing midway
   aims from where the box rests; a slide turned midway goes from where the page is; the list opened as the page starts
   to rise is sized for where it ends.
-- The caret handle of a box tapped by touch goes with the box at each frame of the slide, at its caret line's bottom
-  at rest.
+- The caret handle of a box tapped by touch goes with the box at each frame of the slide up and of the slide down
+  (a keyboard grown shorter, the box still focused), at its caret line's bottom at rest, and back at its place once
+  the page is given back.
 
 `tests/Cornflower.Tests/Sample/TextBoxPageTests.cs`: the TextBox page's last box, scrolled to and tapped, moves up over
 the keyboard and back; and the Pixel's steps for #232: the `message` box focused, the keyboard up, the window turned,
