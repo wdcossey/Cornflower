@@ -584,6 +584,38 @@ public class DataGridTests
         Assert.Equal(before, section.TranslatePoint(default, scene.Window)!.Value);
     }
 
+    // The Hub's side of it (#304): focus the keyboard moves into the grid is still brought into view, and the Hub moves
+    // to the grid's section, as for any control in a section; only a press's request is kept.
+    [AvaloniaFact]
+    public void Focus_The_Keyboard_Moves_Into_A_Grid_In_A_Hub_Section_Partly_In_View_Brings_The_Section()
+    {
+        using var clock = new TestClock();
+        var grid = Grid(5);
+        var hub = new Hub { Header = "hub" };
+        hub.Sections.Add(new HubSection
+        {
+            Header = "first",
+            Width = 120,
+            ContentTemplate = new FuncDataTemplate<object?>((_, _) => new TextBlock { Text = "first" }),
+        });
+        hub.Sections.Add(new HubSection { Header = "grid", ContentTemplate = new FuncDataTemplate<object?>((_, _) => grid) });
+        using var scene = Show(hub);
+        hub.Entrance.Finish();
+        clock.At(2000);
+        Dispatcher.UIThread.RunJobs();
+        var section = hub.Sections[1];
+        Assert.Equal(120, section.TranslatePoint(default, scene.Window)!.Value.X, 0.01);
+
+        Assert.True(grid.Focus(Avalonia.Input.NavigationMethod.Tab));
+        for (var t = 2100; t <= 4000; t += 100)
+        {
+            clock.At(t);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Equal(0, section.TranslatePoint(default, scene.Window)!.Value.X, 0.01);
+    }
+
     // Only the grid's own focus in a press is stopped: with the grid focused (as a first tap leaves it), a touch's tap on
     // the current cell, half off the page's top, starts an edit, whose cell and TextBox, focused in the press with no
     // method, are still brought into view.
