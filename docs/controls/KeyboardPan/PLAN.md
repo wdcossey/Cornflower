@@ -182,6 +182,12 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   (each frame of the slide, and the page given back) asks for one, the moved content's own arrange; a frame's
   callbacks run ahead of its layout, so the handle moves in the same frame. Without it the handle stayed where the box
   was (seen in #302's frames, 2026-12-02).
+- **On the raw pixel grid** (#315). Where the page stops is rounded up to the next raw pixel, so the caret's line ends
+  at the keyboard's top or less than a raw pixel above it (the phone's ended one raw pixel above, #200: 452.92 against
+  453.33), and each frame of the slide is put on the nearest raw pixel. The page is laid out on the grid; moved off it,
+  a box's border and its fill met inside a pixel and their smoothed edges left a darker row there, at the top and the
+  bottom of each box the page moved (the Pixel, 2026-12-03). `ListAboveLift` is #205's 25 raw pixels, written as
+  25 / 2.4, so the list's further move stays on the grid.
 
 ## From Avonic
 
@@ -254,6 +260,8 @@ numbers are #150's and #200's, its motion #205's.
 - The caret handle of a box tapped by touch goes with the box at each frame of the slide up and of the slide down
   (a keyboard grown shorter, the box still focused), at its caret line's bottom at rest, and back at its place once
   the page is given back.
+- The page moved stops on the raw pixel grid, and a box it moves is drawn with its fill one colour from its border's
+  inside edge to the other, with no seam (#315); the slide's frames are each on the nearest raw pixel.
 
 `tests/Cornflower.Tests/Sample/TextBoxPageTests.cs`: the TextBox page's last box, scrolled to and tapped, moves up over
 the keyboard and back; and the Pixel's steps for #232: the `message` box focused, the keyboard up, the window turned,

@@ -89,7 +89,7 @@ public class TextBoxPageTests
             Assert.True(low.Focus());
             keyboard.Show(AutoSuggestBoxReadings.Keyboard);
 
-            Assert.Equal(AutoSuggestBoxReadings.Keyboard.Top, Behaviours.KeyboardPanTests.CaretBottomIn(low, scene.Window), 0.01);
+            Behaviours.KeyboardPanTests.AssertLineAtTop(AutoSuggestBoxReadings.Keyboard.Top, Behaviours.KeyboardPanTests.CaretBottomIn(low, scene.Window));
 
             keyboard.Hide();
             Assert.Equal(rest, low.TranslatePoint(default, scene.Window)!.Value.Y, 0.01);
@@ -132,7 +132,7 @@ public class TextBoxPageTests
 
             var inView = Behaviours.KeyboardPanTests.CaretBottomIn(lines, scroll);
             Assert.InRange(inView, 0, scroll.Viewport.Height + 1 / 2.4);
-            Assert.Equal(landscape.Top, Behaviours.KeyboardPanTests.CaretBottomIn(lines, scene.Window), 0.01);
+            Behaviours.KeyboardPanTests.AssertLineAtTop(landscape.Top, Behaviours.KeyboardPanTests.CaretBottomIn(lines, scene.Window));
         }
         finally
         {
