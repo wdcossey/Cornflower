@@ -66,7 +66,14 @@ defaults) and its times are the phone's. Started from the launcher, the sample r
    The script checks that the title is the page `-Page` asked for, in any case. A Debug build also
    writes `CORNFLOWER cost <line>` after the ready line, what the page cost to open
    ([`docs/performance`](../../docs/performance/README.md#in-a-debug-build)).
-6. Saves the screen with `adb exec-out screencap -p`, its PNG redirected to `frame.png` byte for
+6. Reads the display's refresh rate with the page up, from the first line of
+   `dumpsys SurfaceFlinger --latency` (the vsync period: 16666666 ns at 60 Hz, 8333333 at 120 Hz), and
+   the system's `peak_refresh_rate` and `min_refresh_rate` settings (`settings get system`; on a Pixel,
+   Smooth display), and prints them: timings taken at one rate aren't a baseline for another. A display
+   that varies its rate may read lower while the page is idle than while it moves, so compare the
+   settings too. `helpers.ps1` holds the two readers, and `selftest.ps1` checks them on known answers,
+   with no phone (`pwsh -NoProfile -File tools/android/selftest.ps1`), as CI's `tools` job does.
+7. Saves the screen with `adb exec-out screencap -p`, its PNG redirected to `frame.png` byte for
    byte (PowerShell 7.4 keeps a native command's bytes when it redirects them to a file), and
    checks the file starts with PNG's signature: `exec-out` passes on neither screencap's exit code
    nor its errors apart from its output, so a failed screencap shows as text in the file, which the
@@ -78,7 +85,7 @@ otherwise. `artifacts/` is ignored by git.
 | File | What |
 |---|---|
 | `frame.png` | The phone's screen at its own resolution, status bar and all |
-| `run.json` | The device, the APK, `launchState` and `totalTimeMs` from `am start -W`, the page opened (`page`) and the shell's time to open it (`openMs`), the ready line's facts (`ready`), and in a Debug build the cost line (`cost`) |
+| `run.json` | The device, the APK, `launchState` and `totalTimeMs` from `am start -W`, the page opened (`page`) and the shell's time to open it (`openMs`), the ready line's facts (`ready`), the display's refresh rate with the page up (`refreshHz`, from SurfaceFlinger's vsync period) and the system's `peak_refresh_rate` and `min_refresh_rate` settings as Android stores them (`peakRefreshSetting`, `minRefreshSetting`, null where unset), and in a Debug build the cost line (`cost`) |
 | `logcat.txt` | The run's whole log, also written when the ready line never comes |
 
 `adb` is taken from `$ANDROID_HOME/platform-tools`, then `$ANDROID_SDK_ROOT/platform-tools`, then

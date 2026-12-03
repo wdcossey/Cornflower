@@ -147,3 +147,6 @@ jobs:
       # The test suite runs it too (RealWindowTests); here it fails fast, in its own step, with its own output.
       - name: drive.ps1's self-test
         run: pwsh -NoProfile -File tools/real-window/selftest.ps1
+
+      - name: The Android run's self-test
+        run: pwsh -NoProfile -File tools/android/selftest.ps1
