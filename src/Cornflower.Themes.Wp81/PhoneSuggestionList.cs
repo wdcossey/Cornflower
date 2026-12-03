@@ -120,6 +120,9 @@ internal static class PhoneSuggestionList
         private TextBox? _textBox;
         private Control? _list;
         private Point? _placedAt;
+
+        /// <summary>The next frame's placing, while a tilt round the box draws it away from its place at rest.</summary>
+        private IDisposable? _tiltFrame;
         private TopLevel? _top;
         private IPhoneKeyboard? _keyboard;
         private bool _keyboardWasOpen;
@@ -255,6 +258,8 @@ internal static class PhoneSuggestionList
         private void OnClosed(object? sender, EventArgs e)
         {
             _placedAt = null;
+            _tiltFrame?.Dispose();
+            _tiltFrame = null;
             if (_textBox is not null)
                 _textBox.LayoutUpdated -= OnLaidOut;
         }
@@ -337,6 +342,16 @@ internal static class PhoneSuggestionList
             _popup.VerticalOffset = offset;
             _placedAt = at;
             list.MaxHeight = Math.Min(room, _box.MaxDropDownHeight);
+            // A tilt round the box (a ListView item's, tapped as the list opens) draws it away from its place at rest,
+            // and its frames lay nothing out: hung and sized again each frame until the tilt is over, so the list follows
+            // the box and ends hung from it at rest, sized for it, as the pan moves the page for it at rest (#302).
+            if (PhoneKeyboardPan.InAtRest(_textBox, default, _top) is { } rest
+                && (Math.Abs(rest.X - at.X) > 0.01 || Math.Abs(rest.Y - at.Y) > 0.01) && _tiltFrame is null)
+                _tiltFrame = CornflowerClock.RequestFrame(_textBox, () =>
+                {
+                    _tiltFrame = null;
+                    Place();
+                });
         }
     }
 

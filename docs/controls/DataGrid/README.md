@@ -96,11 +96,12 @@ focus there and the keyboard stays up, as for a tap on any `TextBox`.
 
 The row an edit starts in is put at rest as the edit starts, in the press, when the edit focused a `TextBox`, so a tap
 that edits a cell's text doesn't tilt its row, as a tap on a `TextBox` tilts nothing; the next press tilts it again. A
-check box's edit, which raises no keyboard, keeps the press's tilt. The keyboard comes up while the press's tilt
-would still be showing (its hold is 182.6 ms), and Wp81's keyboard pan reads the box's place as the keyboard comes:
-through the tilt, which sinks the row towards its middle, so once the tilt had eased back the box was lower than the
-page had moved for, and its caret's line ended cut by the keyboard's top (#297). Now the page stops with the box's
-caret line at the keyboard's top, as for a page's own `TextBox`.
+check box's edit, which raises no keyboard, keeps the press's tilt. This was first also how the keyboard pan read
+the box's place: the keyboard comes up while the press's tilt would still be showing (its hold is 182.6 ms), and the
+pan read the box through the tilt, so once the tilt had eased back the box was lower than the page had moved for, its
+caret's line cut by the keyboard's top (#297). The pan now measures any box with the tilts round it at rest (#302), so
+a box in a template column's display template, or in a row already being edited, stops with its caret line at the
+keyboard's top too.
 
 A check box column's box toggles at one tap (#298, the maintainer's decision). DataGrid edits in two steps: a press
 on a cell that isn't current only selects its row and makes it current, and a press on the current cell starts its

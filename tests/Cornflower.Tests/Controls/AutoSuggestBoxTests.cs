@@ -356,6 +356,35 @@ public class AutoSuggestBoxTests
         Assert.Equal(200, stage.InWindow(stage.List).Height, 0.01);
     }
 
+    // #302: a box in a tilting container, tapped, its keyboard and list up while the tilt holds. The list follows the
+    // box frame by frame and ends hung from it at rest, down to the keyboard: the tilt's frames lay nothing out, so a
+    // list placed through the tilt stayed where the tilt had the box, its sink and lean off (86.25 for 63.33 here).
+    [AvaloniaFact]
+    public void A_List_Opened_Mid_Tilt_Follows_The_Box_To_Rest()
+    {
+        using var clock = new TestClock();
+        var keyboard = new FakeKeyboard();
+        using var stage = new Stage(keyboard: keyboard);
+        Tilt.SetIsEnabled(stage.Slot, true);
+        var at = stage.TextBox.TranslatePoint(new Point(40, stage.TextBox.Bounds.Height - 20), stage.Window)!.Value;
+        var touch = stage.Window.TouchBegin(at);
+        Dispatcher.UIThread.RunJobs();
+        stage.Window.TouchEnd(touch, at);
+        Dispatcher.UIThread.RunJobs();
+
+        clock.At(100);
+        Assert.NotEqual(TiltState.Rest, Tilt.Current(stage.Slot));
+        keyboard.Show(Keyboard);
+        stage.Open(12);
+
+        clock.At(1000);
+        stage.Settle();
+        Assert.Equal(TiltState.Rest, Tilt.Current(stage.Slot));
+        Assert.Equal(stage.InWindow(stage.TextBox).Bottom - stage.TextBox.BorderThickness.Bottom, stage.InWindow(stage.List).Top, 0.01);
+        Assert.Equal(stage.InWindow(stage.TextBox).Left, stage.InWindow(stage.List).Left, 0.01);
+        Assert.Equal(Keyboard.Top - KeyboardGap, stage.InWindow(stage.List).Bottom, 0.01);
+    }
+
     // #232: a keyboard that grows with the list open and no new state change (reported by the window's insets alone, as
     // on Android) hangs the list down to the new keyboard's top.
     [AvaloniaFact]

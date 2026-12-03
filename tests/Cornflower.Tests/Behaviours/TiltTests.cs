@@ -1150,4 +1150,23 @@ public class TiltTests
         Assert.Null(CfTilt.TargetOf(button).RenderTransform);
         page.Window.TouchEnd(touch, corner);
     }
+
+    // The walk the eye and the keyboard pan share (#302) takes a place as TranslatePoint does with no tilt showing: a
+    // right-to-left panel's mirror included, as Avalonia's own walk takes it.
+    [AvaloniaFact]
+    public void ToAncestorUntilted_Is_TranslatePoint_With_No_Tilt_Right_To_Left_Too()
+    {
+        var part = new Border { Width = 40, Height = 20, Margin = new Thickness(30, 10, 0, 0), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+        var panel = new StackPanel { FlowDirection = FlowDirection.RightToLeft, Margin = new Thickness(20, 50, 60, 0), Children = { part } };
+        using var scene = new Scene(new StackPanel { Children = { panel } });
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(part.HasMirrorTransform || panel.HasMirrorTransform, "nothing is mirrored");
+
+        var point = new Point(5, 7);
+        var expected = part.TranslatePoint(point, scene.Window)!.Value;
+        var actual = CfTilt.ToAncestorUntilted(part, scene.Window)!.Value.Transform(point);
+        Assert.Equal(expected.X, actual.X, 1e-9);
+        Assert.Equal(expected.Y, actual.Y, 1e-9);
+        Assert.Null(CfTilt.ToAncestorUntilted(scene.Window, part));
+    }
 }

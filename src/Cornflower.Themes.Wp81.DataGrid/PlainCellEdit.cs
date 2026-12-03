@@ -21,11 +21,9 @@ namespace Cornflower.Themes.Wp81.DataGrid;
 /// TextBox. (Under a mouse the release focuses nothing, so that capture changes nothing there.) An edit started from
 /// the keyboard or code is left alone.</para>
 /// <para><b>The row an edit starts in stands still.</b> The row's tilt (the plain row's press) is put at rest as the
-/// edit starts, so a tap that edits a cell doesn't tilt its row, as a tap on a TextBox tilts nothing. The keyboard comes
-/// up with the box's focus while the press's tilt would still be showing, and Wp81's keyboard pan reads the box's place
-/// as the keyboard comes, through the tilt, which sinks the row towards its middle: once the tilt had eased back, the
-/// box was lower than the pan had moved the page for, and its caret's line ended cut by the keyboard's top (#297). Put
-/// at rest by turning the tilt off and on again, at animation priority over the theme's and an app's values, so they
+/// edit starts, so a tap that edits a cell doesn't tilt its row, as a tap on a TextBox tilts nothing. (It was first also
+/// what kept Wp81's keyboard pan from reading the box through the tilt, #297; the pan now measures any box with the
+/// tilts round it at rest, #302.) Put at rest by turning the tilt off and on again, at animation priority over the theme's and an app's values, so they
 /// stand after; the next press tilts the row again. Only for an edit whose focused element is a TextBox, which the
 /// keyboard comes up for: a check box's edit, or a template column's picker, raises no keyboard and keeps the
 /// press's tilt, the only sign of the press there. An edit started from the keyboard or code has no press, and a row
