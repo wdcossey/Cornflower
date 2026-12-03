@@ -237,9 +237,11 @@ if ($Page -and $opened -ne $Page) { throw "Asked for the page '$Page', but the a
 
 # The display's refresh rate with the page up, and the user's setting for it (Smooth display on a Pixel), so a run's
 # timings are compared with runs at the same rate. A display that varies its rate may show a lower one while idle.
-$refreshHz = RefreshHzOf (Adb shell dumpsys SurfaceFlinger --latency)
-$peakRefreshSetting = SettingOf (Adb shell settings get system peak_refresh_rate)
-$minRefreshSetting = SettingOf (Adb shell settings get system min_refresh_rate)
+# Each is a fact about the run, not a check: one adb can't read is null, and the run goes on.
+function AdbOrNull { try { Adb @args } catch { Write-Warning "$($_.Exception.Message)"; $null } }
+$refreshHz = RefreshHzOf (AdbOrNull shell dumpsys SurfaceFlinger --latency)
+$peakRefreshSetting = SettingOf (AdbOrNull shell settings get system peak_refresh_rate)
+$minRefreshSetting = SettingOf (AdbOrNull shell settings get system min_refresh_rate)
 Step "Display: $(if ($refreshHz) { "$refreshHz Hz" } else { 'refresh rate not read' }); peak_refresh_rate $($peakRefreshSetting ?? 'unset'), min_refresh_rate $($minRefreshSetting ?? 'unset')"
 
 # 7. The frame, straight from screencap: PowerShell 7.4 redirects a native command's output to a file byte for

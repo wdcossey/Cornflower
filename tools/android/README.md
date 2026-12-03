@@ -69,7 +69,8 @@ defaults) and its times are the phone's. Started from the launcher, the sample r
 6. Reads the display's refresh rate with the page up, from the first line of
    `dumpsys SurfaceFlinger --latency` (the vsync period: 16666666 ns at 60 Hz, 8333333 at 120 Hz), and
    the system's `peak_refresh_rate` and `min_refresh_rate` settings (`settings get system`; on a Pixel,
-   Smooth display), and prints them: timings taken at one rate aren't a baseline for another. A display
+   Smooth display), and prints them: timings taken at one rate aren't a baseline for another. A reading adb
+   can't take is null, with a warning, and the run goes on. A display
    that varies its rate may read lower while the page is idle than while it moves, so compare the
    settings too. `helpers.ps1` holds the two readers, and `selftest.ps1` checks them on known answers,
    with no phone (`pwsh -NoProfile -File tools/android/selftest.ps1`), as CI's `tools` job does.
