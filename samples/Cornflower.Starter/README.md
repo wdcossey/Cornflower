@@ -61,5 +61,3 @@ dotnet build samples/Cornflower.Starter.Android -t:Run
 - **Motion** is `CornflowerConfig`: `Animated` off makes every Cornflower motion jump to its end.
 - **Back** is the platform's back request (`TopLevel.BackRequested`). The `PageNavigationHost` pops a page; a page can
   take it first, as the main page does to leave the check mode; Cornflower's popups take it before either.
-- **The `PageNavigationHost` is stretched by hand** in `Shell`: it is a `ContentControl`, which Wp81Theme lays out at
-  the top left, as the phone's ContentControl does, so without it a page is only as tall as its content ([#307](https://github.com/wdcossey/Cornflower/issues/307)).

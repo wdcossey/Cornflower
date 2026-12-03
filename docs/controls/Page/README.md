@@ -53,7 +53,8 @@ or gesture on Android, Alt+Left on desktop). Either:
 
 - **host the root page in a `PageNavigationHost`** (`<PageNavigationHost Page="{...}" />` as the window's content):
   Avalonia forwards the request to the page, and a `NavigationPage` pops with its `PageTransition` and marks it handled
-  while it has a page to go back to; or
+  while it has a page to go back to. Wp81 stretches the host's page over the window, as the phone's `Frame` fills it
+  (#307); or
 - **handle `TopLevel.BackRequested` yourself**, as the sample's `page` page does, to go back with the transition each
   page came with (which `PopAsync()` does by itself): mark the request handled while there is a page to go back to,
   and leave it alone on the first page.
