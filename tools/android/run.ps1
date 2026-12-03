@@ -7,7 +7,7 @@
 .DESCRIPTION
     Writes into one folder per run (artifacts/device/<yyyyMMdd-HHmmss>-<model> by default, which git
     ignores): frame.png, the phone's screen at its own resolution; run.json, the device, the start
-    time Android measured and the sample's ready line; and logcat.txt, the run's log. Exits non-zero
+    time Android measured, the sample's ready line and the display's refresh rate; and logcat.txt, the run's log. Exits non-zero
     if any step fails, with logcat.txt kept.
 
     The app opens the page -Page names, by its catalogue title in any case, passed as the intent's
@@ -47,6 +47,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 # Each argument reaches adb as it is, quotes and all; a profile that set Legacy would mangle a -Page title's quotes.
 $PSNativeCommandArgumentPassing = 'Standard'
+. (Join-Path $PSScriptRoot 'helpers.ps1')
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
 $SampleDir = Join-Path $Repo 'samples' 'Cornflower.Sample.Android'
 $Project = Join-Path $SampleDir 'Cornflower.Sample.Android.csproj'
@@ -234,6 +235,15 @@ $openMs = if ($facts -match '(?:^| )open=(\d+)ms') { [int]$Matches[1] } else { $
 if (-not $opened) { throw "The ready line names no page: $facts" }
 if ($Page -and $opened -ne $Page) { throw "Asked for the page '$Page', but the app opened '$opened'." }
 
+# The display's refresh rate with the page up, and the user's setting for it (Smooth display on a Pixel), so a run's
+# timings are compared with runs at the same rate. A display that varies its rate may show a lower one while idle.
+# Each is a fact about the run, not a check: one adb can't read is null, and the run goes on.
+function AdbOrNull { try { Adb @args } catch { Write-Warning "$($_.Exception.Message)"; $null } }
+$refreshHz = RefreshHzOf (AdbOrNull shell dumpsys SurfaceFlinger --latency)
+$peakRefreshSetting = SettingOf (AdbOrNull shell settings get system peak_refresh_rate)
+$minRefreshSetting = SettingOf (AdbOrNull shell settings get system min_refresh_rate)
+Step "Display: $(if ($refreshHz) { "$refreshHz Hz" } else { 'refresh rate not read' }); peak_refresh_rate $($peakRefreshSetting ?? 'unset'), min_refresh_rate $($minRefreshSetting ?? 'unset')"
+
 # 7. The frame, straight from screencap: PowerShell 7.4 redirects a native command's output to a file byte for
 #    byte. exec-out, not shell, so that no terminal on the phone's side turns its line feeds into CR LF. exec-out
 #    gives back neither screencap's exit code nor its stderr apart (an error comes down the same stream), so the file
@@ -258,21 +268,24 @@ $cost = if ($costLine) { $costLine.Substring($costLine.IndexOf($CostMarker) + $C
 if ($cost) { Step "Cost: $cost" }
 
 $run = [ordered]@{
-    when          = (Get-Date).ToString('o')
-    model         = $model
-    android       = $release
-    sdk           = [int]$sdk
-    wmSize        = $wmSize
-    wmDensity     = $wmDensity
-    configuration = $Configuration
-    apk           = $apk.Name
-    apkBytes      = $apk.Length
-    launchState   = $launchState
-    totalTimeMs   = $totalTime
-    page          = $opened
-    openMs        = $openMs
-    ready         = $facts
-    cost          = $cost
+    when               = (Get-Date).ToString('o')
+    model              = $model
+    android            = $release
+    sdk                = [int]$sdk
+    wmSize             = $wmSize
+    wmDensity          = $wmDensity
+    refreshHz          = $refreshHz
+    peakRefreshSetting = $peakRefreshSetting
+    minRefreshSetting  = $minRefreshSetting
+    configuration      = $Configuration
+    apk                = $apk.Name
+    apkBytes           = $apk.Length
+    launchState        = $launchState
+    totalTimeMs        = $totalTime
+    page               = $opened
+    openMs             = $openMs
+    ready              = $facts
+    cost               = $cost
 }
 Write-Utf8 (Join-Path $Out 'run.json') ($run | ConvertTo-Json)
 
