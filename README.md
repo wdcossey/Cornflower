@@ -136,6 +136,10 @@ dotnet test  Cornflower.sln
 - **`dotnet test` is the gate**, on any OS, with .NET SDK 11 (which `global.json` pins, for the libraries' `net11.0`),
   the .NET 10 runtime (the tests and tools run on it; SDK 10 brings it) and git, and nothing else: every
   control is checked headless against the reference's measurements, and CI runs the same suite on every pull request.
+- **PowerShell 7.4 or later** (`pwsh`, free on Windows, macOS and Linux:
+  [`tools/README.md`](tools/README.md#powershell) says how to install it) runs the device run, the real window and
+  their self-tests. Building and testing the source doesn't need it. The tools may move to C# later
+  ([ADR 0008](docs/decisions/0008-tool-languages.md)).
 - **The real window** (`tools/real-window/drive.ps1`) runs on a Windows PC with a display, and on Windows only for now.
 - **The device run** (`tools/android/run.ps1`) runs on any OS with `pwsh`, the .NET SDK's `android` workload and
   `adb`. An Android emulator is fine for layout and a smoke run; a real phone is preferred, as only real hardware
