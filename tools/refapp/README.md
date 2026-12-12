@@ -45,7 +45,7 @@ capture, `index.json` for the run, and `index.html`, which lays every state out 
 
 `-Device` names one of the seven 8.1 Update 1 profiles as `AppDeployCmd /EnumerateDevices` lists it after
 `Emulator 8.1 U1 `, and `vm\session.ps1` looks its index up at each run: installing another emulator
-renumbers the list, as Windows 10 Mobile's did on 2026-12-08, moving 8.1 Update 1 from 7 to 13 to 13 to 19.
+renumbers the list, as Windows 10 Mobile's did on 2026-12-08, moving 8.1 Update 1 from indexes 7-13 to 13-19.
 Any other name is refused. Each profile's run folders end in its tag. Runs before then are named
 `dev<n>` for the index the profile had, and the sections below name profiles by those numbers:
 
