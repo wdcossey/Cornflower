@@ -39,11 +39,14 @@ dark, light = th['Default'], th['Light']
 with open(args.crosscheck) as fh:
     _cc = json.load(fh)
 RUN, cc = _cc['capture'], _cc['results']
-# The token comments name the run as a capture of the reference profile: device 11, 8.1 Update 1
-# 1080p 5.5" (ADR 0001). A run on another device can be cross-checked, but tokens aren't written from it.
-if not re.search(r'-dev11\b', RUN):
-    sys.exit(f'{RUN} is not a run on device 11, the reference profile: the tokens are written from a '
-             'reference-profile run. Cross-check other devices with crosscheck.py alone.')
+# The token comments name the run as a capture of the reference profile, 8.1 Update 1 1080P 5.5"
+# (ADR 0001): its run folders end -1080p5.5, or -dev11 before 2026-12-08, when it was device 11. A run on
+# another profile can be cross-checked, but tokens aren't written from it.
+if not re.search(r'-(dev11|1080p5\.5)\b', RUN):
+    sys.exit(f'{RUN} is not a run on the reference profile, 1080P 5.5": the tokens are written from a '
+             'reference-profile run. Cross-check other profiles with crosscheck.py alone.')
+# How the comments name the profile: an old run's index, so a run named dev11 writes the files as they are.
+PROFILE = 'device 11' if re.search(r'-dev11\b', RUN) else '1080P 5.5"'
 
 
 def run_of(theme, key):
@@ -170,7 +173,7 @@ L = [HEAD, f'''  <!--
     dictionary is Light. HighContrastBlack and HighContrastWhite are not here yet. The keys are the SDK's own.
 
     Each entry ends with a comment naming its source key and, where the reference app read the value on the
-    phone, "run:" with the capture's specimen, variant and state (refapp run {RUN}, device 11, the
+    phone, "run:" with the capture's specimen, variant and state (refapp run {RUN}, {PROFILE}, the
     reference profile; index.json is the run's own resource read). A run value is the file's unless the comment
     says otherwise.
 
@@ -253,7 +256,7 @@ T = [HEAD, f'''  <!--
     Source: the entries outside the theme dictionaries of the Windows Phone 8.1 SDK's themeresources.xaml, the
     same in both themes. Each entry ends with a comment naming its source key and, where the reference app read
     the value on the phone, "run:" with the capture's specimen, variant and state (refapp run
-    {RUN}, device 11). Every value the run read is the file's.
+    {RUN}, {PROFILE}). Every value the run read is the file's.
 
     Not here: the font family keys (PhoneFontFamilyNormal and the rest, ContentControlThemeFontFamily,
     PivotHeaderItemFontFamily), which are for Fonts.axaml; and the sizes the SDK's TextBlock styles set as
@@ -274,7 +277,7 @@ S = [HEAD, f'''  <!--
     Source: the entries outside the theme dictionaries of the Windows Phone 8.1 SDK's themeresources.xaml, the
     same in both themes. Each entry ends with a comment naming its source key and, where the reference app read
     the value on the phone, "run:" with the capture's specimen, variant and state (refapp run
-    {RUN}, device 11). Values are in view pixels.
+    {RUN}, {PROFILE}). Values are in view pixels.
 
     Each keeps the file's type, even where its template's property has another: CheckBoxBorderThemeThickness
     and RadioButtonBorderThemeThickness are doubles, and SliderBorderThemeThickness is a Thickness that the
@@ -328,7 +331,7 @@ C = ['''// Expected token values, written out here because CI can't read the ref
 // its Default (dark) and Light dictionaries, and the entries outside them. The default and the named accents
 // from the phone's registry (the 8.1 Update 1 image's config\\SOFTWARE, Control Panel\\Theme: DefaultAccent and
 // Accents\\<i>), with the SDK's AccentColors\\<Name>.xaml compared in each source.
-// "run" names a capture of refapp run {RUN} (device 11,
+// "run" names a capture of refapp run {RUN} ({PROFILE},
 // the reference profile) in which the phone resolved the same value.
 // Values: colours and brushes #AARRGGBB, with a brush's Opacity after "@"; thicknesses left,top,right,bottom;
 // font weights as numbers.
@@ -339,7 +342,7 @@ internal static class TokenExpectations
 {
     /// <summary>The keys in the theme dictionaries: key, kind, dark, light, source.</summary>
     internal static readonly ThemedToken[] Themed =
-    ['''.replace('{RUN}', RUN)]
+    ['''.replace('{RUN}', RUN).replace('{PROFILE}', PROFILE)]
 for k in sorted(dark):
     kind, dv = expect('Default', k, dark)
     _, lv = expect('Light', k, light)
