@@ -15,8 +15,8 @@ numbers are kept below.
 From this PC, with the VM up and signed in:
 
 ```
-pwsh -NoProfile -File tools/refapp/run.ps1             # device 11, the reference: 8.1 Update 1 1080p 5.5"
-pwsh -NoProfile -File tools/refapp/run.ps1 -Device 10  # 8.1 Update 1 720p 4.7"
+pwsh -NoProfile -File tools/refapp/run.ps1                           # the reference profile: 8.1 Update 1 1080P 5.5"
+pwsh -NoProfile -File tools/refapp/run.ps1 -Device '720P 4.7 inch'   # 8.1 Update 1 720P 4.7"
 pwsh -NoProfile -File tools/refapp/run.ps1 -Popups only                     # the popups alone, in about 2 minutes
 pwsh -NoProfile -File tools/refapp/run.ps1 -Only 'CheckBox|Radio'             # just these specimens
 pwsh -NoProfile -File tools/refapp/run.ps1 -Popups only -Grab               # the popups, with a screenshot of each, in about 4 minutes
@@ -32,7 +32,7 @@ pwsh -NoProfile -File tools/refapp/run.ps1 -Probe keyboardpanboxes            # 
 pwsh -NoProfile -File tools/refapp/run.ps1 -Probe flipview                     # FlipView's release, snap and ends (#211; also flipvertical, gridview, grouped, semanticzoom; #225 groupedpush -Record)
 pwsh -NoProfile -File tools/refapp/run.ps1 -Probe listintoview                 # a selected list low on a page: does the page move? (#220; also listintoviewfocus)
 pwsh -NoProfile -File tools/refapp/run.ps1 -Popups only -Grab -Only '^(AutoSuggestBox|ContentDialog/keyboard)$'   # popups by name, or name/variant
-pwsh -NoProfile -File tools/refapp/run.ps1 -Native -Device 13                 # what the phone computes, read through its API, in about 4 minutes (see Native readings)
+pwsh -NoProfile -File tools/refapp/run.ps1 -Native -Device 'qHD 5 inch'      # what the phone computes, read through its API, in about 4 minutes (see Native readings)
 ```
 
 `run.ps1` runs under PowerShell 7.4 or later (`pwsh`, [`tools/README.md`](../README.md#powershell)), on
@@ -40,9 +40,26 @@ Linux, macOS or Windows, with OpenSSH's `ssh` and `scp`; the scripts in `vm\` ru
 names the folder the runs go in; without it, `$CORNFLOWER_REFERENCE/refapp`, or on Windows, with that
 unset, `R:\cornflower-reference\refapp`.
 
-Results go to a run folder, `<yyyyMMdd-HHmm>-dev<n>`, in that `-Out` folder: one PNG and one JSON per
+Results go to a run folder, `<yyyyMMdd-HHmm>-<tag>`, in that `-Out` folder: one PNG and one JSON per
 capture, `index.json` for the run, and `index.html`, which lays every state out dark beside light.
-Device indexes are in `wp81-emulator-profiles.md` in the reference folder.
+
+`-Device` names one of the seven 8.1 Update 1 profiles as `AppDeployCmd /EnumerateDevices` lists it after
+`Emulator 8.1 U1 `, and `vm\session.ps1` looks its index up at each run: installing another emulator
+renumbers the list, as Windows 10 Mobile's did on 2026-12-08, moving 8.1 Update 1 from 7 to 13 to 13 to 19.
+Any other name is refused. Each profile's run folders end in its tag. Runs before then are named
+`dev<n>` for the index the profile had, and the sections below name profiles by those numbers:
+
+| `-Device` | Tag | Before 2026-12-08 |
+|---|---|---|
+| `WVGA 4 inch 512MB` | `wvga4-512mb` | device 7, `dev7` |
+| `WVGA 4 inch` | `wvga4` | device 8, `dev8` |
+| `WXGA 4.5 inch` | `wxga4.5` | device 9, `dev9` |
+| `720P 4.7 inch` | `720p4.7` | device 10, `dev10` |
+| `1080P 5.5 inch`, the default and the reference ([ADR 0001](../../docs/decisions/0001-what-faithful-means.md)) | `1080p5.5` | device 11, `dev11` |
+| `1080P 6 inch` | `1080p6` | device 12, `dev12` |
+| `qHD 5 inch` | `qhd5` | device 13, `dev13` |
+
+The profiles' sizes are in `wp81-emulator-profiles.md` in the reference folder.
 
 `-Only <regex>` keeps the specimens whose name matches, and the popups whose name or `<name>/<variant>` does
 (`ContentDialog/keyboard`). `-Popups also` adds the popups to a
@@ -174,7 +191,7 @@ catalogue also has ScrollViewer 16 and ScrollBar 42 ([the panning indicator](#sc
   template root. Their states are on inner parts, such as the date picker's flyout button and
   the list's items, and the suite doesn't walk those yet. The list items are covered by the
   separate ListViewItem specimen. The Slider's template really has only Normal and Disabled.
-- **Other profiles.** Devices 10, 11 and 12 have run (below). Run `-Device 13` for qHD 5", and so on.
+- **Other profiles.** Devices 10, 11 and 12 have run (below). Run `-Device 'qHD 5 inch'` for qHD 5", and so on.
 
 ## Runs by profile (2026-11-08)
 

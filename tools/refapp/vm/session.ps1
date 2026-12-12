@@ -4,8 +4,12 @@
 #
 # Deploys and launches the app (starting the emulator if it isn't running), waits for the app to
 # write done.txt, pulls its local folder into out\, and reports progress in status.txt.
+#
+# -DeviceName is the emulator's whole name as AppDeployCmd /EnumerateDevices lists it ('Emulator 8.1 U1 1080P 5.5
+# inch'). Its index is looked up here at each run: installing another emulator (Windows 10 Mobile's, 2026-12-08)
+# renumbers the list.
 param(
-    [int]$Device = 10,
+    [Parameter(Mandatory = $true)][string]$DeviceName,
     [Parameter(Mandatory = $true)][string]$ProductId,
     [string]$Root = 'C:\cornflower\refapp',
     [int]$TimeoutMinutes = 40,
@@ -27,10 +31,24 @@ function Status([string]$Text) {
     Add-Content -Path $log -Value "$(Get-Date -Format s) $Text"
 }
 
-Set-Content -Path $log -Value "$(Get-Date -Format s) session: device $Device, product $ProductId"
+Set-Content -Path $log -Value "$(Get-Date -Format s) session: device '$DeviceName', product $ProductId"
 $tools = 'C:\Program Files (x86)\Microsoft SDKs\Windows Phone\v8.1\Tools'
 $deploy = Join-Path $tools 'AppDeploy\AppDeployCmd.exe'
 $ise = Join-Path $tools 'IsolatedStorageExplorerTool\ISETool.exe'
+
+# Each line of the list is an index, a tab or more, and the whole name; one name can begin another
+# ('Emulator 8.1 U1 WVGA 4 inch' and its 512MB), so the name is matched whole.
+$listed = @(& $deploy /EnumerateDevices 2>&1 | ForEach-Object { "$_" })
+$found = @(foreach ($line in $listed) { if ($line -match '^\s*(\d+)\s+(.+?)\s*$' -and $Matches[2] -eq $DeviceName) { [int]$Matches[1] } })
+if ($found.Count -ne 1) {
+    $listed | Add-Content -Path $log
+    Status "failed: AppDeployCmd /EnumerateDevices lists '$DeviceName' $($found.Count) times; see session.log"
+    exit 1
+}
+
+$Device = $found[0]
+Add-Content -Path $log -Value "$(Get-Date -Format s) '$DeviceName' is device $Device"
+# More than one emulator can be running, one per profile: touch.ps1 finds this one by its window title, its name.
 
 $appx = Get-ChildItem (Join-Path $Root 'app\AppPackages') -Recurse -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Extension -eq '.appx' } | Select-Object -First 1
@@ -118,19 +136,12 @@ if ($Probe) {
     else {
         Add-Content -Path $log -Value "$(Get-Date -Format s) ready.txt gives no timeout ('$timeoutLine'); a probe may take 8 minutes"
     }
-    # More than one emulator can be running, one per profile: touch the one this device is, by its window title.
-    $name = (& $deploy /EnumerateDevices 2>&1 | Where-Object { $_ -match "^\s*$Device\s+(.+?)\s*$" } | ForEach-Object { $Matches[1] } | Select-Object -First 1)
-    if (-not $name) {
-        Status "failed: AppDeployCmd /EnumerateDevices names no device $Device"
-        exit 1
-    }
-
     # -Record: ffmpeg's gdigrab records the emulator's display window from before the touches until done.txt, at the
     # times the frames were grabbed (record.mkv, lossless), and ffprobe lists each frame's time (frames.csv).
     if ($Record) {
-        $rect = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'vm\touch.ps1') -Gestures none -Log (Join-Path $Root 'rect.log') -Title $name -RectOnly | Where-Object { $_ -match '^rect ' }
+        $rect = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'vm\touch.ps1') -Gestures none -Log (Join-Path $Root 'rect.log') -Title $DeviceName -RectOnly | Where-Object { $_ -match '^rect ' }
         if (-not $rect) {
-            Status "failed: no display window to record for '$name'; see rect.log"
+            Status "failed: no display window to record for '$DeviceName'; see rect.log"
             exit 1
         }
 
@@ -152,8 +163,8 @@ if ($Probe) {
         Add-Content -Path $log -Value "$(Get-Date -Format s) recording $rect, pid $($recorder.Id)"
     }
 
-    Status "probing: playing the touches on '$name'"
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'vm\touch.ps1') -Gestures (Join-Path $in 'IsolatedStore\gestures.txt') -Log (Join-Path $Root 'touch.log') -Title $name -Mode $TouchMode
+    Status "probing: playing the touches on '$DeviceName'"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'vm\touch.ps1') -Gestures (Join-Path $in 'IsolatedStore\gestures.txt') -Log (Join-Path $Root 'touch.log') -Title $DeviceName -Mode $TouchMode
     if ($LASTEXITCODE -ne 0) {
         $touchFailed = $LASTEXITCODE
         Stop-Recorder

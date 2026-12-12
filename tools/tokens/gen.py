@@ -39,11 +39,12 @@ dark, light = th['Default'], th['Light']
 with open(args.crosscheck) as fh:
     _cc = json.load(fh)
 RUN, cc = _cc['capture'], _cc['results']
-# The token comments name the run as a capture of the reference profile: device 11, 8.1 Update 1
-# 1080p 5.5" (ADR 0001). A run on another device can be cross-checked, but tokens aren't written from it.
-if not re.search(r'-dev11\b', RUN):
-    sys.exit(f'{RUN} is not a run on device 11, the reference profile: the tokens are written from a '
-             'reference-profile run. Cross-check other devices with crosscheck.py alone.')
+# The token comments name the run as a capture of the reference profile, 8.1 Update 1 1080P 5.5"
+# (ADR 0001): its run folders end -1080p5.5, or -dev11 before 2026-12-08, when it was device 11. A run on
+# another profile can be cross-checked, but tokens aren't written from it.
+if not re.search(r'-(dev11|1080p5\.5)\b', RUN):
+    sys.exit(f'{RUN} is not a run on the reference profile, 1080P 5.5": the tokens are written from a '
+             'reference-profile run. Cross-check other profiles with crosscheck.py alone.')
 
 
 def run_of(theme, key):

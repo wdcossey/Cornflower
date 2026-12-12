@@ -15,7 +15,7 @@
     3. register and start a scheduled task in the signed-in desktop that deploys the app, waits
        for its done.txt and pulls its local folder with ISETool (vm\session.ps1)
     4. poll C:\cornflower\refapp\status.txt until done or failed
-    5. copy the results to <-Out>/<timestamp>-dev<Device>, write index.html, remove the task
+    5. copy the results to <-Out>/<timestamp>-<profile's tag>, write index.html, remove the task
 
   -Out is where run folders go: by default $env:CORNFLOWER_REFERENCE/refapp, or on Windows, with that
   unset, R:\cornflower-reference\refapp. Elsewhere, give one or the other. -NoProfile keeps a profile's
@@ -23,8 +23,8 @@
 
 .EXAMPLE
   pwsh -NoProfile -File tools/refapp/run.ps1
-  pwsh -NoProfile -File tools/refapp/run.ps1 -Device 13
-  pwsh -NoProfile -File tools/refapp/run.ps1 -Device 11 -Only 'Flyout|Dialog|ComboBox'
+  pwsh -NoProfile -File tools/refapp/run.ps1 -Device 'qHD 5 inch'
+  pwsh -NoProfile -File tools/refapp/run.ps1 -Only 'Flyout|Dialog|ComboBox'
   pwsh -NoProfile -File tools/refapp/run.ps1 -Out ~/cornflower-reference/refapp
 
   -Only keeps the specimens whose name matches the regex, and the popups whose name or name/variant does
@@ -54,11 +54,15 @@
   hidden, portrait and both landscapes), the TemplateSettings of ComboBox, ProgressBar, ProgressRing and
   ToggleSwitch, and the page's app bar's size and the visible bounds with it (app\Suite.Native.cs). They come back as native.json. It captures nothing.
 
-  Device indexes come from AppDeployCmd /EnumerateDevices: 7 to 13 are the 8.1 Update 1 profiles,
-  10 is 720p 4.7", 13 is qHD 5". See wp81-emulator-profiles.md in the reference folder.
+  -Device names one of the seven 8.1 Update 1 emulator profiles, as AppDeployCmd /EnumerateDevices lists it after
+  'Emulator 8.1 U1 ': '1080P 5.5 inch', the reference profile, by default. vm\session.ps1 looks its index up at each
+  run, as installing another emulator renumbers the list (Windows 10 Mobile's put 8.1 Update 1 at 13 to 19,
+  2026-12-08). A run folder is named for the profile's tag ($tags below): 1080p5.5 for the reference. Folders named
+  dev<n> are older runs, named for the index the profile had then: dev7 to dev13, in the order of $tags.
 #>
 param(
-    [int]$Device = 11,
+    [ValidateSet('WVGA 4 inch 512MB', 'WVGA 4 inch', 'WXGA 4.5 inch', '720P 4.7 inch', '1080P 5.5 inch', '1080P 6 inch', 'qHD 5 inch')]
+    [string]$Device = '1080P 5.5 inch',
     [string]$Only = '',
     [ValidateSet('', 'also', 'only')][string]$Popups = '',
     [switch]$Demo,
@@ -88,6 +92,20 @@ if (-not $Out) {
 # A full file system path, as scp is given it: scp knows neither ~ nor a PowerShell drive, nor this session's folder.
 $Out = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out)
 $here = $PSScriptRoot
+# Each 8.1 Update 1 profile's tag, for its run folders, in the order the SDK lists them (dev7 to dev13 before 2026-12-08).
+$tags = [ordered]@{
+    'WVGA 4 inch 512MB' = 'wvga4-512mb'
+    'WVGA 4 inch'       = 'wvga4'
+    'WXGA 4.5 inch'     = 'wxga4.5'
+    '720P 4.7 inch'     = '720p4.7'
+    '1080P 5.5 inch'    = '1080p5.5'
+    '1080P 6 inch'      = '1080p6'
+    'qHD 5 inch'        = 'qhd5'
+}
+# ValidateSet takes any case; the name on the VM is matched as the SDK spells it.
+$Device = @($tags.Keys | Where-Object { $_ -eq $Device })[0]
+$deviceName = "Emulator 8.1 U1 $Device"
+$tag = $tags[$Device]
 # Paths on the VM, which runs Windows.
 $remote = 'C:\cornflower\refapp'
 $task = 'cornflower-refapp'
@@ -141,8 +159,8 @@ if (-not ($build -match '^built ')) {
 
 $build | Select-Object -Last 3 | ForEach-Object { Write-Host "  $_" }
 
-Write-Host "3/5 starting the session task for device $Device"
-$taskArgs = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File $remote\vm\session.ps1 -Device $Device -ProductId $productId -Root $remote -TimeoutMinutes $TimeoutMinutes$(if ($Demo) { ' -Demo' })$(if ($Grab) { ' -Grab' })$(if ($Probe) { " -Probe -TouchMode $TouchMode" })$(if ($Record) { ' -Record' })$(if ($Native) { ' -Native' })"
+Write-Host "3/5 starting the session task for '$deviceName'"
+$taskArgs = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File $remote\vm\session.ps1 -DeviceName `"$deviceName`" -ProductId $productId -Root $remote -TimeoutMinutes $TimeoutMinutes$(if ($Demo) { ' -Demo' })$(if ($Grab) { ' -Grab' })$(if ($Probe) { " -Probe -TouchMode $TouchMode" })$(if ($Record) { ' -Record' })$(if ($Native) { ' -Native' })"
 Remote @"
 `$a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '$taskArgs'
 `$p = New-ScheduledTaskPrincipal -UserId `$env:USERNAME -LogonType Interactive -RunLevel Highest
@@ -171,7 +189,7 @@ if ($Demo -and $status -match '^done') {
 
 if ($status -notmatch '^done') {
     if ($status -match 'partial results pulled') {
-        $partial = Join-Path $Out ("{0}-dev{1}-partial" -f (Get-Date -Format 'yyyyMMdd-HHmm'), $Device)
+        $partial = Join-Path $Out ("{0}-{1}-partial" -f (Get-Date -Format 'yyyyMMdd-HHmm'), $tag)
         New-Item -ItemType Directory -Force $partial | Out-Null
         Copy-Scp @("${HostAlias}:C:/cornflower/refapp/out", "${HostAlias}:C:/cornflower/refapp/session.log", $partial)
         if ($Probe) {
@@ -190,7 +208,7 @@ if ($status -notmatch '^done') {
     throw "the run did not finish: $status"
 }
 
-$dest = Join-Path $Out ("{0}-dev{1}" -f (Get-Date -Format 'yyyyMMdd-HHmm'), $Device)
+$dest = Join-Path $Out ("{0}-{1}" -f (Get-Date -Format 'yyyyMMdd-HHmm'), $tag)
 Write-Host "5/5 copying the results to $dest"
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Scp @("${HostAlias}:C:/cornflower/refapp/out", "${HostAlias}:C:/cornflower/refapp/session.log", $dest)
