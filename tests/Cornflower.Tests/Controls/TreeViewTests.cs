@@ -286,6 +286,25 @@ public class TreeViewTests
         Assert.Equal(0, page.Offset.Y);
     }
 
+    // Only the row's own request is kept: a control inside a row, here a TextBox in a header template half off the page's
+    // foot, focused by a tap, still brings itself into view, as in Wp81's lists.
+    [AvaloniaFact]
+    public void A_Tap_On_A_TextBox_In_A_Row_Half_Off_The_Page_Brings_It_Into_View()
+    {
+        var box = new TextBox { Text = "name", Width = 200 };
+        var item = new TreeViewItem { Header = box };
+        var tree = new TreeView { Width = 300, Items = { item } };
+        var page = new ScrollViewer { Height = 200, Content = new StackPanel { Children = { new Border { Height = 170 }, tree } } };
+        using var scene = new Scene(new StackPanel { Children = { page } });
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var at = new Point(box.TranslatePoint(new Point(box.Bounds.Width / 2, 0), scene.Window)!.Value.X, page.TranslatePoint(new Point(0, 190), scene.Window)!.Value.Y);
+
+        Release(scene, PressAt(scene, at));
+
+        Assert.True(box.IsFocused);
+        Assert.True(page.Offset.Y > 0, $"the page didn't move: {page.Offset.Y}");
+    }
+
     private static Point PressAt(Scene scene, Point at)
     {
         scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);

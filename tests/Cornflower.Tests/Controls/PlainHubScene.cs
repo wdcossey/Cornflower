@@ -10,7 +10,8 @@ namespace Cornflower.Tests.Controls;
 
 /// <summary>
 /// A plain control in a Hub section partly in view (#304, #313): a 120-wide first section, then the control's section,
-/// its start 120 into the 450 view, the Hub's entrance over. What the plain lists' and trees' Hub tests share.
+/// its start 120 into the 450 view, the Hub's entrance over, as #304's DataGrid test builds its own. The plain TreeView's
+/// and TableView's Hub tests use it.
 /// </summary>
 internal sealed class PlainHubScene : IDisposable
 {

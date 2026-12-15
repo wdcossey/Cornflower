@@ -12,8 +12,9 @@
     (the page insets it), and the items in Wp81's ScrollViewer, which pans them up and down and sideways once a deep
     tree is wider than its slot. No focus adorner, as the phone's lists have none. A selection, at load or from code,
     doesn't bring its item into view (AutoScrollToSelectedItem off): it would scroll the page round the tree. Nor does a
-    press: what a press or a release in the tree asks to be seen stops at the tree, kept from a Hub round it
-    (PlainTreeKeepsScroll, #313); focus the keyboard moves still brings its item's header into view.
+    press: a press's or a release's request for a row stops at the tree, kept from a Hub round it
+    (PlainTreeKeepsScroll, #313); a control inside a row, and focus the keyboard moves (to the item, which asks for its
+    header), still bring themselves into view.
   -->
   <ControlTheme x:Key="{x:Type TreeView}" TargetType="TreeView">
     <Setter Property="Background" Value="Transparent" />
@@ -23,8 +24,8 @@
          view at load and at each selection, and the request scrolled the page round the tree. Keyboard focus still
          brings an item into view (BringIntoViewOnFocusChange). -->
     <Setter Property="AutoScrollToSelectedItem" Value="False" />
-    <!-- Nor for a press (#313): a press's focus asks for the whole row, which moved a page round the tree, and a Hub,
-         which hears handled requests, to the tree's section. -->
+    <!-- Nor for a press (#313): a press's focus asks for the whole row (PART_Row), which moved a page round the tree,
+         and a Hub, which hears handled requests, to the tree's section. -->
     <Setter Property="wp81:PlainTreeKeepsScroll.IsEnabled" Value="True" />
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
     <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
