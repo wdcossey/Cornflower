@@ -8,7 +8,8 @@ namespace Cornflower.Controls;
 /// marked handled, and marked here for a control round it that hears handled requests, the <see cref="Hub"/>, which
 /// then moves to no section for it (#304). Handled alone isn't the mark, as a ScrollViewer in a section handles a
 /// request it scrolls for, and the Hub still moves to that section. The plain DataGrid keeps the request a press's
-/// focus makes (its <c>PlainGridKeepsScroll</c>).
+/// focus makes (its <c>PlainGridKeepsScroll</c>), and the plain TreeView those a press or a release in it makes (its
+/// <c>PlainTreeKeepsScroll</c>, #313).
 /// </summary>
 internal static class KeptRequests
 {

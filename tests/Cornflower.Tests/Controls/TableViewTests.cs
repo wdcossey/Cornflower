@@ -327,4 +327,34 @@ public class TableViewTests
         Near(0, strip.TranslatePoint(default, table)!.Value.Y);
         Near(strip.Bounds.Height, rows.TranslatePoint(default, table)!.Value.Y);
     }
+
+    // In a Hub (#313): the Hub hears handled requests, and the table's own ScrollViewer takes a row's, so a tap on a row
+    // of a table whose section is partly in view would pan the Hub to it. It leaves the Hub where it is: the table is a
+    // list that keeps its scroll (KeepsScrollInList), and the Hub skips a request for such a list's item (#230).
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Row_In_A_Hub_Section_Partly_In_View_Leaves_The_Hub(string pointer)
+    {
+        var table = Table(5);
+        using var hub = new PlainHubScene(table);
+
+        hub.Tap(Row(table, 1), pointer);
+
+        Assert.Equal(1, table.SelectedIndex);
+        Assert.Equal(120, hub.Start, 0.01);
+    }
+
+    // The keyboard's focus still brings the table's section, as for any control in a section.
+    [AvaloniaFact]
+    public void Focus_The_Keyboard_Moves_To_A_Row_In_A_Hub_Section_Partly_In_View_Brings_The_Section()
+    {
+        var table = Table(5);
+        using var hub = new PlainHubScene(table);
+
+        Assert.True(Row(table, 1).Focus(Avalonia.Input.NavigationMethod.Tab));
+        hub.Wait();
+
+        Assert.Equal(0, hub.Start, 0.01);
+    }
 }

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -220,5 +221,75 @@ public class TreeViewTests
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(0, page.Offset.Y);
+    }
+
+    // In a Hub (#313): the Hub hears handled requests, and the tree's own ScrollViewer takes a row's, so a tap on a row
+    // of a tree whose section is partly in view would pan the Hub to it. It leaves the Hub where it is, as a list's
+    // tap does (#230) and the plain DataGrid's (#304).
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Row_In_A_Hub_Section_Partly_In_View_Leaves_The_Hub(string pointer)
+    {
+        var (tree, _, child, _) = Tree();
+        tree.Width = 360;
+        using var hub = new PlainHubScene(tree);
+
+        hub.Tap(Part<Border>(child, "PART_Row"), pointer);
+
+        Assert.True(child.IsSelected);
+        Assert.Equal(120, hub.Start, 0.01);
+    }
+
+    // The keyboard's focus still brings the tree's section, as for any control in a section: Avalonia's TreeViewItem asks
+    // for its header, so this one's runs past the view.
+    [AvaloniaFact]
+    public void Focus_The_Keyboard_Moves_To_A_Row_In_A_Hub_Section_Partly_In_View_Brings_The_Section()
+    {
+        var (tree, _, child, _) = Tree();
+        tree.Width = 360;
+        child.Header = "a child whose header runs on past the view";
+        using var hub = new PlainHubScene(tree);
+
+        Assert.True(child.Focus(Avalonia.Input.NavigationMethod.Tab));
+        hub.Wait();
+
+        Assert.Equal(0, hub.Start, 0.01);
+    }
+
+    // On a page too (#313): a tap on a row half off the page's foot leaves the page where it is, as a tap on a list's
+    // item does (#220); the press's focus asked for the whole row.
+    [AvaloniaTheory]
+    [InlineData("touch")]
+    [InlineData("mouse")]
+    public void A_Tap_On_A_Row_Half_Off_The_Page_Doesnt_Scroll_It(string pointer)
+    {
+        var (tree, parent, _, _) = Tree();
+        var page = new ScrollViewer { Height = 200, Content = new StackPanel { Children = { new Border { Height = 170 }, tree } } };
+        using var scene = new Scene(new StackPanel { Children = { page } });
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var at = new Point(150, page.TranslatePoint(new Point(0, 185), scene.Window)!.Value.Y);
+
+        if (pointer == "touch")
+        {
+            var touch = scene.Window.TouchBegin(at);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            scene.Window.TouchEnd(touch, at);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            Release(scene, PressAt(scene, at));
+        }
+
+        Assert.True(parent.IsSelected);
+        Assert.Equal(0, page.Offset.Y);
+    }
+
+    private static Point PressAt(Scene scene, Point at)
+    {
+        scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        return at;
     }
 }

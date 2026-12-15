@@ -28,6 +28,7 @@ an 8.1 app showed one as a grouped `ListView`, a `SemanticZoom` or a page per le
 | `Foreground` | `PhoneForegroundBrush`, which the items inherit |
 | `FocusAdorner` | none, as the phone's lists have none |
 | `AutoScrollToSelectedItem` | `False`: a selection at load or from code doesn't scroll the page round the tree (as #220 and #251's finding 1). Keyboard focus still brings an item into view |
+| `PlainTreeKeepsScroll.IsEnabled` | `True`: a tap on a row moves nothing round the tree (#313). A press focuses the row, and each ScrollViewer round it asks for the whole row as the focus passes: a page round the tree scrolled by the part of the row off its edge, and a `Hub` moved to the tree's section, under the finger. What a press or a release in the tree asks to be seen now stops at the tree, kept from a Hub (`KeptRequests`), as a list's tap is (#220, #230) and the plain DataGrid's (#304). The tree's own scroller still moves, and keyboard focus still brings the item's header into view, the Hub's section with it |
 | `ScrollViewer.HorizontalScrollBarVisibility`, `VerticalScrollBarVisibility` | `Auto` |
 | `ScrollViewer.IsScrollChainingEnabled` | `True` |
 | `Template` | a border (the app's), Wp81's `ScrollViewer`, the items |
