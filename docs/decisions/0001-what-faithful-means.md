@@ -9,10 +9,8 @@ Cornflower reproduces the Windows Phone 8.1 design language for AvaloniaUI. The 
 closed platform from 2014. Its templates and API metadata can be read. Its control source can't.
 Its fonts and icons can't be shipped. It runs only in an emulator.
 
-The first version of Avonic, Cornflower's sibling project, failed because its founding decisions
-contradicted "faithful" and were never revisited
-([`docs/LESSONS_LEARNED.md`](https://github.com/wdcossey/Avonic/blob/v2/docs/LESSONS_LEARNED.md)
-§1.4 in Avonic). So this is settled in writing before any code.
+A reproduction fails when its founding decisions contradict "faithful" and are never revisited. So
+this is settled in writing before any code.
 
 ## Decision
 
@@ -93,9 +91,7 @@ contradicted "faithful" and were never revisited
    WinUI 3's source and Uno Platform's ports are hints about how a control is built, not evidence
    of what the phone did.
 
-5. **A difference Avalonia forces may stand** if it's recorded with its measurement and reason,
-   as in Avonic's
-   [ADR 0002](https://github.com/wdcossey/Avonic/blob/v2/docs/decisions/0002-decisions-from-the-first-swarm.md).
+5. **A difference Avalonia forces may stand** if it's recorded with its measurement and reason.
    It isn't a licence to skip measuring.
 
 6. **Names follow WinRT** for new controls and resource keys. For Avalonia's own controls, the
@@ -116,5 +112,5 @@ contradicted "faithful" and were never revisited
   on each side.
 - Captures that are compared against our frames come from the profile in item 1. A capture from
   another profile says which one it is.
-- The second era can't start until the first has controls at depth. Avonic's lesson: 27
-  controls at 25 to 65% were worth less than 5 at 95%.
+- The second era can't start until the first has controls at depth: many
+  controls half done are worth less than a few done well.

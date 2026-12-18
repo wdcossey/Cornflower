@@ -12,9 +12,9 @@ namespace Cornflower.Tests.Performance;
 
 /// <summary>
 /// The style budget. Avalonia checks every global rule against every element, in any app, even one
-/// that uses none of these controls, at about 30 ns per alternative between commas (Avonic's
-/// measurement). Rules inside a <c>ControlTheme</c> cost only the controls that use it, so most of
-/// Cornflower's styling isn't counted here, and the limits are far below Avonic's. Going over means
+/// that uses none of these controls, at about 30 ns per alternative between commas (an
+/// earlier measurement). Rules inside a <c>ControlTheme</c> cost only the controls that use it, so most of
+/// Cornflower's styling isn't counted here, and the limits are low. Going over means
 /// adding fewer rules, or raising a limit here on purpose and saying so in the PR. See
 /// docs/performance/README.md.
 /// </summary>
@@ -95,7 +95,7 @@ public class StyleBudgetTests
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
-    // 385 ns at a depth of 20, against about 27 (Avonic's measurement).
+    // 385 ns at a depth of 20, against about 27 (an earlier measurement).
     [AvaloniaTheory]
     [MemberData(nameof(CommonElements))]
     public void No_Rule_Walks_The_Ancestors_Of_A_Common_Element(string name)

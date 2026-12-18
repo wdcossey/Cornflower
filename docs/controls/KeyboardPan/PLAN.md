@@ -189,9 +189,7 @@ From #205 (`tools/refapp/README.md`, "The keyboard's pan: an AutoSuggestBox with
   bottom of each box the page moved (the Pixel, 2026-12-03). `ListAboveLift` is #205's 25 raw pixels, written as
   25 / 2.4, so the list's further move stays on the grid.
 
-## From Avonic
-
-Avonic (Ionic for Avalonia) solved the same problem for Ionic's inputs (`InputShims`, `KeyboardAssist`). Taken:
+## What is known of the keyboard
 
 - **Avalonia's keyboard facts.** It reports the pane's change as its animation starts, and Android's `OccludedRect` can
   still be empty then: the keyboard here reads the change's `EndRect` while the pane is open
@@ -199,12 +197,11 @@ Avonic (Ionic for Avalonia) solved the same problem for Ionic's inputs (`InputSh
 - **Windows.** Every window has a pane, the touch keyboard, whose place can be beside or below the window: only what
   it covers of the window counts, and a pane over none of it moves nothing. macOS and Linux have no pane, so nothing
   moves on a desktop with no touch keyboard.
-- **Focus moving between boxes keeps the move.** Avonic waits 120 ms after focus leaves; here the pan waits for the
+- **Focus moving between boxes keeps the move.** The pan waits for the
   focus to settle (the dispatcher's next turn), as the move is worked out again from the next box at once.
 
-Not taken: Ionic's mechanics and numbers. Ionic pads the scroll content at its end by the keyboard's height and
-scrolls the field to 50 above the keyboard over 150 to 400 ms. The phone's shell moves the page instead, and its
-numbers are #150's and #200's, its motion #205's.
+The mechanics and numbers are the phone's: its shell moves the page, where a web framework pads the scroll content
+and scrolls the field. Its numbers are #150's and #200's, its motion #205's.
 
 ## Tests
 

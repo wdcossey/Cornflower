@@ -458,7 +458,7 @@ internal static class PhoneKeyboardPan
                 || mover is null || !mover.IsVisualAncestorOf(box))
                 return (0, null);
             // What the keyboard covers of the window: on Windows every window has a pane (the touch keyboard), whose place
-            // may be beside or below the window (as Avonic's KeyboardAssist.CoveredHeight).
+            // may be beside or below the window.
             var covered = keyboard.Occluded.Intersect(new Rect(_top.ClientSize));
             if (covered.Height <= 0)
                 return (0, null);

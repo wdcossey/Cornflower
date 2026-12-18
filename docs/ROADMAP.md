@@ -57,7 +57,7 @@ before any control (2026-11-09). Each control's PR deletes its own lines from
 | **3** | Pickers and dialogs |
 | **4** | The rest, and the plain themes for Avalonia controls the phone never had |
 
-Button is the worked example every later themed control copies, as `ion-item` was for Avonic.
+Button is the worked example every later themed control copies.
 ProgressRing is the worked example for a control we own. Tier 2 starts only when every Tier 1
 control is merged with its comparison.
 
@@ -102,7 +102,7 @@ The reads and tools Tier 2 needs: [#113](https://github.com/wdcossey/Cornflower/
 ScrollViewer physics and ListView press feedback; [#114](https://github.com/wdcossey/Cornflower/issues/114)
 the app bar's heights, the turnstile's forward angle and Pivot's header motion;
 [#115](https://github.com/wdcossey/Cornflower/issues/115) real touch, drag and wheel input in
-`drive.ps1`, from Avonic. All three done on 2026-11-15 (#127, #128, #124); the reads then owed for
+`drive.ps1`. All three done on 2026-11-15 (#127, #128, #124); the reads then owed for
 Pivot, Hub, ListView and CommandBar, [#136](https://github.com/wdcossey/Cornflower/issues/136), done 2026-11-16 (#137). The batches: #113,
 #115, #116 and #117 first; then #114, #118, #119 and #120 (both batches done 2026-11-15); then #121 and #122 (done
 2026-11-16), with #136's follow-ups for the app bar (#141) and the check mode (#142). Each issue names its own blockers;
@@ -393,7 +393,7 @@ Tier 1.
 - [x] The desktop sample: a window that opens phone-sized and can be resized, one auto-discovered
       page per control ([#9](https://github.com/wdcossey/Cornflower/issues/9)), on 2026-11-10 (#68):
       `samples/Cornflower.Sample.Desktop`, the `[SamplePage]` catalogue, and
-      [`tools/real-window/drive.ps1`](../tools/real-window), from Avonic. Moved up so the extension
+      [`tools/real-window/drive.ps1`](../tools/real-window). Moved up so the extension
       pack has a window to be seen in ([ADR 0004](decisions/0004-larger-screens-as-an-extension-pack.md)).
       The phone opened `MainView` alone until 2026-11-11, when it got the catalogue too, and
       `run.ps1 -Page` to open a page of it (`Q-phone-catalogue`); the shell times every page since
@@ -404,9 +404,9 @@ Tier 1.
       README and in [`docs/performance`](performance/README.md).
 - [x] The test harness: `Scene`, `Frames`, the clock hook and `TestClock`
       ([#11](https://github.com/wdcossey/Cornflower/issues/11)).
-- [x] Metrics from Avonic: the style budget, `StyleTrace`, the census, the benchmark, the Debug
+- [x] Metrics: the style budget, `StyleTrace`, the census, the benchmark, the Debug
       performance line, the breakage tool ([#12](https://github.com/wdcossey/Cornflower/issues/12)),
-      in [`docs/performance`](performance/README.md) (2026-11-09). Avonic's real-window driver came
+      in [`docs/performance`](performance/README.md) (2026-11-09). The real-window driver came
       with the desktop sample (#9, #68).
 - [x] The test that lists every templated Avalonia control without a Wp81 theme
       ([#13](https://github.com/wdcossey/Cornflower/issues/13)), with the list in

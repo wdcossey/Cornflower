@@ -461,7 +461,7 @@ internal static class PhoneSuggestionList
 
         /// <summary>
         /// Where an opening keyboard ends, as Avalonia reports the change when the pane's animation starts and Android's
-        /// <see cref="IInputPane.OccludedRect"/> can still be empty then (Avonic's <c>KeyboardAssist</c>); else the pane's.
+        /// <see cref="IInputPane.OccludedRect"/> can still be empty then; else the pane's.
         /// </summary>
         public Rect Occluded => IsOpen && _end.Height > 0 ? _end : _pane.OccludedRect;
 
