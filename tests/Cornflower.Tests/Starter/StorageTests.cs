@@ -3,7 +3,10 @@ using Cornflower.Starter.Services;
 
 namespace Cornflower.Tests.Starter;
 
-/// <summary>The starter's storage: what it saves comes back, and a missing or bad file gives the defaults.</summary>
+/// <summary>
+/// The starter's storage: what it saves comes back; a missing file gives the defaults; a bad one keeps all it can and is
+/// kept aside before anything is saved over it; and one that can't be opened is never saved over (#340).
+/// </summary>
 public sealed class StorageTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "cornflower-storage-" + Guid.NewGuid().ToString("N"));
@@ -85,6 +88,123 @@ public sealed class StorageTests : IDisposable
         Assert.Equal("", task.Title);
         Assert.Equal("", task.Notes);
     }
+
+    // #340: one value the app can't read cost the whole list, and the next change saved the empty list over the file.
+    [Fact]
+    public void One_Bad_Value_Among_Fifty_Tasks_Costs_That_Value_Alone_And_The_File_Is_Kept()
+    {
+        var due = new DateTimeOffset(2026, 12, 24, 0, 0, 0, TimeSpan.Zero);
+        new Storage(_folder).SaveTasks([.. Enumerable.Range(0, 50).Select(i => new TaskItem { Title = $"task {i}", Due = due })]);
+        var path = Path.Combine(_folder, Storage.TasksFile);
+        var json = File.ReadAllText(path);
+        var first = json.IndexOf("2026-12-24", StringComparison.Ordinal);
+        var bad = json[..first] + "soon" + json[(first + "2026-12-24T00:00:00+00:00".Length)..];
+        File.WriteAllText(path, bad);
+
+        var tasks = new TaskList(new Storage(_folder));
+
+        Assert.Equal(50, tasks.ToDo.Count());
+        var lost = Assert.Single(tasks.ToDo, t => t.Due is null);
+        Assert.Equal("task 0", lost.Title);
+        Assert.Equal(bad, File.ReadAllText(Assert.Single(BadCopies())));
+
+        // What was read is the file now: the next start reads all of it, with no second copy.
+        Assert.Equal(50, new Storage(_folder).LoadTasks().Count);
+        Assert.Single(BadCopies());
+
+        tasks.Save(new TaskItem { Title = "one more" });
+        Assert.Equal(51, new Storage(_folder).LoadTasks().Count);
+        Assert.Equal(bad, File.ReadAllText(Assert.Single(BadCopies())));
+    }
+
+    [Fact]
+    public void A_File_That_Isnt_Json_Is_Kept_Before_Anything_Is_Saved_Over_It()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, Storage.TasksFile), "[{ \"Title\": \"cut off");
+
+        var tasks = new TaskList(new Storage(_folder));
+        Assert.Empty(tasks.ToDo);
+        tasks.Save(new TaskItem { Title = "new" });
+
+        Assert.Equal("[{ \"Title\": \"cut off", File.ReadAllText(Assert.Single(BadCopies())));
+        Assert.Equal("new", Assert.Single(new Storage(_folder).LoadTasks()).Title);
+    }
+
+    [Fact]
+    public void A_Task_That_Isnt_One_Goes_And_The_Rest_Stay()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, Storage.TasksFile), """[{ "Title": "a" }, 5, { "Title": "b", "IsDone": "yes" }]""");
+
+        var tasks = new Storage(_folder).LoadTasks();
+
+        Assert.Equal(["a", "b"], tasks.Select(t => t.Title));
+        Assert.False(tasks[1].IsDone);
+        Assert.Single(BadCopies());
+    }
+
+    // The class says a theme it doesn't know gives that value's default alone; read whole, it gave every default.
+    [Fact]
+    public void A_Theme_It_Doesnt_Know_Gives_Only_The_Themes_Default()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, Storage.SettingsFile), """{ "Theme": "Sepia", "Accent": "Red", "ConfirmDelete": false }""");
+
+        var settings = new Storage(_folder).LoadSettings();
+
+        Assert.Equal(ThemeChoice.Dark, settings.Theme);
+        Assert.Equal("Red", settings.Accent);
+        Assert.False(settings.ConfirmDelete);
+        Assert.True(settings.Animations);
+        Assert.Contains("Sepia", File.ReadAllText(Assert.Single(BadCopies(Storage.SettingsFile))), StringComparison.Ordinal);
+    }
+
+    // A file that is there but can't be opened may be fine next time: this run never saves over it.
+    [Fact]
+    public void A_File_It_Cant_Open_Is_Never_Saved_Over()
+    {
+        new Storage(_folder).SaveTasks([new TaskItem { Title = "kept" }]);
+        var path = Path.Combine(_folder, Storage.TasksFile);
+        var before = File.ReadAllBytes(path);
+
+        var storage = new Storage(_folder);
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Assert.Empty(storage.LoadTasks());
+        storage.SaveTasks([new TaskItem { Title = "would have replaced it" }]);
+
+        Assert.Equal(before, File.ReadAllBytes(path));
+        Assert.Empty(BadCopies());
+        Assert.Equal("kept", Assert.Single(new Storage(_folder).LoadTasks()).Title);
+    }
+
+    [Fact]
+    public void A_Good_File_Is_Never_Copied()
+    {
+        var storage = new Storage(_folder);
+        storage.SaveSettings(new AppSettings { Accent = "Lime" });
+        storage.SaveTasks([new TaskItem { Title = "a" }]);
+
+        new Storage(_folder).LoadSettings();
+        new Storage(_folder).LoadTasks();
+
+        Assert.Empty(BadCopies(Storage.SettingsFile));
+        Assert.Empty(BadCopies());
+    }
+
+    [Fact]
+    public void A_Temporary_File_A_Crash_Left_Goes_When_The_File_Is_Read()
+    {
+        new Storage(_folder).SaveTasks([new TaskItem { Title = "a" }]);
+        File.WriteAllText(Path.Combine(_folder, Storage.TasksFile + ".0123456789abcdef.tmp"), "[{ \"Title\": \"half");
+
+        Assert.Equal("a", Assert.Single(new Storage(_folder).LoadTasks()).Title);
+
+        Assert.Equal([Storage.TasksFile], Directory.GetFiles(_folder).Select(Path.GetFileName));
+    }
+
+    private string[] BadCopies(string file = Storage.TasksFile) =>
+        Directory.Exists(_folder) ? Directory.GetFiles(_folder, file + ".*.bad") : [];
 
     [Fact]
     public void A_Save_That_Fails_Doesnt_Throw()
