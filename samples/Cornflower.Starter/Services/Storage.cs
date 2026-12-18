@@ -135,7 +135,21 @@ public sealed class Storage(string folder)
     }
 
     // Takes out the value at a serializer's path ($.Theme, $[3].Due, $[3], $['a b']), if it is there and isn't the root.
+    // False if it can't: a JsonObject that holds one key twice (a hand-edited file) throws as it is first looked into,
+    // and then the file is read as unreadable, never thrown from.
     private static bool Remove(JsonNode root, string? path)
+    {
+        try
+        {
+            return RemoveAt(root, path);
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private static bool RemoveAt(JsonNode root, string? path)
     {
         if (path is null || !path.StartsWith('$'))
             return false;

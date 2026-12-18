@@ -192,6 +192,27 @@ public sealed class StorageTests : IDisposable
         Assert.Empty(BadCopies());
     }
 
+    // A hand-edited file can name a value twice: read whole, the last one wins, as a stream read gives it; with a bad
+    // value as well, taking that out can't be done in a JsonObject with two of one key, so the file is read as unreadable
+    // (and kept aside), never thrown from.
+    [Fact]
+    public void A_Value_Named_Twice_Is_Read_And_With_A_Bad_Value_As_Well_Never_Throws()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, Storage.SettingsFile);
+        File.WriteAllText(path, """{ "Theme": "Light", "Accent": "Red", "Accent": "Lime" }""");
+        var settings = new Storage(_folder).LoadSettings();
+        Assert.Equal(ThemeChoice.Light, settings.Theme);
+        Assert.Equal("Lime", settings.Accent);
+        Assert.Empty(BadCopies(Storage.SettingsFile));
+
+        const string Both = """{ "Theme": "Sepia", "Accent": "Red", "Accent": "Lime" }""";
+        File.WriteAllText(path, Both);
+        settings = new Storage(_folder).LoadSettings();
+        Assert.Equal(ThemeChoice.Dark, settings.Theme);
+        Assert.Equal(Both, File.ReadAllText(Assert.Single(BadCopies(Storage.SettingsFile))));
+    }
+
     [Fact]
     public void A_Temporary_File_A_Crash_Left_Goes_When_The_File_Is_Read()
     {
