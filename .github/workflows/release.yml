@@ -2,14 +2,16 @@ name: Release
 
 # A release (docs/RELEASING.md): a v* tag on main, at the version Directory.Build.props gives, packs, checks and publishes
 # the five libraries to nuget.org, then makes the tag's GitHub Release. Publishing waits for the maintainer's approval in
-# the nuget environment, which holds the key. Run by hand (workflow_dispatch), it is a dry run: it packs and checks the
-# branch's packages as the tag would and stops there, never reaching the publish or release jobs.
+# the nuget environment, which holds no secret: nuget.org's trusted publishing gives the approved job a key that lasts an
+# hour. Run by hand (workflow_dispatch), it is a dry run: it packs and checks the branch's packages as the tag would and
+# stops there, never reaching the publish or release jobs.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
-# The token stays read-only; only the release job, which makes the GitHub Release, gets contents: write.
+# The token stays read-only; only the release job, which makes the GitHub Release, gets contents: write, and only the
+# publish job id-token: write, for trusted publishing.
 permissions:
   contents: read
 
@@ -44,6 +46,33 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
+
+      # Publishing holds no secret, so the nuget environment's required reviewer is all that stands between a tag and
+      # nuget.org, and GitHub makes an environment a job names and doesn't find, with no protection. So a tag stops here,
+      # before the build, unless the environment is there with a required reviewer; a dry run only warns.
+      - name: The nuget environment is protected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          problem=""
+          if found=$(gh api "repos/$GITHUB_REPOSITORY/environments/nuget" 2> "$RUNNER_TEMP/environment.err"); then
+            reviewers=$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' <<< "$found")
+            if [ "$reviewers" = 0 ]; then problem="The nuget environment has no required reviewer"; fi
+          elif grep -qE 'Not Found|HTTP 404' "$RUNNER_TEMP/environment.err"; then
+            problem="There is no nuget environment"
+          else
+            problem="Couldn't read the nuget environment ($(tr -d '\r\n' < "$RUNNER_TEMP/environment.err"))"
+          fi
+          if [ -z "$problem" ]; then
+            echo "The nuget environment has a required reviewer."
+          elif [ "$EVENT" = push ]; then
+            echo "::error::$problem. A tag publishes only behind a nuget environment with a required reviewer: delete the tag, set the environment up (docs/RELEASING.md, \"Setting up\"), and tag again."
+            exit 1
+          else
+            echo "::warning::$problem: a tag would be refused here (docs/RELEASING.md, \"Setting up\")."
+          fi
 
       # Refuses, before the build, a tag that isn't v and the version (as the packages are named) or isn't on main. Refs
       # reach the script through env, never written into it.
@@ -120,13 +149,24 @@ jobs:
           path: artifacts/packages
           if-no-files-found: error
 
-  # Waits for the maintainer's approval in the nuget environment, whose secret is the key. Each .nupkg is pushed with the
-  # .snupkg beside it, which dotnet nuget push sends to nuget.org's symbol server. --skip-duplicate makes a re-run safe.
+  # Waits for the maintainer's approval in the nuget environment, which holds no secret: nuget.org's trusted publishing
+  # gives the approved job a key that lasts an hour, for GitHub's OIDC token. The packages pushed are the ones the pack job
+  # checked, from its artifact, not packed again.
   publish:
     needs: pack
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: nuget
+    # The pushes. The wait for the approval comes before the job starts, and doesn't count.
+    timeout-minutes: 20
+    environment:
+      name: nuget
+      url: https://www.nuget.org/packages/Cornflower/${{ needs.pack.outputs.version }}
+    permissions:
+      id-token: write # nuget.org's trusted publishing: GitHub's OIDC token, swapped for a key that lasts an hour
+    env:
+      VERSION: ${{ needs.pack.outputs.version }}
+      # The nuget.org account that made the trusted publishing policy: its user name, not an email.
+      NUGET_USER: wdcossey
     steps:
       - uses: actions/setup-dotnet@v6
         with:
@@ -137,19 +177,75 @@ jobs:
           name: packages
           path: packages
 
-      # Dependencies first. The key comes from the environment through env, and is never written out.
+      # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
+      # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The step sets `-e -o pipefail`
+      # itself (a step with no `shell:` gets `bash -e` alone), so a failed push isn't hidden by the `tee` after it; a
+      # failed curl ends its substitution with `|| true`, for the messages below, and nuget.org's answer to the swap is
+      # kept for its reason when it refuses (the answer with the key is deleted once read). Each .snupkg goes with its .nupkg,
+      # to the symbol server. Dependencies first.
+      #
+      # nuget.org is the record of what's been pushed: a version it already serves is skipped if its contents are this
+      # package's (an earlier attempt of this run pushed it: "Re-run failed jobs"), the signature nuget.org adds aside,
+      # its symbols pushed again in case they were what failed; and fails otherwise, as it was pushed some other way. One
+      # it has taken and not yet indexed (some minutes) refuses the push with a conflict: run the job again later.
       - name: Push to nuget.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-          VERSION: ${{ needs.pack.outputs.version }}
         run: |
           set -euo pipefail
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "::error::The nuget environment has no NUGET_API_KEY secret (docs/RELEASING.md, \"Setting up\")."
+          oidc=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty') || true
+          if [ -z "$oidc" ]; then echo "::error::No OIDC token from GitHub."; exit 1; fi
+          echo "::add-mask::$oidc"
+          code=$(jq -n --arg user "$NUGET_USER" '{username: $user, tokenType: "ApiKey"}' |
+            curl -sS -o "$RUNNER_TEMP/token.json" -w '%{http_code}' -X POST https://www.nuget.org/api/v2/token \
+              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @-) || true
+          key=""
+          if [ "$code" = 200 ]; then key=$(jq -r '.apiKey // empty' "$RUNNER_TEMP/token.json") || true; fi
+          if [ -z "$key" ]; then
+            reason=""
+            if [ "$code" != 200 ]; then
+              reason=$(jq -r '.error // empty | tostring | gsub("[\r\n]"; " ")' "$RUNNER_TEMP/token.json" 2> /dev/null) || true
+            fi
+            rm -f "$RUNNER_TEMP/token.json"
+            echo "::error::nuget.org gave no key (HTTP ${code:-none}${reason:+: $reason}). Is its trusted publishing policy there and active, for this repository, release.yml and the nuget environment, and is NUGET_USER the account that made it (docs/RELEASING.md, \"Setting up\")?"
             exit 1
           fi
+          rm -f "$RUNNER_TEMP/token.json"
+          echo "::add-mask::$key"
+          lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
           for id in Cornflower.Controls Cornflower.Themes.Wp81 Cornflower.Themes.Wp81.DataGrid Cornflower.Themes.Wp81.ColorPicker Cornflower; do
-            dotnet nuget push "packages/$id.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+            file="packages/$id.$VERSION.nupkg"
+            there="$RUNNER_TEMP/there.nupkg"
+            lid=$(echo "$id" | tr '[:upper:]' '[:lower:]')
+            code=$(curl -sS -L -o "$there" -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/$lid/$lower/$lid.$lower.nupkg")
+            if [ "$code" = 200 ]; then
+              rm -rf "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs"
+              unzip -q "$file" -d "$RUNNER_TEMP/ours"
+              unzip -q "$there" -d "$RUNNER_TEMP/theirs"
+              rm -f "$RUNNER_TEMP/theirs/.signature.p7s"
+              if diff -rq "$RUNNER_TEMP/ours" "$RUNNER_TEMP/theirs" > /dev/null; then
+                echo "$id $VERSION is on nuget.org already, with these contents: pushed by an earlier attempt of this run."
+                if ! dotnet nuget push "packages/$id.$VERSION.snupkg" --api-key "$key" --source https://api.nuget.org/v3/index.json \
+                  --skip-duplicate; then
+                  echo "::error::$id $VERSION's symbols couldn't be pushed: run this job again later."
+                  exit 1
+                fi
+                continue
+              fi
+              echo "::error::$id $VERSION is on nuget.org with other contents than this run's package. This run can't finish it: release the next version instead (docs/RELEASING.md)."
+              exit 1
+            elif [ "$code" != 404 ]; then
+              echo "::error::nuget.org answered $code for $id $VERSION."
+              exit 1
+            fi
+            status=0
+            dotnet nuget push "$file" --api-key "$key" --source https://api.nuget.org/v3/index.json 2>&1 |
+              tee "$RUNNER_TEMP/push.log" || status=$?
+            if [ "$status" != 0 ]; then
+              if grep -qE '\b409\b|Conflict' "$RUNNER_TEMP/push.log"; then
+                echo "::error::If the answer above says $id $VERSION already exists, nuget.org has it and hasn't listed it yet: run this job again in some minutes, and it compares what's there with this package."
+              fi
+              exit "$status"
+            fi
           done
 
   # The tag's GitHub Release, once the packages are on nuget.org: notes generated from the merged PRs, marked pre-release
