@@ -305,6 +305,54 @@ public class TreeViewTests
         Assert.True(page.Offset.Y > 0, $"the page didn't move: {page.Offset.Y}");
     }
 
+    // In the tree itself (#323): a deep tree wider than its slot, panned sideways, stays where it is under a tap on a
+    // row. The press's focus asks the tree's own ScrollViewer for the whole row, as wide as the items and wider than the
+    // view (PlainTreeKeepsScroll keeps it from the ScrollViewers round the tree, not this one); Avalonia moves an axis only
+    // for a rect that starts or ends inside the view, and a row from 0 to the items' end covers it, so nothing moves.
+    [AvaloniaTheory]
+    [InlineData("touch", "parent")]
+    [InlineData("mouse", "parent")]
+    [InlineData("touch", "deep")]
+    [InlineData("mouse", "deep")]
+    public void A_Tap_On_A_Row_Of_A_Tree_Panned_Sideways_Leaves_It_Panned(string pointer, string which)
+    {
+        var deep = new TreeViewItem { Header = "a deep item whose header runs well past the tree's slot" };
+        var middle = new TreeViewItem { Header = "middle", IsExpanded = true, Items = { deep } };
+        var parent = new TreeViewItem { Header = "parent", IsExpanded = true, Items = { middle } };
+        var tree = new TreeView { Width = 200, Height = 300, Items = { parent } };
+        using var scene = new Scene(new StackPanel { Children = { tree } });
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var scroller = Part<ScrollViewer>(tree, "PART_ScrollViewer");
+        Assert.True(scroller.Extent.Width > 300, $"the tree isn't wider than its slot: {scroller.Extent.Width}");
+        scroller.Offset = new Vector(80, 0);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var item = which == "deep" ? deep : parent;
+        var row = Part<Border>(item, "PART_Row");
+        var asked = new List<Rect>();
+        scroller.AddHandler(Control.RequestBringIntoViewEvent, (_, e) =>
+        {
+            if (ReferenceEquals(e.TargetObject, row))
+                asked.Add(e.TargetRect);
+        }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
+        var at = new Point(tree.TranslatePoint(new Point(100, 0), scene.Window)!.Value.X, row.TranslatePoint(new Point(0, row.Bounds.Height / 2), scene.Window)!.Value.Y);
+
+        if (pointer == "touch")
+        {
+            var touch = scene.Window.TouchBegin(at);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            scene.Window.TouchEnd(touch, at);
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        }
+        else
+        {
+            Release(scene, PressAt(scene, at));
+        }
+
+        Assert.True(item.IsSelected, $"the tap missed {which}");
+        Assert.Contains(asked, rect => rect.Width > scroller.Viewport.Width);
+        Assert.Equal(80, scroller.Offset.X, 0.01);
+    }
+
     private static Point PressAt(Scene scene, Point at)
     {
         scene.Window.MouseDown(at, Avalonia.Input.MouseButton.Left);
