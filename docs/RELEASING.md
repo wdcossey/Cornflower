@@ -129,14 +129,16 @@ maintainer approves it.
 5. `publish` pushes the packages and `release` makes the GitHub Release. nuget.org validates and indexes a new package
    before it can be installed, which can take a while.
 
-If `pack` refuses the tag (not the version, or not on `main`), nothing was published: delete the tag
-(`git push origin :refs/tags/v0.0.1-alpha`, then `git tag -d v0.0.1-alpha`), fix what it said, and tag again. Once
+If `pack` refuses the tag (not the version, not on `main`, or no protected `nuget` environment), nothing was
+published: delete the tag (`git push origin :refs/tags/v0.0.1-alpha`, then `git tag -d v0.0.1-alpha`), fix what it
+said, and tag again. Once
 `publish` has pushed a version, that version is nuget.org's for good: it can be unlisted, never pushed again with other
 contents. If a later step fails, **re-run the failed jobs** of the same run, which pushes the rest of the same packages:
 `publish` skips a package nuget.org already serves with the same contents, pushing its symbols again in case they were
 what failed, and `release` attaches the packages to a release an earlier try made. A package nuget.org has taken and not
 yet listed (some minutes) refuses the push with a conflict: run the job again later. Never re-tag a version `publish`
-has pushed any package of, and don't *Re-run all jobs* then: a second pack has other contents, which `publish` refuses.
+has pushed any package of, and don't *Re-run all jobs* then: a second pack may have other contents, which `publish`
+refuses.
 Fix it and release the next version instead.
 
 ### After the first release
@@ -150,9 +152,10 @@ version, pre-releases included; after `1.0.0`, `v` shows the newest stable one.
 It runs on a `v*` tag, on GitHub-hosted runners, with only `actions/*` actions. Its token is read-only but in the
 `release` job. A tag or ref reaches a script only through `env`, never written into it.
 
-- **`pack`** checks out the tag with its history, and refuses a tag that isn't `v` and `Directory.Build.props`' version
-  (`check-packages.cs --version`) or whose commit isn't on `main`. Then the same gate as CI: restore, build and test in
-  Release. It packs with each package's release notes (`PackageReleaseNotes`) the link to the tag's GitHub Release,
+- **`pack`** checks out the tag with its history, and refuses a tag while the `nuget` environment is missing or has no
+  required reviewer (it reads the environment through GitHub's API), and one that isn't `v` and `Directory.Build.props`'
+  version (`check-packages.cs --version`) or whose commit isn't on `main`. Then the same gate as CI: restore, build and
+  test in Release. It packs with each package's release notes (`PackageReleaseNotes`) the link to the tag's GitHub Release,
   `https://github.com/wdcossey/Cornflower/releases/tag/v<version>`, runs `check-packages.cs` with `--tag`, which also
   holds the tag to the version and every package's release notes to that link, and keeps the packages as the run's
   `packages` artifact.
@@ -172,30 +175,36 @@ It runs on a `v*` tag, on GitHub-hosted runners, with only `actions/*` actions. 
 Run the Release workflow by hand (*Actions*, *Release*, *Run workflow*, on a branch: `main`, or any other once the
 workflow is on `main`). It is `pack` alone, as the tag `v` and the branch's version would be: the tests, the packages with
 their release notes, the check, the artifact. `publish` and `release` are skipped, so nothing is approved, pushed or
-released. On a branch that isn't on `main` it warns that a tag there would be refused.
+released. On a branch that isn't on `main` it warns that a tag there would be refused, and it warns while the `nuget`
+environment is missing or has no required reviewer.
 
 ## Setting up, once (the maintainer)
 
-Nothing in the repository creates these; the workflow fails at `publish` without them. No key is stored anywhere.
+Nothing in the repository creates these, and no key is stored anywhere. Without the policy the workflow fails at
+`publish`. Without the environment, or with one that has no required reviewer, it fails at `pack`, before the build: the
+reviewer is all that stands between a tag and nuget.org, and GitHub makes an environment that a job names and doesn't
+find, with no protection. A dry run warns of the same.
 
 1. **The environment, on GitHub, first:** *Settings*, *Environments*, *New environment*, named `nuget`:
    - *Required reviewers*: yourself. Leave *Prevent self-review* off, as you push the tag you approve.
    - *Deployment branches and tags*: *Selected branches and tags*, one rule of type *Tag*, `v*`.
    - No secret.
 
-   Before the policy below: a tag pushed before the environment exists would make it with no protection, and only the
-   missing policy would stop that run.
+   Before the policy below, so that there is never a policy with no reviewer in front of it.
 2. **The policy, on nuget.org:** *Trusted Publishing*, a new policy for your account: GitHub Actions, repository owner
-   `wdcossey`, repository `Cornflower`, workflow file `release.yml` (the file name alone), environment `nuget`. Where it
-   asks what the policy may do, let it publish new packages as well as new versions, for `Cornflower*`: the first
-   release creates the five. Its first use binds it to the repository's IDs.
-3. `NUGET_USER` in `release.yml` is the nuget.org account the policy belongs to.
+   `wdcossey`, repository `Cornflower`, workflow file `release.yml` (the file name alone), environment `nuget`. Its
+   scopes must allow new packages as well as new versions, for the pattern `Cornflower*`: the first release creates the
+   five.
+3. `NUGET_USER` in `release.yml` is the nuget.org account that made the policy: its user name, not an email.
+4. **Before the first tag, look at the policy's status.** nuget.org's docs say a new policy can start
+   active for seven days only, until a publish gives it the repository's IDs; with no publish in that time it goes
+   inactive, and `publish` fails with "nuget.org gave no key". The window can be started again on the policy's page.
 
-**If the first release's push is refused.** nuget.org's docs don't say whether trusted publishing can push the first
-version of an ID that doesn't exist yet. If `publish` fails there, push that run's own packages by hand, so that what is
-on nuget.org is what the run packed: download the run's `packages` artifact, make a nuget.org API key with *Push new
-packages and package versions*, the glob pattern `Cornflower*` and a short expiry, and push the five `.nupkg`s,
-dependencies first (`Cornflower.Controls`, `Cornflower.Themes.Wp81`, `Cornflower.Themes.Wp81.DataGrid`,
+**If the first release's push is refused.** The first release is this route's first run, and its key has to create
+five IDs that don't exist yet. If `publish` gets its key and nuget.org still refuses the push, push that run's own
+packages by hand, so that what is on nuget.org is what the run packed: download the run's `packages` artifact, make a
+nuget.org API key with *Push new packages and package versions*, the glob pattern `Cornflower*` and a short expiry, and
+push the five `.nupkg`s, dependencies first (`Cornflower.Controls`, `Cornflower.Themes.Wp81`, `Cornflower.Themes.Wp81.DataGrid`,
 `Cornflower.Themes.Wp81.ColorPicker`, `Cornflower`), each with its `.snupkg` beside it:
 
 ```sh
@@ -203,4 +212,6 @@ dotnet nuget push Cornflower.Controls.0.0.1-alpha.nupkg --api-key <key> --source
 ```
 
 Then, once nuget.org lists them (some minutes), *Re-run failed jobs*: `publish` finds each package there with the same
-contents, and `release` makes the GitHub Release. Delete the key. Later versions of IDs that exist need none.
+contents, and `release` makes the GitHub Release. Delete the key. Later versions of IDs that exist need none. A policy
+still in its seven days may not count that re-run as its first publish, as it pushes only symbols nuget.org already
+has: look at its status again before the next release.

@@ -47,6 +47,33 @@ jobs:
             10.0.x
             11.0.x
 
+      # Publishing holds no secret, so the nuget environment's required reviewer is all that stands between a tag and
+      # nuget.org, and GitHub makes an environment a job names and doesn't find, with no protection. So a tag stops here,
+      # before the build, unless the environment is there with a required reviewer; a dry run only warns.
+      - name: The nuget environment is protected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          problem=""
+          if found=$(gh api "repos/$GITHUB_REPOSITORY/environments/nuget" 2> "$RUNNER_TEMP/environment.err"); then
+            reviewers=$(jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' <<< "$found")
+            if [ "$reviewers" = 0 ]; then problem="The nuget environment has no required reviewer"; fi
+          elif grep -qE 'Not Found|HTTP 404' "$RUNNER_TEMP/environment.err"; then
+            problem="There is no nuget environment"
+          else
+            problem="Couldn't read the nuget environment ($(tr -d '\r\n' < "$RUNNER_TEMP/environment.err"))"
+          fi
+          if [ -z "$problem" ]; then
+            echo "The nuget environment has a required reviewer."
+          elif [ "$EVENT" = push ]; then
+            echo "::error::$problem. A tag publishes only behind a nuget environment with a required reviewer: delete the tag, set the environment up (docs/RELEASING.md, \"Setting up\"), and tag again."
+            exit 1
+          else
+            echo "::warning::$problem: a tag would be refused here (docs/RELEASING.md, \"Setting up\")."
+          fi
+
       # Refuses, before the build, a tag that isn't v and the version (as the packages are named) or isn't on main. Refs
       # reach the script through env, never written into it.
       - name: The tag is the version, on main
@@ -138,7 +165,7 @@ jobs:
       id-token: write # nuget.org's trusted publishing: GitHub's OIDC token, swapped for a key that lasts an hour
     env:
       VERSION: ${{ needs.pack.outputs.version }}
-      # The nuget.org account the trusted publishing policy belongs to.
+      # The nuget.org account that made the trusted publishing policy: its user name, not an email.
       NUGET_USER: wdcossey
     steps:
       - uses: actions/setup-dotnet@v6
@@ -153,7 +180,8 @@ jobs:
       # Trusted publishing, the swap NuGet/login does, done here so that no action outside actions/* runs with this job's
       # permissions (https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). The step sets `-e -o pipefail`
       # itself (a step with no `shell:` gets `bash -e` alone), so a failed push isn't hidden by the `tee` after it; a
-      # failed curl ends its substitution with `|| true`, for the messages below. Each .snupkg goes with its .nupkg,
+      # failed curl ends its substitution with `|| true`, for the messages below, and nuget.org's answer to the swap is
+      # kept for its reason when it refuses (the answer with the key is deleted once read). Each .snupkg goes with its .nupkg,
       # to the symbol server. Dependencies first.
       #
       # nuget.org is the record of what's been pushed: a version it already serves is skipped if its contents are this
@@ -167,13 +195,21 @@ jobs:
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https%3A%2F%2Fwww.nuget.org" | jq -r '.value // empty') || true
           if [ -z "$oidc" ]; then echo "::error::No OIDC token from GitHub."; exit 1; fi
           echo "::add-mask::$oidc"
-          key=$(jq -n --arg user "$NUGET_USER" '{username: $user, tokenType: "ApiKey"}' |
-            curl -sSf -X POST https://www.nuget.org/api/v2/token \
-              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @- | jq -r '.apiKey // empty') || true
+          code=$(jq -n --arg user "$NUGET_USER" '{username: $user, tokenType: "ApiKey"}' |
+            curl -sS -o "$RUNNER_TEMP/token.json" -w '%{http_code}' -X POST https://www.nuget.org/api/v2/token \
+              -H "Content-Type: application/json" -H "Authorization: Bearer $oidc" --data @-) || true
+          key=""
+          if [ "$code" = 200 ]; then key=$(jq -r '.apiKey // empty' "$RUNNER_TEMP/token.json") || true; fi
           if [ -z "$key" ]; then
-            echo "::error::nuget.org gave no key: is its trusted publishing policy there, for this repository, release.yml and the nuget environment (docs/RELEASING.md, \"Setting up\")?"
+            reason=""
+            if [ "$code" != 200 ]; then
+              reason=$(jq -r '.error // empty | tostring | gsub("[\r\n]"; " ")' "$RUNNER_TEMP/token.json" 2> /dev/null) || true
+            fi
+            rm -f "$RUNNER_TEMP/token.json"
+            echo "::error::nuget.org gave no key (HTTP ${code:-none}${reason:+: $reason}). Is its trusted publishing policy there and active, for this repository, release.yml and the nuget environment, and is NUGET_USER the account that made it (docs/RELEASING.md, \"Setting up\")?"
             exit 1
           fi
+          rm -f "$RUNNER_TEMP/token.json"
           echo "::add-mask::$key"
           lower=$(echo "$VERSION" | tr '[:upper:]' '[:lower:]')
           for id in Cornflower.Controls Cornflower.Themes.Wp81 Cornflower.Themes.Wp81.DataGrid Cornflower.Themes.Wp81.ColorPicker Cornflower; do
@@ -206,7 +242,7 @@ jobs:
               tee "$RUNNER_TEMP/push.log" || status=$?
             if [ "$status" != 0 ]; then
               if grep -qE '\b409\b|Conflict' "$RUNNER_TEMP/push.log"; then
-                echo "::error::nuget.org has $id $VERSION and hasn't listed it yet. Run this job again in some minutes: it compares what's there with this package."
+                echo "::error::If the answer above says $id $VERSION already exists, nuget.org has it and hasn't listed it yet: run this job again in some minutes, and it compares what's there with this package."
               fi
               exit "$status"
             fi
