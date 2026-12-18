@@ -7,10 +7,8 @@
 #   pwsh -NoProfile -File tools/real-window/drive.ps1
 #   powershell -ExecutionPolicy Bypass -File tools\real-window\drive.ps1
 #
-# Ported from Avonic's tools/real-window/drive.ps1 (wdcossey/Avonic, v2 at edf87b8): the window, the input,
-# the frames and the every-page loop; then, for #115, from v2 at 57bdd3d: touch, drags, the wheel, pixel reads and
-# -Only. Avonic's per-control sections come back here as Cornflower's controls do. The pure helpers are in
-# helpers.ps1, which selftest.ps1 checks.
+# The window, the input, the frames and the every-page loop; then, for #115, touch, drags, the wheel, pixel reads
+# and -Only. The pure helpers are in helpers.ps1, which selftest.ps1 checks.
 param(
     # The build to run, as tools/android/run.ps1 takes it. A Debug build also has the performance line to check.
     [ValidateSet('Debug', 'Release')]
@@ -412,7 +410,7 @@ try {
             $ready = WaitForReady $seen
             Check "$title reports ready, under its title" ((TitleOf $ready) -ceq $title) "$ready"
             Shot $title
-            # A control with no size is invisible, as Avonic's fixed slot's button once was.
+            # A control with no size is invisible.
             $empty = @(AppButtons | Where-Object {
                 $b = $_.Current.BoundingRectangle
                 [double]::IsInfinity($b.Width) -or [double]::IsInfinity($b.Height) -or $b.Width -eq 0 -or $b.Height -eq 0

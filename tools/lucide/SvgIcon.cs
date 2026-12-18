@@ -12,8 +12,7 @@ namespace IconGenerator;
 /// <para>
 /// Lucide draws every icon one way: a 24-unit box, no fill, a stroke in the current colour 2 units
 /// wide with round caps and joins, all set once on the root. So the elements can join into one
-/// path without losing anything, which Avonic's Ionicons couldn't (588 of them have layers that
-/// differ in paint). This class checks that convention and fails on anything outside it, so a
+/// path without losing anything. This class checks that convention and fails on anything outside it, so a
 /// Lucide release that breaks it stops the generator rather than drawing wrongly.
 /// </para>
 /// <para>
@@ -24,8 +23,7 @@ namespace IconGenerator;
 /// radius 1, below 1 in the 26 of radius 0.5.
 /// </para>
 /// <para>
-/// Shapes become path data as SVG defines them, after Avonic's <c>SvgArtwork.cs</c> (<c>EllipsePath</c>,
-/// <c>RectPath</c>, <c>PointsPath</c>).
+/// Shapes become path data as SVG defines them.
 /// </para>
 /// </remarks>
 internal static class SvgIcon

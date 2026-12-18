@@ -1,20 +1,19 @@
 # Performance
 
-What the theme costs an app, and what stops that creeping up unnoticed. Carried over from Avonic's
-[`docs/infra/performance/README.md`](https://github.com/wdcossey/Avonic/blob/v2/docs/infra/performance/README.md)
-([#12](https://github.com/wdcossey/Cornflower/issues/12)); what changed is at the end.
+What the theme costs an app, and what stops that creeping up unnoticed
+([#12](https://github.com/wdcossey/Cornflower/issues/12)); how the pieces count is at the end.
 
 ## What it costs
 
 Avalonia checks **every global style rule against every element**, in any app, even one that uses
 none of these controls. It keeps no cache by type, and it visits nested rules whether or not the
-parent matched. Avonic measured about **30 ns for each alternative between commas**, and about
-385 ns for a descendant selector on an element at a depth of 20. Those are Avonic's numbers, from
-one desktop PC; they haven't been measured again here.
+parent matched. It costs about **30 ns for each alternative between commas**, and about
+385 ns for a descendant selector on an element at a depth of 20. Those numbers were measured before
+this project began, on one desktop PC; they haven't been measured again here.
 
 **Rules inside a `ControlTheme` aren't global**: they cost only the controls that use the theme.
 Cornflower themes Avalonia's own controls, so almost all its styling lives in `ControlTheme`s, and
-its global rules should be few. That is why the limits below are far lower than Avonic's.
+its global rules should be few. That is why the limits below are low.
 `StyleBudgetTests.A_ControlThemes_Rules_Are_Not_Checked_Against_Other_Elements` holds it.
 
 ## The budget
@@ -44,7 +43,7 @@ move into the control's `ControlTheme`, or the commas can go. If not, raise the 
 its description, with the new total. The table above catches up at the roll-up. The limits are
 meant to be raised; the point is that it's a decision.
 
-**100 alternatives is a checkpoint,** about 3 µs per element at Avonic's rate. A test stops the
+**100 alternatives is a checkpoint,** about 3 µs per element at that rate. A test stops the
 limit going past it. When the theme gets there, stop and run the benchmark on the Pixel 8 before
 going on, to decide on real numbers.
 
@@ -197,24 +196,22 @@ results.
 - **`ItemsControl`, virtualising and scrolling** haven't been measured. These are all times to
   attach.
 
-## From Avonic
+## How the pieces count
 
-Copied from Avonic's `v2` branch. What changed:
-
-- The limits: 10, 5, 5 and a checkpoint of 100, against Avonic's 200, 60, 25 and 600.
+- The limits: 10, 5, 5 and a checkpoint of 100.
 - `StyleTrace.ChecksFor` takes the `Styles` to count, and `Scene` takes its themes, so only
   `Wp81Theme`'s rules are counted, not Simple's underneath.
 - The ancestor-walk check stops at Cornflower's own control types, by name, read from
-  `Cornflower.Controls`, where Avonic stopped at its `Avonic` prefix.
+  `Cornflower.Controls`.
 - The trace counts only the element's own checks of the theme's global rules, and refuses to run
-  with the diagnostics off; Avonic's counted every check while the element was added and laid out.
+  with the diagnostics off; it doesn't count every check made while the element is added and laid out.
 - The line counts the `Styles` of the page and its logical ancestors as well as the application's,
   and says when the diagnostics are off.
 - The breakage tool kills what a timed-out run leaves behind.
 - The benchmark measures `Wp81Theme` against no theme, and counts themed controls through the holes
   list.
 - The breakage tool finds the test project itself, so another library can copy it unchanged. It is
-  C# since #278 (`run.cs`, its list JSON), where Avonic's is `run.js`.
+  C# since #278 (`run.cs`, its list JSON).
 - `tools/real-window/drive.ps1`, which drives the desktop sample's real window, came with the
   desktop sample ([#9](https://github.com/wdcossey/Cornflower/issues/9), #68). It opens every
   page with a real click and saves a frame, and checks buttons with no size, the Debug line, the

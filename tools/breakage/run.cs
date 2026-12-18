@@ -7,7 +7,7 @@
 // clone lacks, it skips, so the baseline fails rather than call those breakages missed.
 //
 // [test project] is the copy's test project, relative to it. Left out, it's the one `*.Tests.csproj` under `tests/`, so the tool
-// carries to another library unchanged (from Avonic's tools/breakage/run.js, which named its own).
+// carries to another library unchanged.
 //
 // <list.json> is an array of breakages, each [name, file, text to find, text to put there]:
 //   [["a hole goes unlisted", "tests/Cornflower.Tests/Completeness/Holes.cs", "found is ControlTheme", "found is not null"]]

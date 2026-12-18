@@ -15,7 +15,7 @@ doesn't draw the same way.
 | The 16 `TextBlock` styles: `BaseTextBlockStyle`, `HeaderTextBlockStyle`, `SubheaderTextBlockStyle`, `TitleTextBlockStyle`, `BodyTextBlockStyle`, `GroupHeaderTextBlockStyle`, `ControlHeaderTextBlockStyle`, `ControlContextualInfoTextBlockStyle`, `ListViewItemTextBlockStyle`, `ListViewItemSubheaderTextBlockStyle`, `ListViewItemContentTextBlockStyle`, `ListViewEmptyStaticTextBlockStyle`, `FlyoutPickerTitleTextBlockStyle`, `ComboBoxPlaceholderTextBlockStyle`, `MessageDialogTitleStyle`, `MessageDialogContentStyle` | All 16 |
 | `BaseRichTextBlockStyle`, `BodyRichTextBlockStyle` | Out: Avalonia has no `RichTextBlock` in the free packages ([ROADMAP](../../ROADMAP.md)) |
 | `ContentPresenter` and `ContentControl` styles: `FlyoutPickerListViewItemContentPresenterStyle`, `ControlHeaderContentPresenterStyle`, `PlaceholderContentPresenterStyle`, `HeaderContentPresenterStyle`, `PivotTitleContentControlStyle` | Later, with the controls whose templates use them (pickers, the `Header` of the form controls, ComboBox, Pivot) |
-| A plain `TextBlock`, with no style | Avalonia's, unchanged. The phone's `TextBlock` has no default style either, and a library added to an app shouldn't change its default text (Avonic's ADR 0002) |
+| A plain `TextBlock`, with no style | Avalonia's, unchanged. The phone's `TextBlock` has no default style either, and a library added to an app shouldn't change its default text |
 
 All 16 styles are captured, the two MessageDialog styles since run `20261111-2351-dev11` (see
 [Dependencies](#dependencies-and-captures)).
@@ -28,12 +28,10 @@ for the style budget (`CLAUDE.md`, rule 8; [docs/performance](../../performance/
 | | A class per style (`TextBlock.Header`) | A `ControlTheme` per style (`Theme="{StaticResource HeaderTextBlockStyle}"`) |
 |---|---|---|
 | Global rules | 16 alternatives, every one reaching every `TextBlock`: the limits are 10 in all and 5 reaching a `TextBlock`, so both raised past three times | None: a `ControlTheme`'s setters cost only the `TextBlock`s that use it. The budget stays at 0, 0 and 0 |
-| Cost to an app that uses none | 16 checks on every `TextBlock`, about 0.5 µs each at Avonic's 30 ns | Nothing |
+| Cost to an app that uses none | 16 checks on every `TextBlock`, about 0.5 µs each at 30 ns a check | Nothing |
 | As the phone writes it | `Classes="Header"` | `Theme="{StaticResource HeaderTextBlockStyle}"` for `Style="{StaticResource HeaderTextBlockStyle}"`, the same key, with `BasedOn` the same as the phone's |
 
-Avonic's answer to the same question was an opt-in file of classes ([Avonic #70](https://github.com/wdcossey/Avonic/issues/70),
-its ADR 0002), because Ionic's typography is classes. The phone's is keyed styles, so a keyed `ControlTheme`
-is the closer translation and costs nothing. An opt-in classes file could be added later on top, if wanted.
+The phone's type ramp is keyed styles, so a keyed `ControlTheme` is the closest translation and costs nothing. An opt-in classes file could be added later on top, if wanted.
 
 ## The phone's line
 

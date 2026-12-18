@@ -10,10 +10,8 @@ The human reviews once, at the PR.
  └────────┘   └───────┘   └─────────┘   └────────┘   └──────────┘
 ```
 
-The loop is Avonic's
-([`docs/PROCESS.md`](https://github.com/wdcossey/Avonic/blob/v2/docs/PROCESS.md) in Avonic), with
-the reference swapped: Avonic's runs in Chromium on demand; ours is a Windows Phone 8.1 emulator,
-captured ahead of time. What that changes is in [The reference](#the-reference).
+The reference is a Windows Phone 8.1 emulator, captured ahead of time, not something run on demand.
+What that changes is in [The reference](#the-reference).
 
 Several steps below rely on tools that don't exist yet. Each is marked with the Tier 0 item that
 builds it. Until it lands, the step is done by hand and the PR says how.
@@ -68,7 +66,7 @@ decisions and omissions are written out.
 
 ### The spec is in two files
 
-Avonic's spec is one file. Here it is two, both read from the Windows Phone 8.1 SDK, which stays
+The spec is two files, both read from the Windows Phone 8.1 SDK, which stays
 outside the repo ([ADR 0002](decisions/0002-decisions-of-2026-11-08.md#reference-material)):
 
 | File | Gives |
@@ -228,7 +226,7 @@ over SSH.
 ## Batches
 
 After Button and ProgressRing ([ADR 0002](decisions/0002-decisions-of-2026-11-08.md#how-the-work-runs)),
-controls run two or three at a time, as Avonic's do. Each agent works in its own worktree, with:
+controls run two or three at a time. Each agent works in its own worktree, with:
 
 - a list of shared files it doesn't touch;
 - a "Proposed for shared files" section in its PR, for changes it needed and didn't make;
@@ -247,22 +245,19 @@ the status lines: `git grep -l "^Status: done" docs/controls`.
 [`ROADMAP.md`](ROADMAP.md) or [`ARCHITECTURE.md`](ARCHITECTURE.md), and moves to `CLAUDE.md` in
 the PR that makes it true.
 
-## Lessons from Avonic that apply directly
+## Lessons this process starts from
 
-From Avonic's
-[`docs/LESSONS_LEARNED.md`](https://github.com/wdcossey/Avonic/blob/v2/docs/LESSONS_LEARNED.md):
-
-- **§1.1 Check the reference pipeline exists.** Avonic's first version was told to read a path
-  that wasn't there, and nobody noticed for 27 controls.
-- **§1.4 Settle the founding decision in writing.** Here, [ADR 0001](decisions/0001-what-faithful-means.md).
-- **§1.5 Build before anything.** The gate and CI came before the first control.
-- **§1.6 Docs state only what exists.**
-- **§1.7 Depth over breadth.** Five real controls before a sixth. One era before a second.
-- **§3.8 Icons are infrastructure.** The template glyph set and the Lucide generator are Tier 0,
+- **Check the reference pipeline exists.** A process told to read a path that isn't there can go
+  unnoticed for dozens of controls.
+- **Settle the founding decision in writing.** Here, [ADR 0001](decisions/0001-what-faithful-means.md).
+- **Build before anything.** The gate and CI came before the first control.
+- **Docs state only what exists.**
+- **Depth over breadth.** Five real controls before a sixth. One era before a second.
+- **Icons are infrastructure.** The template glyph set and the Lucide generator are Tier 0,
   not something each control improvises.
-- **§3.11 Scope is explicit.** In, later and out, counted against the inventory in
+- **Scope is explicit.** In, later and out, counted against the inventory in
   [`ROADMAP.md`](ROADMAP.md).
 
-And from Avonic's swarm brief: measure the reference before writing behaviour; look at the two
+And for every control: measure the reference before writing behaviour; look at the two
 images side by side every time; `--no-build` runs stale binaries; test in the layouts an app
 really uses, not only a fixed-size box.

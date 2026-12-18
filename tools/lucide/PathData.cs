@@ -10,11 +10,9 @@ namespace IconGenerator;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Avonic found where Avalonia 12.1.4's parser and SVG differ (<c>src/Avonic.Components/Controls/Icon/SvgPath.cs</c>
-/// in Avonic, branch v2): after a command that isn't a curve, <c>S</c> and <c>T</c> reflect a stale
+/// Avalonia 12.1.4's parser and SVG differ: after a command that isn't a curve, <c>S</c> and <c>T</c> reflect a stale
 /// control point; anything but a command after <c>Z</c> loops forever; <c>+1</c> and some exponents are
-/// rejected. Avonic patches the text at run time. Here the generator writes data none of that can
-/// reach: smooth curves become <c>C</c> and <c>Q</c> with their control point written out, relative
+/// rejected. Here the generator writes data none of that can reach: smooth curves become <c>C</c> and <c>Q</c> with their control point written out, relative
 /// commands become absolute, <c>H</c> and <c>V</c> become <c>L</c>, compact arc flags (<c>a2 2 0 012 2</c>,
 /// 78 places in Lucide 1.71.0) are spaced, and every command is written with its letter.
 /// </para>

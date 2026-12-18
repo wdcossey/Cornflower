@@ -1,8 +1,8 @@
 # tools/real-window
 
 The desktop sample in a real window, with real input: the mouse, the keyboard, the wheel, and touch
-through Windows' touch injection. Headless tests can't see everything: in Avonic, the first run of
-its version of this found a control bug that 1,486 tests had missed.
+through Windows' touch injection. Headless tests can't see everything: a real window finds what a
+large headless suite misses.
 
 **It takes over the cursor and focus for a few seconds a page, so ask first.** It puts the cursor
 back and closes only the window it opened.
@@ -100,7 +100,7 @@ shows under its first control.
   the rail's black unless `:pointerover` is set. It checks that the mouse over Back changes that pixel,
   then reads it while a touch is held on Back, and prints `set` or `not set`, or that it was set with
   the cursor on Back, which can't tell the touch from a mouse move Windows made of it. It reads while the touch
-  is held, as Windows can promote a touch to a mouse move about a second later (Avonic saw it), which
+  is held, as Windows can promote a touch to a mouse move about a second later, which
   would hover Back as the mouse does. The answer is the desktop's: a phone's touch comes through
   Avalonia's Android backend (`tools/android`).
 
@@ -142,11 +142,10 @@ The frames come from the screen, not `PrintWindow`, which offsets a window by it
 border, and that looks like a bug in the app. They are the window's client area: UI Automation
 reports that as the window's bounds.
 
-Ported from Avonic's `tools/real-window/drive.ps1` (`wdcossey/Avonic`, `v2` at `edf87b8`): the
-window, the input, the frames and the every-page loop; then, for #115, from `v2` at `57bdd3d`: the
+What it has: the window, the input, the frames and the every-page loop; then, for #115, the
 touch injection (`RealInput`'s `TouchDown`, `TouchMove` and `TouchUp`; `Tap`, `TouchDrag`),
 `MouseDrag`, `Wheel` and `WheelUp`, the pixel reads (`Pixel`, `Region`, `Changed`), `IsFocused`,
-`Within`, `OnScreen` and `-Only`. New here: the ready line's size, Alt+Left, resizing, asking UI
+`Within`, `OnScreen` and `-Only`; the ready line's size, Alt+Left, resizing, asking UI
 Automation for the focus when Windows won't give it to the script, the scaling from the ready line,
 a touch lifted where it last was, `Hold` and `Slide`, the pure helpers in a file of their own, and
 the self-test.

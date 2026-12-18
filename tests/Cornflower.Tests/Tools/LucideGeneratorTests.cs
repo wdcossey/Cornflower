@@ -26,7 +26,7 @@ public class LucideGeneratorTests
         Assert.Equal("M1 1 L2 2 L4 4 M10 10 L11 11 L12 12", PathData.Normalize("m1 1 1 1 2 2M10 10 11 11 12 12"));
 
     // A smooth curve after a command that isn't a curve starts at the current point. Avalonia reflects
-    // the stale control point instead (Avonic's SvgPath.cs), so it's written as C with that point.
+    // the stale control point instead, so it's written as C with that point.
     [Fact]
     public void A_Smooth_Curve_After_A_Line_Starts_At_The_Current_Point() =>
         Assert.Equal("M0 0 C1 1 2 0 3 0 L5 0 C5 0 6 1 7 0", PathData.Normalize("M0 0C1 1 2 0 3 0L5 0S6 1 7 0"));

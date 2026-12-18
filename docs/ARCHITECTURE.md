@@ -122,16 +122,16 @@ ref/wp81/                           exists          committed reference captures
 A later era adds `src/Cornflower.Themes.W10M/` and `ref/w10m/`. It doesn't change the controls
 package unless it adds a control.
 
-### How this differs from Avonic
+### Who owns what
 
-| | Avonic | Cornflower |
-|---|---|---|
-| Who owns the controls | Avonic: every control is its own class | Avalonia, for most. Ours where Avalonia has none, plus a short listed set of subclasses and part classes |
-| Behaviour project | All behaviour, no visual opinion | Only the new controls, the listed subclasses and part classes, and the attached behaviours |
-| Theme project | Styles Avonic's controls | Styles Avalonia's controls and ours |
-| API | Ionic's, mapped mechanically | Avalonia's for built-ins and subclasses; WinRT's for new controls |
-| Reference | Runs on demand in Chromium | Captured ahead of time from an emulator |
-| Target | Phone viewport, desktop sample | Phone, with an Android sample from Tier 0 |
+| | Cornflower |
+|---|---|
+| Who owns the controls | Avalonia, for most. Ours where Avalonia has none, plus a short listed set of subclasses and part classes |
+| Behaviour project | Only the new controls, the listed subclasses and part classes, and the attached behaviours |
+| Theme project | Styles Avalonia's controls and ours |
+| API | Avalonia's for built-ins and subclasses; WinRT's for new controls |
+| Reference | Captured ahead of time from an emulator |
+| Target | Phone, with an Android sample from Tier 0 |
 
 The rule "no visual opinion in the behaviour project, no literal colours outside `Tokens/`"
 carries over unchanged.
@@ -163,8 +163,7 @@ behaviour, and record the rung in the control's plan.
    a part. A `ScrollContentPresenter` subclass with our gesture recogniser for scroll physics (not
    built: #116 recorded the physics as a deviation, and
    [#129](https://github.com/wdcossey/Cornflower/issues/129) is the part). A presenter for a full-screen picker was planned here; the date and time
-   pickers didn't need one (#183). The app-facing type doesn't change. Avonic's
-   `ButtonInner` is this.
+   pickers didn't need one (#183). The app-facing type doesn't change.
 4. **Subclass** in `Cornflower.Controls`, with the WinRT name, when the control's own input or
    selection path must change. `StyleKeyOverride` stays at its own type, and its theme is
    `BasedOn` the base's. Allowed only if:
@@ -360,7 +359,7 @@ proposals are unproven.
 | Picker flyouts with looping selectors | `DatePicker`, `TimePicker`, `DatePickerPresenter` | Theme Avalonia's, which already loop. Done ([#156](https://github.com/wdcossey/Cornflower/issues/156)) with no part class: the theme's own `PickerPopup` opens full screen on `PhonePopupHost` in place of Avalonia's `PART_Popup` (`PhoneDateTimePicker`, #183). DatePickerFlyout and TimePickerFlyout as types done in [#184](https://github.com/wdcossey/Cornflower/issues/184) (#193), on `PickerFlyoutBase`, their presenters bare subclasses of Avalonia's |
 | ComboBox's full-screen list | `ComboBox` opens its `PART_Popup` from the class | Theme for the inline form; the full form opens `ListPickerFlyout`. Done ([#155](https://github.com/wdcossey/Cornflower/issues/155)) as an attached behaviour on Avalonia's own `ComboBox` (`PhoneComboBox`, rung 2, #182), not the subclass first planned, so every ComboBox has both forms. The flip is class behaviour, read from the emulator: 5 items open inline and 6 full screen, by count, not by screen ([#25](https://github.com/wdcossey/Cornflower/issues/25)) |
 | Hardware back button | `BackRequested` | The app's job, documented in [the Page README](controls/Page/README.md) (#120): a `NavigationPage` in a `PageNavigationHost` pops on the request, or the app handles it, as the sample does |
-| Status bar and safe areas | `InsetsManager`, `SafeAreaPadding`, `DisplayEdgeToEdge` | The app's job, with an example. Avonic reached the same decision. Avalonia 12's `TopLevel.AutoSafeAreaPadding` is on by default, and the Android sample relies on it |
+| Status bar and safe areas | `InsetsManager`, `SafeAreaPadding`, `DisplayEdgeToEdge` | The app's job, with an example. Avalonia 12's `TopLevel.AutoSafeAreaPadding` is on by default, and the Android sample relies on it |
 | Orientation states | none | A pseudoclass the control sets from the top level's size |
 | Optical margin alignment on large titles | none | Measure the offset and apply it as a margin. A likely recorded deviation |
 | Character spacing | `LetterSpacing` | Convert: WinRT's unit is thousandths of an em, Avalonia's is DIPs, so `LetterSpacing` = n × `FontSize` / 1000 ([spike 5](spikes/README.md#5-the-unit-of-textblockletterspacing)). Set on a control whose texts inherit it (the Pivot's and Hub's headers), a binding to its own `FontSize`: `PhoneCharacterSpacing`, internal to the theme |
@@ -369,36 +368,33 @@ proposals are unproven.
 
 ## Performance and metrics
 
-Avonic measured that every global style rule is checked against every element, at about 30 ns per
-alternative (Avonic's
-[`docs/infra/performance/README.md`](https://github.com/wdcossey/Avonic/blob/v2/docs/infra/performance/README.md)).
-Cornflower should need far fewer global rules, because a theme for a control's own template
-belongs in its `ControlTheme`, which doesn't have that cost. The budget test carries over anyway,
-set low from the start, and the measurement is repeated on the Android device.
+Every global style rule is checked against every element, at about 30 ns per alternative
+([`docs/performance`](performance/README.md)). Cornflower needs few global rules, because a theme
+for a control's own template belongs in its `ControlTheme`, which doesn't have that cost. The
+budget test is there anyway, set low from the start, and the measurement is repeated on the Android
+device.
 
-Avonic's metrics collection carried over ([#12](https://github.com/wdcossey/Cornflower/issues/12)).
-What exists, the limits, the measurements, and what changed in the copy ("From Avonic") are in
-[`docs/performance`](performance/README.md). The table below is the plan it was copied by, kept
-for the Avonic paths; the last of it, `drive.ps1`, came with the desktop sample
+The metrics collection ([#12](https://github.com/wdcossey/Cornflower/issues/12)): what exists, the
+limits and the measurements are in [`docs/performance`](performance/README.md). Its pieces are
+below; the last of them, `drive.ps1`, came with the desktop sample
 ([#9](https://github.com/wdcossey/Cornflower/issues/9)):
 
-| Avonic file | What it does | For Cornflower |
+| File | What it does | Notes |
 |---|---|---|
-| `tests/Avonic.Components.Tests/Performance/StyleBudgetTests.cs` | The budget CI enforces: total alternatives in all global rules, alternatives reaching a `TextBlock`, alternatives reaching any other common element, and zero rules that walk a common element's ancestors. Limits are raised on purpose in a PR; a checkpoint forces a real-phone measurement before going past it | Copy, with limits far lower than Avonic's 200: a theme for a stock control lives in its `ControlTheme`, which isn't counted. The ancestor-walk check whitelists types with Avonic's prefix; use ours, and treat Avalonia's types as common, because we theme `Button` and `TextBlock` directly |
-| `tests/Avonic.Components.Tests/Performance/StyleTrace.cs` | Which global rules one element is checked against, from Avalonia's activity source `Avalonia.AttachingStyle`. Counts are exact, so CI can rely on them | Copy, with the prefix change above |
-| `samples/Avonic.Sample/Diagnostics/StyleCensus.cs` | Counts rules and comma-separated alternatives in the installed `Styles`, ignoring commas inside `:is()`, `:not()` and property values | Copy unchanged |
-| `tests/Avonic.Components.Tests/Performance/StyleCostBenchmark.cs` | Attach time with and without the theme: 5,000 elements at depth 20, 25 rounds, median, Release only, gated on an environment variable so CI never times anything | Copy, renaming the variable and the theme class. Run at each tier's roll-up on the same machine, and once on the Android device |
-| `samples/Avonic.Sample/Diagnostics/PerformanceMonitor.cs` | The line along the bottom of a Debug sample: open time, element count, census, and Avalonia's own measure, arrange and render times from `Avalonia.Diagnostic.Meter`. Nothing is added to the library | Copy unchanged |
-| `tests/Avonic.Components.Tests/Performance/PerformanceMonitorTests.cs` | Proves the line's format, that it reports once a page is in, and that Avalonia's meter still has its three instruments | Copy unchanged |
-| `tools/real-window/drive.ps1` | Drives the real sample window with real input and saves a frame of every page | Copied with the desktop sample (#68): every page opened with a real click, a frame saved, Back, the page's 450 × 800 from the ready line, Alt+Left and resizing. Touch, drags, the wheel, pixel reads and `-Only` came with #115; the per-control sections come back with controls. The phone equivalent is `tools/android/run.ps1` |
-| `tools/breakage/run.js` | Breaks each behaviour in a fresh clone and checks a test goes red | Copied unchanged; ported to a one-file C# app, `tools/breakage/run.cs`, with a JSON list, in #278 |
-| `tests/Avonic.Components.Tests/Scene.cs`, `TestClock.cs`, `Frames.cs` | A shown headless window closed when the test ends; a clock the test advances by hand; `PixelAt` on a captured frame | **Done** ([#11](https://github.com/wdcossey/Cornflower/issues/11)), with changes: `Scene` is the reference profile, 450 × 800 at 2.4, with the themes in the window's `Styles` and Dark by default; `TestClock` replaces one internal source behind `CornflowerClock`, refuses to nest or go back, and lands a frame 16 ms after it is asked for; `PixelAt` checks bounds and reads only RGBA and BGRA |
+| `tests/Cornflower.Tests/Performance/StyleBudgetTests.cs` | The budget CI enforces: total alternatives in all global rules, alternatives reaching a `TextBlock`, alternatives reaching any other common element, and zero rules that walk a common element's ancestors. Limits are raised on purpose in a PR; a checkpoint forces a real-phone measurement before going past it | Limits set low: a theme for a stock control lives in its `ControlTheme`, which isn't counted. The ancestor-walk check stops at Cornflower's own control types, and treats Avalonia's types as common, because we theme `Button` and `TextBlock` directly |
+| `tests/Cornflower.Tests/Performance/StyleTrace.cs` | Which global rules one element is checked against, from Avalonia's activity source `Avalonia.AttachingStyle`. Counts are exact, so CI can rely on them | Counts only the theme's own global rules |
+| `samples/Cornflower.Sample/Diagnostics/StyleCensus.cs` | Counts rules and comma-separated alternatives in the installed `Styles`, ignoring commas inside `:is()`, `:not()` and property values | |
+| `tests/Cornflower.Tests/Performance/StyleCostBenchmark.cs` | Attach time with and without the theme: 5,000 elements at depth 20, 25 rounds, median, Release only, gated on an environment variable so CI never times anything | Run at each tier's roll-up on the same machine, and once on the Android device |
+| `samples/Cornflower.Sample/Diagnostics/PerformanceMonitor.cs` | The line along the bottom of a Debug sample: open time, element count, census, and Avalonia's own measure, arrange and render times from `Avalonia.Diagnostic.Meter`. Nothing is added to the library | |
+| `tests/Cornflower.Tests/Performance/PerformanceMonitorTests.cs` | Proves the line's format, that it reports once a page is in, and that Avalonia's meter still has its three instruments | |
+| `tools/real-window/drive.ps1` | Drives the real sample window with real input and saves a frame of every page | Came with the desktop sample (#68): every page opened with a real click, a frame saved, Back, the page's 450 × 800 from the ready line, Alt+Left and resizing. Touch, drags, the wheel, pixel reads and `-Only` came with #115; the per-control sections come back with controls. The phone equivalent is `tools/android/run.ps1` |
+| `tools/breakage/run.cs` | Breaks each behaviour in a fresh clone and checks a test goes red | A one-file C# app with a JSON list, since #278 |
+| `tests/Cornflower.Tests/Scene.cs`, `TestClock.cs`, `Frames.cs` | A shown headless window closed when the test ends; a clock the test advances by hand; `PixelAt` on a captured frame | [#11](https://github.com/wdcossey/Cornflower/issues/11): `Scene` is the reference profile, 450 × 800 at 2.4, with the themes in the window's `Styles` and Dark by default; `TestClock` replaces one internal source behind `CornflowerClock`, refuses to nest or go back, and lands a frame 16 ms after it is asked for; `PixelAt` checks bounds and reads only RGBA and BGRA |
 
-The rules behind them, from Avonic's measurements: budget alternatives, not rules or time,
+The rules behind them: budget alternatives, not rules or time,
 because alternatives track cost and counts are exact; no metrics code in the library, because
 Avalonia has it built in; the sample's line doesn't trace, because tracing costs more than the
-checks it would measure. Nothing has been measured on a phone in either project, so Cornflower's
-Android sample is the first chance to put real numbers against the checkpoint.
+checks it would measure. The Android sample is where real numbers are put against the checkpoint.
 
 ## Testing
 
@@ -419,8 +415,7 @@ over its capture), the controls' tests (the text styles, `LucideIcon`), the beha
 tilt), the sample's tests, the style budget and its trace, the generators' tests (the checklist,
 Lucide), the holes test, and the repository guards.
 The device run, once per batch, puts the sample on the Android phone over ADB and pulls frames
-back: [`tools/android/run.ps1`](../tools/android/README.md). Avonic's real-window driver found a
-bug 1,486 headless tests had missed.
+back: [`tools/android/run.ps1`](../tools/android/README.md).
 
 Decided ([ADR 0003](decisions/0003-decisions-on-the-tier-0-infrastructure.md#layout-and-time-in-tests-44)):
 
@@ -444,8 +439,8 @@ Proposed:
 
 ## Mapping rules (draft)
 
-How a WinRT XAML template and API become Avalonia. In Avonic the equivalent table is the core of
-`CLAUDE.md`: written once, applied mechanically, never improvised.
+How a WinRT XAML template and API become Avalonia: written once, applied mechanically, never
+improvised.
 
 **Draft and unproven.** The left column was first drawn from the Windows 10 19041 templates
 (Button, CheckBox, ToggleSwitch, Pivot, PivotHeaderItem); counts for the 8.1 file are added where
@@ -480,7 +475,7 @@ control that needs it, and **moves into `CLAUDE.md` only once proven**.
 | WinRT XAML | Avalonia | Note |
 |---|---|---|
 | `x:Name="ContentPresenter"` in a built-in's template | The part name Avalonia's control looks for, such as `PART_ContentPresenter` | Avalonia's code decides the name. Check each control's `[TemplatePart]` attributes |
-| `x:Name="Foo"` in one of our controls' templates | `PART_Foo` | As Avonic does |
+| `x:Name="Foo"` in one of our controls' templates | `PART_Foo` | Avalonia's convention |
 | A template part WinRT has and Avalonia's control doesn't know | Present for looks, but the control won't drive it; or a part class of ours drives it (rung 3) | A source of behaviour differences. List each in the plan |
 | Two parts that show one content, one per state (ToggleButton's `EnabledBackground` and `EnabledContent`, `DisabledBackground` and `DisabledContent`) | One part, restyled per state | Avalonia can't show one element in two presenters. Same pixels ([#93](https://github.com/wdcossey/Cornflower/pull/93)) |
 | `x:DeferLoadStrategy="Lazy"`, `x:Load` | No equivalent. `IsVisible="False"`, or built in code | 29 uses in 19041; not counted in 8.1. Costs start-up time; measure it |
@@ -492,7 +487,7 @@ in a nested style.
 
 | WinRT XAML | Avalonia | Note |
 |---|---|---|
-| `VisualState x:Name="PointerOver"` in `CommonStates` | `<Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">` | Check whether the phone shows a hover state at all. Avonic found `:pointerover` also applies during a touch; in Avalonia 12.1.4 a touch doesn't set it ([#93](https://github.com/wdcossey/Cornflower/pull/93)) |
+| `VisualState x:Name="PointerOver"` in `CommonStates` | `<Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">` | Check whether the phone shows a hover state at all. In Avalonia 12.1.4 a touch doesn't set `:pointerover` ([#93](https://github.com/wdcossey/Cornflower/pull/93)) |
 | `Pressed` | `^:pressed` | |
 | `Disabled` | `^:disabled` | |
 | `Normal` | The theme's plain setters | |
@@ -531,7 +526,7 @@ Still open:
 | `Portrait`, `Landscape` | FlyoutPresenter |
 | `TopPortrait`, `BottomPortrait`, `LeftLandscape`, `RightLandscape`, `None` | MenuFlyoutPresenter |
 
-Precedence, as Avonic measured it: a rule with a pseudoclass or class beats one without, then
+Precedence, as measured: a rule with a pseudoclass or class beats one without, then
 later beats earlier. A value set directly on an element in the template beats a plain style but
 not a pseudoclass style. So a part's default goes in a style, not on the element, if a state has
 to change it.
@@ -583,7 +578,7 @@ theme's Avalonia transitions take the speed as they are placed and whenever it i
 | WinRT XAML | Avalonia | Note |
 |---|---|---|
 | `BackgroundSizing="OuterBorderEdge"` | `BackgroundSizing="OuterBorderEdge"` | Exists in 12.1.4 |
-| `UseSystemFocusVisuals`, `FocusVisualMargin` | `FocusAdorner`, with the margin in its template | Avonic found an unset `FocusAdorner` falls back to the base theme's, so set it deliberately |
+| `UseSystemFocusVisuals`, `FocusVisualMargin` | `FocusAdorner`, with the margin in its template | An unset `FocusAdorner` falls back to the base theme's, so set it deliberately |
 | `AutomationProperties.AccessibilityView="Raw"` | The same attached property | |
 | `IsTabStop="False"` | `IsTabStop="False"` | |
 | A WinRT flag Avalonia expresses as a class (`IsPasswordRevealButtonEnabled`) | That class (`revealPasswordButton`) | An app sets `Classes="revealPasswordButton"`. As PasswordBox does ([#103](https://github.com/wdcossey/Cornflower/pull/103)) |
@@ -604,11 +599,9 @@ theme's Avalonia transitions take the speed as they are placed and whenever it i
 | A member that depends on the Windows platform (`CoreDispatcher`, tiles, contracts) | Not declared, with the reason in the checklist | No dead props |
 | Something we add | An extension, in its own doc section, never shadowing a WinRT name | |
 
-### Avalonia facts Avonic already paid for
+### Avalonia facts known from the start
 
-These apply unchanged. Sources are in Avonic's
-[swarm brief](https://github.com/wdcossey/Avonic/blob/v2/docs/infra/swarm-brief.md) and
-[performance notes](https://github.com/wdcossey/Avonic/blob/v2/docs/infra/performance/README.md).
+Known before the project began; each applies unchanged.
 
 **Styling cost**
 
@@ -642,7 +635,7 @@ These apply unchanged. Sources are in Avonic's
 
 - `Tapped` has a movement limit and isn't raised on a second quick press. A button-like control
   tracks press and release itself.
-- `:pointerover` also applies during a touch, Avonic found. Not in Avalonia 12.1.4: a touch doesn't set it
+- `:pointerover` was expected to apply during a touch too. Not in Avalonia 12.1.4: a touch doesn't set it
   ([#93](https://github.com/wdcossey/Cornflower/pull/93)), so the ToggleButton theme tells a finger slid off with `PhonePress`.
 
 **Headless tests**
