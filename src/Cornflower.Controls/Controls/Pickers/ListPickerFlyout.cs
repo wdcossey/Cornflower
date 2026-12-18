@@ -21,6 +21,7 @@ public enum ListPickerFlyoutSelectionMode
 /// <summary>The data of <see cref="ListPickerFlyout.ItemsPicked"/>: WinRT's <c>ItemsPickedEventArgs</c>.</summary>
 public sealed class ItemsPickedEventArgs : EventArgs
 {
+    /// <summary>The data of a pick that selected <paramref name="addedItems"/> and let go of <paramref name="removedItems"/>.</summary>
     public ItemsPickedEventArgs(IReadOnlyList<object> addedItems, IReadOnlyList<object> removedItems)
     {
         AddedItems = addedItems;
@@ -81,6 +82,7 @@ public class ListPickerFlyout : PickerFlyoutBase
     private TaskCompletionSource<IReadOnlyList<object>?>? _result;
     private bool _syncing;
 
+    /// <summary>A picker with no items, in <see cref="ListPickerFlyoutSelectionMode.Single"/>.</summary>
     public ListPickerFlyout()
     {
         _selectedItems.CollectionChanged += (_, _) =>

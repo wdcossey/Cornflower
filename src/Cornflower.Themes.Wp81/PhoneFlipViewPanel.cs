@@ -14,7 +14,7 @@ namespace Cornflower.Themes.Wp81;
 /// </summary>
 /// <remarks>
 /// The items are laid out once, item k k pages along, and the strip is moved by the panel's own translate
-/// (<see cref="Place"/>), so a frame of the motion costs no layout, however many items there are. Not virtualising: every item is made and laid out, as an <c>ItemsControl</c>'s plain panel's are. The phone's
+/// (<see cref="Place()"/>), so a frame of the motion costs no layout, however many items there are. Not virtualising: every item is made and laid out, as an <c>ItemsControl</c>'s plain panel's are. The phone's
 /// FlipView virtualises (a <c>VirtualizingStackPanel</c>); <c>docs/controls/FlipView/README.md</c> has it as a gap.
 /// </remarks>
 internal sealed class PhoneFlipViewPanel : Panel

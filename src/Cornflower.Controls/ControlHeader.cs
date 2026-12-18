@@ -23,12 +23,16 @@ public static class ControlHeader
     public static readonly AttachedProperty<IDataTemplate?> HeaderTemplateProperty =
         AvaloniaProperty.RegisterAttached<Control, IDataTemplate?>("HeaderTemplate", typeof(ControlHeader));
 
+    /// <summary>The <see cref="HeaderProperty"/> of <paramref name="control"/>.</summary>
     public static object? GetHeader(Control control) => control.GetValue(HeaderProperty);
 
+    /// <summary>Sets the <see cref="HeaderProperty"/> of <paramref name="control"/>.</summary>
     public static void SetHeader(Control control, object? value) => control.SetValue(HeaderProperty, value);
 
+    /// <summary>The <see cref="HeaderTemplateProperty"/> of <paramref name="control"/>.</summary>
     public static IDataTemplate? GetHeaderTemplate(Control control) => control.GetValue(HeaderTemplateProperty);
 
+    /// <summary>Sets the <see cref="HeaderTemplateProperty"/> of <paramref name="control"/>.</summary>
     public static void SetHeaderTemplate(Control control, IDataTemplate? value) =>
         control.SetValue(HeaderTemplateProperty, value);
 }

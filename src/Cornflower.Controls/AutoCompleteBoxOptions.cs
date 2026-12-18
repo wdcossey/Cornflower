@@ -24,8 +24,10 @@ public static class AutoCompleteBoxOptions
         AvaloniaProperty.RegisterAttached<AutoCompleteBox, bool>(
             "AutoMaximizeSuggestionArea", typeof(AutoCompleteBoxOptions), defaultValue: true);
 
+    /// <summary>The <see cref="AutoMaximizeSuggestionAreaProperty"/> of <paramref name="box"/>.</summary>
     public static bool GetAutoMaximizeSuggestionArea(AutoCompleteBox box) => box.GetValue(AutoMaximizeSuggestionAreaProperty);
 
+    /// <summary>Sets the <see cref="AutoMaximizeSuggestionAreaProperty"/> of <paramref name="box"/>.</summary>
     public static void SetAutoMaximizeSuggestionArea(AutoCompleteBox box, bool value) =>
         box.SetValue(AutoMaximizeSuggestionAreaProperty, value);
 }

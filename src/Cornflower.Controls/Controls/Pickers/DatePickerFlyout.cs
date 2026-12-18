@@ -7,6 +7,7 @@ namespace Cornflower.Controls;
 /// <summary>The data of <see cref="DatePickerFlyout.DatePicked"/>: WinRT's <c>DatePickedEventArgs</c>.</summary>
 public sealed class DatePickedEventArgs : EventArgs
 {
+    /// <summary>The data of a pick from <paramref name="oldDate"/> to <paramref name="newDate"/>.</summary>
     public DatePickedEventArgs(DateTimeOffset oldDate, DateTimeOffset newDate)
     {
         OldDate = oldDate;

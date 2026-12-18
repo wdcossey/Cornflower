@@ -45,8 +45,10 @@ public static partial class ListBoxOptions
     public static readonly AttachedProperty<bool> KeepsScrollInListProperty =
         AvaloniaProperty.RegisterAttached<ListBox, bool>("KeepsScrollInList", typeof(ListBoxOptions));
 
+    /// <summary>The <see cref="KeepsScrollInListProperty"/> of <paramref name="list"/>.</summary>
     public static bool GetKeepsScrollInList(ListBox list) => list.GetValue(KeepsScrollInListProperty);
 
+    /// <summary>Sets the <see cref="KeepsScrollInListProperty"/> of <paramref name="list"/>.</summary>
     public static void SetKeepsScrollInList(ListBox list, bool value) => list.SetValue(KeepsScrollInListProperty, value);
 
     /// <summary>

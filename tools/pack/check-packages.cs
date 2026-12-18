@@ -15,7 +15,7 @@
 // - depends on exactly the Cornflower packages it should, each at exactly its own version ("[0.0.1-alpha]", not
 //   ">= 0.0.1-alpha"), as a theme uses Cornflower.Controls' internals (CLAUDE.md, rule 7; Directory.Build.targets);
 // - has its assembly for each of the libraries' frameworks (CornflowerLibraryFrameworks in Directory.Build.props) and
-//   for no other, a dependency group for each and no other, and its symbols package each assembly's portable pdb (and no
+//   for no other, and beside each assembly its XML documentation file, the assembly's own, for IntelliSense (#363), a dependency group for each and no other, and its symbols package each assembly's portable pdb (and no
 //   other framework's) with SourceLink to
 //   the repository on GitHub, at the commit its nuspec names. SourceLink maps to the clone's origin, so in a fork's clone or CI, give the fork's
 //   --repository (CI passes its own); the nuspec's repository is this one's, set in Directory.Build.props, in any clone.
@@ -262,8 +262,12 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
         yield return "no commit in the repository element";
 
     foreach (var framework in frameworks)
+    {
         if (Entry(zip, $"lib/{framework}/{package.Id}.dll") is not { Length: > 0 })
             yield return $"no lib/{framework}/{package.Id}.dll";
+        if (DocumentationProblem(zip, $"lib/{framework}/{package.Id}.xml", package.Id) is { } problem)
+            yield return problem;
+    }
     foreach (var other in LibFolders(zip).Except(frameworks).Order(StringComparer.Ordinal))
         yield return $"has lib/{other}/, not one of the libraries' frameworks ({string.Join(", ", frameworks)})";
 
@@ -292,6 +296,24 @@ static IEnumerable<string> CheckPackage(string path, Package package, string ver
             yield return $"{framework}: doesn't depend on {id}";
         foreach (var id in ids.Where(id => !package.Needs.Contains(id)))
             yield return $"{framework}: depends on {id}, which it shouldn't";
+    }
+}
+
+// What is wrong with an assembly's XML documentation file, or null: it must be there, and be the compiler's file for that
+// assembly (a <doc> whose <assembly><name> is the package's id), so IntelliSense finds it beside the dll.
+static string? DocumentationProblem(ZipArchive zip, string path, string assembly)
+{
+    if (Entry(zip, path) is not { Length: > 0 } bytes)
+        return $"no {path}";
+    try
+    {
+        var root = XDocument.Load(new MemoryStream(bytes)).Root;
+        var name = root?.Element("assembly")?.Element("name")?.Value.Trim();
+        return root?.Name.LocalName == "doc" && name == assembly ? null : $"{path} isn't {assembly}'s documentation file";
+    }
+    catch (System.Xml.XmlException e)
+    {
+        return $"{path} isn't XML ({e.Message})";
     }
 }
 
@@ -473,6 +495,12 @@ static int SelfTest()
             "a fork's SourceLink fails without it");
         Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Controls" ? f with { NoLib = "net9.0" } : f), "no lib/net9.0/"),
             "a framework's missing assembly fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Controls" ? f with { NoDocs = "net10.0" } : f), "no lib/net10.0/Cornflower.Controls.xml"),
+            "a framework's missing documentation file fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Themes.Wp81" ? f with { DocsFor = "Cornflower.Controls" } : f),
+            "isn't Cornflower.Themes.Wp81's documentation file"), "another assembly's documentation file fails");
+        Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower" ? f with { DocsFor = "<" } : f), "isn't XML"),
+            "a documentation file that isn't XML fails");
         Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Controls" ? f with { ExtraLib = "net7.0" } : f), "has lib/net7.0/"),
             "an assembly for another framework fails");
         Expect(Fails(Run(fake: (p, f) => p.Id == "Cornflower.Themes.Wp81" ? f with { NoGroup = "net11.0" } : f), "no dependency group for net11.0"),
@@ -538,6 +566,10 @@ static void WriteFake(string folder, Package package, Fake fake, string version,
         Add(zip, $"{package.Id}.nuspec", Encoding.UTF8.GetBytes(nuspec.ToString()));
         foreach (var framework in frameworks.Where(f => f != fake.NoLib).Append(fake.ExtraLib).OfType<string>())
             Add(zip, $"lib/{framework}/{package.Id}.dll", [0x4d, 0x5a]);
+        foreach (var framework in frameworks.Where(f => f != fake.NoLib && f != fake.NoDocs))
+            Add(zip, $"lib/{framework}/{package.Id}.xml", Encoding.UTF8.GetBytes(fake.DocsFor == "<"
+                ? "<doc><assembly>"
+                : $"<?xml version=\"1.0\"?><doc><assembly><name>{fake.DocsFor ?? package.Id}</name></assembly><members /></doc>"));
         if (fake.Readme)
             Add(zip, "README.md", "# A package\n"u8.ToArray());
         foreach (var file in fake.Files)
@@ -591,11 +623,13 @@ partial class Program
 record Package(string Id, string Licence, string[] LicenceFiles, string[] Needs);
 
 // What a fake package is made with: good for its Package unless a case changes one thing. NoLib, NoGroup and NoPdb leave
-// out one framework's assembly, dependency group or pdb; ExtraLib, ExtraGroup and ExtraPdb add one for a framework the
-// libraries don't have.
+// out one framework's assembly, dependency group or pdb, and NoDocs its documentation file; ExtraLib, ExtraGroup and
+// ExtraPdb add one for a framework the libraries don't have. DocsFor writes every documentation file for another
+// assembly, or, as "<", as broken XML.
 record Fake(string Licence, string[] Files, string[] Needs, string? Range, (string Id, string Range)[] Others, bool Readme,
     bool Commit, string? SourceLink, string? ReleaseNotes = null, string? NoLib = null, string? ExtraLib = null,
-    string? NoGroup = null, string? NoPdb = null, string? ExtraGroup = null, string? ExtraPdb = null)
+    string? NoGroup = null, string? NoPdb = null, string? ExtraGroup = null, string? ExtraPdb = null, string? NoDocs = null,
+    string? DocsFor = null)
 {
     // SourceLink at the commit the fake nuspec names, forty a's.
     public static Fake Good(Package package) => new(package.Licence, package.LicenceFiles, package.Needs, null, [], true, true,

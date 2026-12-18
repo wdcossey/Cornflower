@@ -34,6 +34,10 @@ Each package has:
   `fonts/Selawik/`);
 - its page on nuget.org, the `README.md` beside its csproj (`Directory.Build.targets` packs it). Links in it are
   absolute: a relative link or image breaks on nuget.org;
+- beside each assembly, its XML documentation file, so an app's IntelliSense shows the doc comments (#363). Every
+  library writes one (`GenerateDocumentationFile`, in `Directory.Build.props`), so a public member with no doc comment,
+  or a comment the compiler can't read or resolve, fails the build. The compiler writes every documented member, the
+  internal ones too; `Cornflower` has no code, so its file is empty, as its assembly is;
 - a symbols package (`.snupkg`) beside it, whose pdbs have SourceLink to this repository on GitHub (the .NET SDK's own),
   with the sources Git doesn't track (the generated ones) embedded, and, on CI, deterministic paths
   (`ContinuousIntegrationBuild`, when `GITHUB_ACTIONS` is `true`).
@@ -80,7 +84,8 @@ unless:
 - each Cornflower dependency is an exact range at that version, and each package depends on just the Cornflower
   packages in the table above;
 - no package has release notes: only a release's pack sets them (below);
-- each has an assembly and a dependency group for each of `CornflowerLibraryFrameworks`, and none for another framework;
+- each has an assembly, its XML documentation file and a dependency group for each of `CornflowerLibraryFrameworks`, and
+  none for another framework;
 - each symbols package has each of those assemblies' portable pdbs, and no other framework's, with SourceLink to the repository at the commit the nuspec
   names. SourceLink maps to the clone's `origin`, so CI passes `--repository "$GITHUB_REPOSITORY"` and a fork's CI
   passes too; the nuspec's repository is this one's in any clone, from `Directory.Build.props`.

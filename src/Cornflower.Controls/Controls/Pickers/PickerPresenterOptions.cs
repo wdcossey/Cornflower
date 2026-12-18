@@ -26,13 +26,17 @@ public static class PickerPresenterOptions
     public static readonly AttachedProperty<bool> ShowsConfirmationButtonsProperty =
         AvaloniaProperty.RegisterAttached<PickerPresenterBase, bool>("ShowsConfirmationButtons", typeof(PickerPresenterOptions));
 
+    /// <summary>The <see cref="TitleProperty"/> of <paramref name="presenter"/>.</summary>
     public static string? GetTitle(PickerPresenterBase presenter) => presenter.GetValue(TitleProperty);
 
+    /// <summary>Sets the <see cref="TitleProperty"/> of <paramref name="presenter"/>.</summary>
     public static void SetTitle(PickerPresenterBase presenter, string? value) => presenter.SetValue(TitleProperty, value);
 
+    /// <summary>The <see cref="ShowsConfirmationButtonsProperty"/> of <paramref name="presenter"/>.</summary>
     public static bool GetShowsConfirmationButtons(PickerPresenterBase presenter) =>
         presenter.GetValue(ShowsConfirmationButtonsProperty);
 
+    /// <summary>Sets the <see cref="ShowsConfirmationButtonsProperty"/> of <paramref name="presenter"/>.</summary>
     public static void SetShowsConfirmationButtons(PickerPresenterBase presenter, bool value) =>
         presenter.SetValue(ShowsConfirmationButtonsProperty, value);
 }

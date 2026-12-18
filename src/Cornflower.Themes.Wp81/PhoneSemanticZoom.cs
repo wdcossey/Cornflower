@@ -22,7 +22,7 @@ namespace Cornflower.Themes.Wp81;
 /// 80 ms (<see cref="CloseRate"/>, <see cref="CloseStagger"/>); <b>Back</b> closes it the same way at once. All on
 /// <see cref="CornflowerClock"/> at <see cref="CornflowerConfig.PopupSpeed"/>.</para>
 /// <para>The popup takes its window's theme, not the page's: the template's <c>AppTheme</c> scope, round the zoomed-out
-/// view, asks for the window's <see cref="TopLevel.ActualThemeVariant"/> as it opens.</para>
+/// view, asks for the window's <see cref="StyledElement.ActualThemeVariant"/> as it opens.</para>
 /// </remarks>
 internal static class PhoneSemanticZoom
 {

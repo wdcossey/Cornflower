@@ -10,2050 +10,4096 @@ namespace Cornflower.Controls;
 /// <summary>The 2046 icons of Lucide 1.71.0 (lucide.dev), by Lucide's own PascalCase names: <c>arrow-down-0-1</c> is <c>ArrowDown01</c>.</summary>
 public enum LucideIconKind
 {
+    /// <summary>Lucide's <c>a-arrow-down</c> icon.</summary>
     AArrowDown = 0,
+    /// <summary>Lucide's <c>a-arrow-up</c> icon.</summary>
     AArrowUp = 1,
+    /// <summary>Lucide's <c>a-large-small</c> icon.</summary>
     ALargeSmall = 2,
+    /// <summary>Lucide's <c>accessibility</c> icon.</summary>
     Accessibility = 3,
+    /// <summary>Lucide's <c>activity</c> icon.</summary>
     Activity = 4,
+    /// <summary>Lucide's <c>ad</c> icon.</summary>
     Ad = 5,
+    /// <summary>Lucide's <c>air-vent</c> icon.</summary>
     AirVent = 6,
+    /// <summary>Lucide's <c>airplay</c> icon.</summary>
     Airplay = 7,
+    /// <summary>Lucide's <c>alarm-clock</c> icon.</summary>
     AlarmClock = 8,
+    /// <summary>Lucide's <c>alarm-clock-check</c> icon.</summary>
     AlarmClockCheck = 9,
+    /// <summary>Lucide's <c>alarm-clock-minus</c> icon.</summary>
     AlarmClockMinus = 10,
+    /// <summary>Lucide's <c>alarm-clock-off</c> icon.</summary>
     AlarmClockOff = 11,
+    /// <summary>Lucide's <c>alarm-clock-plus</c> icon.</summary>
     AlarmClockPlus = 12,
+    /// <summary>Lucide's <c>alarm-smoke</c> icon.</summary>
     AlarmSmoke = 13,
+    /// <summary>Lucide's <c>align-center-horizontal</c> icon.</summary>
     AlignCenterHorizontal = 14,
+    /// <summary>Lucide's <c>align-center-vertical</c> icon.</summary>
     AlignCenterVertical = 15,
+    /// <summary>Lucide's <c>align-end-horizontal</c> icon.</summary>
     AlignEndHorizontal = 16,
+    /// <summary>Lucide's <c>align-end-vertical</c> icon.</summary>
     AlignEndVertical = 17,
+    /// <summary>Lucide's <c>align-horizontal-distribute-center</c> icon.</summary>
     AlignHorizontalDistributeCenter = 18,
+    /// <summary>Lucide's <c>align-horizontal-distribute-end</c> icon.</summary>
     AlignHorizontalDistributeEnd = 19,
+    /// <summary>Lucide's <c>align-horizontal-distribute-start</c> icon.</summary>
     AlignHorizontalDistributeStart = 20,
+    /// <summary>Lucide's <c>align-horizontal-justify-center</c> icon.</summary>
     AlignHorizontalJustifyCenter = 21,
+    /// <summary>Lucide's <c>align-horizontal-justify-end</c> icon.</summary>
     AlignHorizontalJustifyEnd = 22,
+    /// <summary>Lucide's <c>align-horizontal-justify-start</c> icon.</summary>
     AlignHorizontalJustifyStart = 23,
+    /// <summary>Lucide's <c>align-horizontal-space-around</c> icon.</summary>
     AlignHorizontalSpaceAround = 24,
+    /// <summary>Lucide's <c>align-horizontal-space-between</c> icon.</summary>
     AlignHorizontalSpaceBetween = 25,
+    /// <summary>Lucide's <c>align-start-horizontal</c> icon.</summary>
     AlignStartHorizontal = 26,
+    /// <summary>Lucide's <c>align-start-vertical</c> icon.</summary>
     AlignStartVertical = 27,
+    /// <summary>Lucide's <c>align-vertical-distribute-center</c> icon.</summary>
     AlignVerticalDistributeCenter = 28,
+    /// <summary>Lucide's <c>align-vertical-distribute-end</c> icon.</summary>
     AlignVerticalDistributeEnd = 29,
+    /// <summary>Lucide's <c>align-vertical-distribute-start</c> icon.</summary>
     AlignVerticalDistributeStart = 30,
+    /// <summary>Lucide's <c>align-vertical-justify-center</c> icon.</summary>
     AlignVerticalJustifyCenter = 31,
+    /// <summary>Lucide's <c>align-vertical-justify-end</c> icon.</summary>
     AlignVerticalJustifyEnd = 32,
+    /// <summary>Lucide's <c>align-vertical-justify-start</c> icon.</summary>
     AlignVerticalJustifyStart = 33,
+    /// <summary>Lucide's <c>align-vertical-space-around</c> icon.</summary>
     AlignVerticalSpaceAround = 34,
+    /// <summary>Lucide's <c>align-vertical-space-between</c> icon.</summary>
     AlignVerticalSpaceBetween = 35,
+    /// <summary>Lucide's <c>ambulance</c> icon.</summary>
     Ambulance = 36,
+    /// <summary>Lucide's <c>ampersand</c> icon.</summary>
     Ampersand = 37,
+    /// <summary>Lucide's <c>ampersands</c> icon.</summary>
     Ampersands = 38,
+    /// <summary>Lucide's <c>amphora</c> icon.</summary>
     Amphora = 39,
+    /// <summary>Lucide's <c>anchor</c> icon.</summary>
     Anchor = 40,
+    /// <summary>Lucide's <c>angle</c> icon.</summary>
     Angle = 41,
+    /// <summary>Lucide's <c>antenna</c> icon.</summary>
     Antenna = 42,
+    /// <summary>Lucide's <c>anvil</c> icon.</summary>
     Anvil = 43,
+    /// <summary>Lucide's <c>aperture</c> icon.</summary>
     Aperture = 44,
+    /// <summary>Lucide's <c>app-window</c> icon.</summary>
     AppWindow = 45,
+    /// <summary>Lucide's <c>app-window-mac</c> icon.</summary>
     AppWindowMac = 46,
+    /// <summary>Lucide's <c>apple</c> icon.</summary>
     Apple = 47,
+    /// <summary>Lucide's <c>archive</c> icon.</summary>
     Archive = 48,
+    /// <summary>Lucide's <c>archive-arrow-down</c> icon.</summary>
     ArchiveArrowDown = 49,
+    /// <summary>Lucide's <c>archive-arrow-up</c> icon.</summary>
     ArchiveArrowUp = 50,
+    /// <summary>Lucide's <c>archive-x</c> icon.</summary>
     ArchiveX = 51,
+    /// <summary>Lucide's <c>armchair</c> icon.</summary>
     Armchair = 52,
+    /// <summary>Lucide's <c>armenian-dram</c> icon.</summary>
     ArmenianDram = 53,
+    /// <summary>Lucide's <c>arrow-big-down</c> icon.</summary>
     ArrowBigDown = 54,
+    /// <summary>Lucide's <c>arrow-big-down-dash</c> icon.</summary>
     ArrowBigDownDash = 55,
+    /// <summary>Lucide's <c>arrow-big-left</c> icon.</summary>
     ArrowBigLeft = 56,
+    /// <summary>Lucide's <c>arrow-big-left-dash</c> icon.</summary>
     ArrowBigLeftDash = 57,
+    /// <summary>Lucide's <c>arrow-big-right</c> icon.</summary>
     ArrowBigRight = 58,
+    /// <summary>Lucide's <c>arrow-big-right-dash</c> icon.</summary>
     ArrowBigRightDash = 59,
+    /// <summary>Lucide's <c>arrow-big-up</c> icon.</summary>
     ArrowBigUp = 60,
+    /// <summary>Lucide's <c>arrow-big-up-dash</c> icon.</summary>
     ArrowBigUpDash = 61,
+    /// <summary>Lucide's <c>arrow-down</c> icon.</summary>
     ArrowDown = 62,
+    /// <summary>Lucide's <c>arrow-down-0-1</c> icon.</summary>
     ArrowDown01 = 63,
+    /// <summary>Lucide's <c>arrow-down-1-0</c> icon.</summary>
     ArrowDown10 = 64,
+    /// <summary>Lucide's <c>arrow-down-a-z</c> icon.</summary>
     ArrowDownAZ = 65,
+    /// <summary>Lucide's <c>arrow-down-from-line</c> icon.</summary>
     ArrowDownFromLine = 66,
+    /// <summary>Lucide's <c>arrow-down-left</c> icon.</summary>
     ArrowDownLeft = 67,
+    /// <summary>Lucide's <c>arrow-down-narrow-wide</c> icon.</summary>
     ArrowDownNarrowWide = 68,
+    /// <summary>Lucide's <c>arrow-down-right</c> icon.</summary>
     ArrowDownRight = 69,
+    /// <summary>Lucide's <c>arrow-down-to-dot</c> icon.</summary>
     ArrowDownToDot = 70,
+    /// <summary>Lucide's <c>arrow-down-to-line</c> icon.</summary>
     ArrowDownToLine = 71,
+    /// <summary>Lucide's <c>arrow-down-up</c> icon.</summary>
     ArrowDownUp = 72,
+    /// <summary>Lucide's <c>arrow-down-wide-narrow</c> icon.</summary>
     ArrowDownWideNarrow = 73,
+    /// <summary>Lucide's <c>arrow-down-z-a</c> icon.</summary>
     ArrowDownZA = 74,
+    /// <summary>Lucide's <c>arrow-left</c> icon.</summary>
     ArrowLeft = 75,
+    /// <summary>Lucide's <c>arrow-left-from-line</c> icon.</summary>
     ArrowLeftFromLine = 76,
+    /// <summary>Lucide's <c>arrow-left-right</c> icon.</summary>
     ArrowLeftRight = 77,
+    /// <summary>Lucide's <c>arrow-left-to-line</c> icon.</summary>
     ArrowLeftToLine = 78,
+    /// <summary>Lucide's <c>arrow-right</c> icon.</summary>
     ArrowRight = 79,
+    /// <summary>Lucide's <c>arrow-right-from-line</c> icon.</summary>
     ArrowRightFromLine = 80,
+    /// <summary>Lucide's <c>arrow-right-left</c> icon.</summary>
     ArrowRightLeft = 81,
+    /// <summary>Lucide's <c>arrow-right-to-line</c> icon.</summary>
     ArrowRightToLine = 82,
+    /// <summary>Lucide's <c>arrow-up</c> icon.</summary>
     ArrowUp = 83,
+    /// <summary>Lucide's <c>arrow-up-0-1</c> icon.</summary>
     ArrowUp01 = 84,
+    /// <summary>Lucide's <c>arrow-up-1-0</c> icon.</summary>
     ArrowUp10 = 85,
+    /// <summary>Lucide's <c>arrow-up-a-z</c> icon.</summary>
     ArrowUpAZ = 86,
+    /// <summary>Lucide's <c>arrow-up-down</c> icon.</summary>
     ArrowUpDown = 87,
+    /// <summary>Lucide's <c>arrow-up-from-dot</c> icon.</summary>
     ArrowUpFromDot = 88,
+    /// <summary>Lucide's <c>arrow-up-from-line</c> icon.</summary>
     ArrowUpFromLine = 89,
+    /// <summary>Lucide's <c>arrow-up-left</c> icon.</summary>
     ArrowUpLeft = 90,
+    /// <summary>Lucide's <c>arrow-up-narrow-wide</c> icon.</summary>
     ArrowUpNarrowWide = 91,
+    /// <summary>Lucide's <c>arrow-up-right</c> icon.</summary>
     ArrowUpRight = 92,
+    /// <summary>Lucide's <c>arrow-up-to-line</c> icon.</summary>
     ArrowUpToLine = 93,
+    /// <summary>Lucide's <c>arrow-up-wide-narrow</c> icon.</summary>
     ArrowUpWideNarrow = 94,
+    /// <summary>Lucide's <c>arrow-up-z-a</c> icon.</summary>
     ArrowUpZA = 95,
+    /// <summary>Lucide's <c>arrows-up-from-line</c> icon.</summary>
     ArrowsUpFromLine = 96,
+    /// <summary>Lucide's <c>asterisk</c> icon.</summary>
     Asterisk = 97,
+    /// <summary>Lucide's <c>astroid</c> icon.</summary>
     Astroid = 98,
+    /// <summary>Lucide's <c>at-sign</c> icon.</summary>
     AtSign = 99,
+    /// <summary>Lucide's <c>atom</c> icon.</summary>
     Atom = 100,
+    /// <summary>Lucide's <c>audio-lines</c> icon.</summary>
     AudioLines = 101,
+    /// <summary>Lucide's <c>audio-lines-off</c> icon.</summary>
     AudioLinesOff = 102,
+    /// <summary>Lucide's <c>audio-lines-x</c> icon.</summary>
     AudioLinesX = 103,
+    /// <summary>Lucide's <c>audio-waveform</c> icon.</summary>
     AudioWaveform = 104,
+    /// <summary>Lucide's <c>avocado</c> icon.</summary>
     Avocado = 105,
+    /// <summary>Lucide's <c>award</c> icon.</summary>
     Award = 106,
+    /// <summary>Lucide's <c>axe</c> icon.</summary>
     Axe = 107,
+    /// <summary>Lucide's <c>axis-3d</c> icon.</summary>
     Axis3d = 108,
+    /// <summary>Lucide's <c>azerbaijani-manat</c> icon.</summary>
     AzerbaijaniManat = 109,
+    /// <summary>Lucide's <c>baby</c> icon.</summary>
     Baby = 110,
+    /// <summary>Lucide's <c>backpack</c> icon.</summary>
     Backpack = 111,
+    /// <summary>Lucide's <c>bacon</c> icon.</summary>
     Bacon = 112,
+    /// <summary>Lucide's <c>badge</c> icon.</summary>
     Badge = 113,
+    /// <summary>Lucide's <c>badge-cent</c> icon.</summary>
     BadgeCent = 114,
+    /// <summary>Lucide's <c>badge-check</c> icon.</summary>
     BadgeCheck = 115,
+    /// <summary>Lucide's <c>badge-dollar-sign</c> icon.</summary>
     BadgeDollarSign = 116,
+    /// <summary>Lucide's <c>badge-euro</c> icon.</summary>
     BadgeEuro = 117,
+    /// <summary>Lucide's <c>badge-exclamation-point</c> icon.</summary>
     BadgeExclamationPoint = 118,
+    /// <summary>Lucide's <c>badge-indian-rupee</c> icon.</summary>
     BadgeIndianRupee = 119,
+    /// <summary>Lucide's <c>badge-info</c> icon.</summary>
     BadgeInfo = 120,
+    /// <summary>Lucide's <c>badge-japanese-yen</c> icon.</summary>
     BadgeJapaneseYen = 121,
+    /// <summary>Lucide's <c>badge-minus</c> icon.</summary>
     BadgeMinus = 122,
+    /// <summary>Lucide's <c>badge-percent</c> icon.</summary>
     BadgePercent = 123,
+    /// <summary>Lucide's <c>badge-plus</c> icon.</summary>
     BadgePlus = 124,
+    /// <summary>Lucide's <c>badge-pound-sterling</c> icon.</summary>
     BadgePoundSterling = 125,
+    /// <summary>Lucide's <c>badge-question-mark</c> icon.</summary>
     BadgeQuestionMark = 126,
+    /// <summary>Lucide's <c>badge-russian-ruble</c> icon.</summary>
     BadgeRussianRuble = 127,
+    /// <summary>Lucide's <c>badge-swiss-franc</c> icon.</summary>
     BadgeSwissFranc = 128,
+    /// <summary>Lucide's <c>badge-turkish-lira</c> icon.</summary>
     BadgeTurkishLira = 129,
+    /// <summary>Lucide's <c>badge-x</c> icon.</summary>
     BadgeX = 130,
+    /// <summary>Lucide's <c>baggage-claim</c> icon.</summary>
     BaggageClaim = 131,
+    /// <summary>Lucide's <c>ball-wave</c> icon.</summary>
     BallWave = 132,
+    /// <summary>Lucide's <c>balloon</c> icon.</summary>
     Balloon = 133,
+    /// <summary>Lucide's <c>ban</c> icon.</summary>
     Ban = 134,
+    /// <summary>Lucide's <c>banana</c> icon.</summary>
     Banana = 135,
+    /// <summary>Lucide's <c>bandage</c> icon.</summary>
     Bandage = 136,
+    /// <summary>Lucide's <c>bangladeshi-taka</c> icon.</summary>
     BangladeshiTaka = 137,
+    /// <summary>Lucide's <c>banknote</c> icon.</summary>
     Banknote = 138,
+    /// <summary>Lucide's <c>banknote-arrow-down</c> icon.</summary>
     BanknoteArrowDown = 139,
+    /// <summary>Lucide's <c>banknote-arrow-up</c> icon.</summary>
     BanknoteArrowUp = 140,
+    /// <summary>Lucide's <c>banknote-check</c> icon.</summary>
     BanknoteCheck = 141,
+    /// <summary>Lucide's <c>banknote-x</c> icon.</summary>
     BanknoteX = 142,
+    /// <summary>Lucide's <c>barcode</c> icon.</summary>
     Barcode = 143,
+    /// <summary>Lucide's <c>barrel</c> icon.</summary>
     Barrel = 144,
+    /// <summary>Lucide's <c>baseline</c> icon.</summary>
     Baseline = 145,
+    /// <summary>Lucide's <c>bath</c> icon.</summary>
     Bath = 146,
+    /// <summary>Lucide's <c>battery</c> icon.</summary>
     Battery = 147,
+    /// <summary>Lucide's <c>battery-charging</c> icon.</summary>
     BatteryCharging = 148,
+    /// <summary>Lucide's <c>battery-exclamation-point</c> icon.</summary>
     BatteryExclamationPoint = 149,
+    /// <summary>Lucide's <c>battery-full</c> icon.</summary>
     BatteryFull = 150,
+    /// <summary>Lucide's <c>battery-low</c> icon.</summary>
     BatteryLow = 151,
+    /// <summary>Lucide's <c>battery-medium</c> icon.</summary>
     BatteryMedium = 152,
+    /// <summary>Lucide's <c>battery-plus</c> icon.</summary>
     BatteryPlus = 153,
+    /// <summary>Lucide's <c>beaker</c> icon.</summary>
     Beaker = 154,
+    /// <summary>Lucide's <c>bean</c> icon.</summary>
     Bean = 155,
+    /// <summary>Lucide's <c>bean-off</c> icon.</summary>
     BeanOff = 156,
+    /// <summary>Lucide's <c>bed</c> icon.</summary>
     Bed = 157,
+    /// <summary>Lucide's <c>bed-double</c> icon.</summary>
     BedDouble = 158,
+    /// <summary>Lucide's <c>bed-single</c> icon.</summary>
     BedSingle = 159,
+    /// <summary>Lucide's <c>beef</c> icon.</summary>
     Beef = 160,
+    /// <summary>Lucide's <c>beef-off</c> icon.</summary>
     BeefOff = 161,
+    /// <summary>Lucide's <c>beer</c> icon.</summary>
     Beer = 162,
+    /// <summary>Lucide's <c>beer-off</c> icon.</summary>
     BeerOff = 163,
+    /// <summary>Lucide's <c>belarusian-ruble</c> icon.</summary>
     BelarusianRuble = 164,
+    /// <summary>Lucide's <c>bell</c> icon.</summary>
     Bell = 165,
+    /// <summary>Lucide's <c>bell-check</c> icon.</summary>
     BellCheck = 166,
+    /// <summary>Lucide's <c>bell-dot</c> icon.</summary>
     BellDot = 167,
+    /// <summary>Lucide's <c>bell-electric</c> icon.</summary>
     BellElectric = 168,
+    /// <summary>Lucide's <c>bell-minus</c> icon.</summary>
     BellMinus = 169,
+    /// <summary>Lucide's <c>bell-off</c> icon.</summary>
     BellOff = 170,
+    /// <summary>Lucide's <c>bell-plus</c> icon.</summary>
     BellPlus = 171,
+    /// <summary>Lucide's <c>bell-ring</c> icon.</summary>
     BellRing = 172,
+    /// <summary>Lucide's <c>between-horizontal-end</c> icon.</summary>
     BetweenHorizontalEnd = 173,
+    /// <summary>Lucide's <c>between-horizontal-start</c> icon.</summary>
     BetweenHorizontalStart = 174,
+    /// <summary>Lucide's <c>between-vertical-end</c> icon.</summary>
     BetweenVerticalEnd = 175,
+    /// <summary>Lucide's <c>between-vertical-start</c> icon.</summary>
     BetweenVerticalStart = 176,
+    /// <summary>Lucide's <c>biceps-flexed</c> icon.</summary>
     BicepsFlexed = 177,
+    /// <summary>Lucide's <c>bike</c> icon.</summary>
     Bike = 178,
+    /// <summary>Lucide's <c>binary</c> icon.</summary>
     Binary = 179,
+    /// <summary>Lucide's <c>binoculars</c> icon.</summary>
     Binoculars = 180,
+    /// <summary>Lucide's <c>biohazard</c> icon.</summary>
     Biohazard = 181,
+    /// <summary>Lucide's <c>bird</c> icon.</summary>
     Bird = 182,
+    /// <summary>Lucide's <c>birdhouse</c> icon.</summary>
     Birdhouse = 183,
+    /// <summary>Lucide's <c>bitcoin</c> icon.</summary>
     Bitcoin = 184,
+    /// <summary>Lucide's <c>blend</c> icon.</summary>
     Blend = 185,
+    /// <summary>Lucide's <c>blender</c> icon.</summary>
     Blender = 186,
+    /// <summary>Lucide's <c>blinds</c> icon.</summary>
     Blinds = 187,
+    /// <summary>Lucide's <c>blocks</c> icon.</summary>
     Blocks = 188,
+    /// <summary>Lucide's <c>bluetooth</c> icon.</summary>
     Bluetooth = 189,
+    /// <summary>Lucide's <c>bluetooth-connected</c> icon.</summary>
     BluetoothConnected = 190,
+    /// <summary>Lucide's <c>bluetooth-off</c> icon.</summary>
     BluetoothOff = 191,
+    /// <summary>Lucide's <c>bluetooth-searching</c> icon.</summary>
     BluetoothSearching = 192,
+    /// <summary>Lucide's <c>bolt</c> icon.</summary>
     Bolt = 193,
+    /// <summary>Lucide's <c>bomb</c> icon.</summary>
     Bomb = 194,
+    /// <summary>Lucide's <c>bone</c> icon.</summary>
     Bone = 195,
+    /// <summary>Lucide's <c>bone-fracture</c> icon.</summary>
     BoneFracture = 196,
+    /// <summary>Lucide's <c>book</c> icon.</summary>
     Book = 197,
+    /// <summary>Lucide's <c>book-a</c> icon.</summary>
     BookA = 198,
+    /// <summary>Lucide's <c>book-audio</c> icon.</summary>
     BookAudio = 199,
+    /// <summary>Lucide's <c>book-bookmark</c> icon.</summary>
     BookBookmark = 200,
+    /// <summary>Lucide's <c>book-check</c> icon.</summary>
     BookCheck = 201,
+    /// <summary>Lucide's <c>book-copy</c> icon.</summary>
     BookCopy = 202,
+    /// <summary>Lucide's <c>book-dashed</c> icon.</summary>
     BookDashed = 203,
+    /// <summary>Lucide's <c>book-down</c> icon.</summary>
     BookDown = 204,
+    /// <summary>Lucide's <c>book-exclamation-point</c> icon.</summary>
     BookExclamationPoint = 205,
+    /// <summary>Lucide's <c>book-headphones</c> icon.</summary>
     BookHeadphones = 206,
+    /// <summary>Lucide's <c>book-heart</c> icon.</summary>
     BookHeart = 207,
+    /// <summary>Lucide's <c>book-image</c> icon.</summary>
     BookImage = 208,
+    /// <summary>Lucide's <c>book-key</c> icon.</summary>
     BookKey = 209,
+    /// <summary>Lucide's <c>book-lock</c> icon.</summary>
     BookLock = 210,
+    /// <summary>Lucide's <c>book-minus</c> icon.</summary>
     BookMinus = 211,
+    /// <summary>Lucide's <c>book-open</c> icon.</summary>
     BookOpen = 212,
+    /// <summary>Lucide's <c>book-open-check</c> icon.</summary>
     BookOpenCheck = 213,
+    /// <summary>Lucide's <c>book-open-text</c> icon.</summary>
     BookOpenText = 214,
+    /// <summary>Lucide's <c>book-plus</c> icon.</summary>
     BookPlus = 215,
+    /// <summary>Lucide's <c>book-search</c> icon.</summary>
     BookSearch = 216,
+    /// <summary>Lucide's <c>book-text</c> icon.</summary>
     BookText = 217,
+    /// <summary>Lucide's <c>book-type</c> icon.</summary>
     BookType = 218,
+    /// <summary>Lucide's <c>book-up</c> icon.</summary>
     BookUp = 219,
+    /// <summary>Lucide's <c>book-up-2</c> icon.</summary>
     BookUp2 = 220,
+    /// <summary>Lucide's <c>book-user</c> icon.</summary>
     BookUser = 221,
+    /// <summary>Lucide's <c>book-x</c> icon.</summary>
     BookX = 222,
+    /// <summary>Lucide's <c>bookmark</c> icon.</summary>
     Bookmark = 223,
+    /// <summary>Lucide's <c>bookmark-check</c> icon.</summary>
     BookmarkCheck = 224,
+    /// <summary>Lucide's <c>bookmark-minus</c> icon.</summary>
     BookmarkMinus = 225,
+    /// <summary>Lucide's <c>bookmark-off</c> icon.</summary>
     BookmarkOff = 226,
+    /// <summary>Lucide's <c>bookmark-plus</c> icon.</summary>
     BookmarkPlus = 227,
+    /// <summary>Lucide's <c>bookmark-x</c> icon.</summary>
     BookmarkX = 228,
+    /// <summary>Lucide's <c>boom-box</c> icon.</summary>
     BoomBox = 229,
+    /// <summary>Lucide's <c>bot</c> icon.</summary>
     Bot = 230,
+    /// <summary>Lucide's <c>bot-message-square</c> icon.</summary>
     BotMessageSquare = 231,
+    /// <summary>Lucide's <c>bot-off</c> icon.</summary>
     BotOff = 232,
+    /// <summary>Lucide's <c>bottle-wine</c> icon.</summary>
     BottleWine = 233,
+    /// <summary>Lucide's <c>bow-arrow</c> icon.</summary>
     BowArrow = 234,
+    /// <summary>Lucide's <c>box</c> icon.</summary>
     Box = 235,
+    /// <summary>Lucide's <c>boxes</c> icon.</summary>
     Boxes = 236,
+    /// <summary>Lucide's <c>boxes-linked</c> icon.</summary>
     BoxesLinked = 237,
+    /// <summary>Lucide's <c>braces</c> icon.</summary>
     Braces = 238,
+    /// <summary>Lucide's <c>brackets</c> icon.</summary>
     Brackets = 239,
+    /// <summary>Lucide's <c>brain</c> icon.</summary>
     Brain = 240,
+    /// <summary>Lucide's <c>brain-circuit</c> icon.</summary>
     BrainCircuit = 241,
+    /// <summary>Lucide's <c>brain-cog</c> icon.</summary>
     BrainCog = 242,
+    /// <summary>Lucide's <c>brain-off</c> icon.</summary>
     BrainOff = 243,
+    /// <summary>Lucide's <c>brick-wall</c> icon.</summary>
     BrickWall = 244,
+    /// <summary>Lucide's <c>brick-wall-fire</c> icon.</summary>
     BrickWallFire = 245,
+    /// <summary>Lucide's <c>brick-wall-shield</c> icon.</summary>
     BrickWallShield = 246,
+    /// <summary>Lucide's <c>bridge</c> icon.</summary>
     Bridge = 247,
+    /// <summary>Lucide's <c>briefcase</c> icon.</summary>
     Briefcase = 248,
+    /// <summary>Lucide's <c>briefcase-business</c> icon.</summary>
     BriefcaseBusiness = 249,
+    /// <summary>Lucide's <c>briefcase-conveyor-belt</c> icon.</summary>
     BriefcaseConveyorBelt = 250,
+    /// <summary>Lucide's <c>briefcase-medical</c> icon.</summary>
     BriefcaseMedical = 251,
+    /// <summary>Lucide's <c>briefcase-plus</c> icon.</summary>
     BriefcasePlus = 252,
+    /// <summary>Lucide's <c>bring-to-front</c> icon.</summary>
     BringToFront = 253,
+    /// <summary>Lucide's <c>broccoli</c> icon.</summary>
     Broccoli = 254,
+    /// <summary>Lucide's <c>broom</c> icon.</summary>
     Broom = 255,
+    /// <summary>Lucide's <c>broom-sparkles</c> icon.</summary>
     BroomSparkles = 256,
+    /// <summary>Lucide's <c>brush</c> icon.</summary>
     Brush = 257,
+    /// <summary>Lucide's <c>brush-cleaning</c> icon.</summary>
     BrushCleaning = 258,
+    /// <summary>Lucide's <c>bubbles</c> icon.</summary>
     Bubbles = 259,
+    /// <summary>Lucide's <c>bug</c> icon.</summary>
     Bug = 260,
+    /// <summary>Lucide's <c>bug-off</c> icon.</summary>
     BugOff = 261,
+    /// <summary>Lucide's <c>bug-play</c> icon.</summary>
     BugPlay = 262,
+    /// <summary>Lucide's <c>building</c> icon.</summary>
     Building = 263,
+    /// <summary>Lucide's <c>building-complex</c> icon.</summary>
     BuildingComplex = 264,
+    /// <summary>Lucide's <c>building-complex-plus</c> icon.</summary>
     BuildingComplexPlus = 265,
+    /// <summary>Lucide's <c>bus</c> icon.</summary>
     Bus = 266,
+    /// <summary>Lucide's <c>bus-front</c> icon.</summary>
     BusFront = 267,
+    /// <summary>Lucide's <c>cable</c> icon.</summary>
     Cable = 268,
+    /// <summary>Lucide's <c>cable-car</c> icon.</summary>
     CableCar = 269,
+    /// <summary>Lucide's <c>cake</c> icon.</summary>
     Cake = 270,
+    /// <summary>Lucide's <c>cake-slice</c> icon.</summary>
     CakeSlice = 271,
+    /// <summary>Lucide's <c>calculator</c> icon.</summary>
     Calculator = 272,
+    /// <summary>Lucide's <c>calendar</c> icon.</summary>
     Calendar = 273,
+    /// <summary>Lucide's <c>calendar-1</c> icon.</summary>
     Calendar1 = 274,
+    /// <summary>Lucide's <c>calendar-arrow-down</c> icon.</summary>
     CalendarArrowDown = 275,
+    /// <summary>Lucide's <c>calendar-arrow-left</c> icon.</summary>
     CalendarArrowLeft = 276,
+    /// <summary>Lucide's <c>calendar-arrow-right</c> icon.</summary>
     CalendarArrowRight = 277,
+    /// <summary>Lucide's <c>calendar-arrow-up</c> icon.</summary>
     CalendarArrowUp = 278,
+    /// <summary>Lucide's <c>calendar-check</c> icon.</summary>
     CalendarCheck = 279,
+    /// <summary>Lucide's <c>calendar-check-2</c> icon.</summary>
     CalendarCheck2 = 280,
+    /// <summary>Lucide's <c>calendar-chevrons-left</c> icon.</summary>
     CalendarChevronsLeft = 281,
+    /// <summary>Lucide's <c>calendar-chevrons-right</c> icon.</summary>
     CalendarChevronsRight = 282,
+    /// <summary>Lucide's <c>calendar-clock</c> icon.</summary>
     CalendarClock = 283,
+    /// <summary>Lucide's <c>calendar-cog</c> icon.</summary>
     CalendarCog = 284,
+    /// <summary>Lucide's <c>calendar-days</c> icon.</summary>
     CalendarDays = 285,
+    /// <summary>Lucide's <c>calendar-fold</c> icon.</summary>
     CalendarFold = 286,
+    /// <summary>Lucide's <c>calendar-heart</c> icon.</summary>
     CalendarHeart = 287,
+    /// <summary>Lucide's <c>calendar-minus</c> icon.</summary>
     CalendarMinus = 288,
+    /// <summary>Lucide's <c>calendar-minus-2</c> icon.</summary>
     CalendarMinus2 = 289,
+    /// <summary>Lucide's <c>calendar-off</c> icon.</summary>
     CalendarOff = 290,
+    /// <summary>Lucide's <c>calendar-plus</c> icon.</summary>
     CalendarPlus = 291,
+    /// <summary>Lucide's <c>calendar-plus-2</c> icon.</summary>
     CalendarPlus2 = 292,
+    /// <summary>Lucide's <c>calendar-range</c> icon.</summary>
     CalendarRange = 293,
+    /// <summary>Lucide's <c>calendar-search</c> icon.</summary>
     CalendarSearch = 294,
+    /// <summary>Lucide's <c>calendar-sync</c> icon.</summary>
     CalendarSync = 295,
+    /// <summary>Lucide's <c>calendar-x</c> icon.</summary>
     CalendarX = 296,
+    /// <summary>Lucide's <c>calendar-x-2</c> icon.</summary>
     CalendarX2 = 297,
+    /// <summary>Lucide's <c>calendars</c> icon.</summary>
     Calendars = 298,
+    /// <summary>Lucide's <c>camera</c> icon.</summary>
     Camera = 299,
+    /// <summary>Lucide's <c>camera-off</c> icon.</summary>
     CameraOff = 300,
+    /// <summary>Lucide's <c>can</c> icon.</summary>
     Can = 301,
+    /// <summary>Lucide's <c>can-soda</c> icon.</summary>
     CanSoda = 302,
+    /// <summary>Lucide's <c>candy</c> icon.</summary>
     Candy = 303,
+    /// <summary>Lucide's <c>candy-cane</c> icon.</summary>
     CandyCane = 304,
+    /// <summary>Lucide's <c>candy-off</c> icon.</summary>
     CandyOff = 305,
+    /// <summary>Lucide's <c>cannabis</c> icon.</summary>
     Cannabis = 306,
+    /// <summary>Lucide's <c>cannabis-off</c> icon.</summary>
     CannabisOff = 307,
+    /// <summary>Lucide's <c>captions</c> icon.</summary>
     Captions = 308,
+    /// <summary>Lucide's <c>captions-off</c> icon.</summary>
     CaptionsOff = 309,
+    /// <summary>Lucide's <c>car</c> icon.</summary>
     Car = 310,
+    /// <summary>Lucide's <c>car-battery</c> icon.</summary>
     CarBattery = 311,
+    /// <summary>Lucide's <c>car-front</c> icon.</summary>
     CarFront = 312,
+    /// <summary>Lucide's <c>car-taxi-front</c> icon.</summary>
     CarTaxiFront = 313,
+    /// <summary>Lucide's <c>caravan</c> icon.</summary>
     Caravan = 314,
+    /// <summary>Lucide's <c>card-sim</c> icon.</summary>
     CardSim = 315,
+    /// <summary>Lucide's <c>carrot</c> icon.</summary>
     Carrot = 316,
+    /// <summary>Lucide's <c>carton</c> icon.</summary>
     Carton = 317,
+    /// <summary>Lucide's <c>carton-off</c> icon.</summary>
     CartonOff = 318,
+    /// <summary>Lucide's <c>case-lower</c> icon.</summary>
     CaseLower = 319,
+    /// <summary>Lucide's <c>case-sensitive</c> icon.</summary>
     CaseSensitive = 320,
+    /// <summary>Lucide's <c>case-upper</c> icon.</summary>
     CaseUpper = 321,
+    /// <summary>Lucide's <c>cassette-tape</c> icon.</summary>
     CassetteTape = 322,
+    /// <summary>Lucide's <c>cast</c> icon.</summary>
     Cast = 323,
+    /// <summary>Lucide's <c>castle</c> icon.</summary>
     Castle = 324,
+    /// <summary>Lucide's <c>cat</c> icon.</summary>
     Cat = 325,
+    /// <summary>Lucide's <c>cctv</c> icon.</summary>
     Cctv = 326,
+    /// <summary>Lucide's <c>cctv-off</c> icon.</summary>
     CctvOff = 327,
+    /// <summary>Lucide's <c>certificate</c> icon.</summary>
     Certificate = 328,
+    /// <summary>Lucide's <c>chart-area</c> icon.</summary>
     ChartArea = 329,
+    /// <summary>Lucide's <c>chart-bar</c> icon.</summary>
     ChartBar = 330,
+    /// <summary>Lucide's <c>chart-bar-big</c> icon.</summary>
     ChartBarBig = 331,
+    /// <summary>Lucide's <c>chart-bar-decreasing</c> icon.</summary>
     ChartBarDecreasing = 332,
+    /// <summary>Lucide's <c>chart-bar-increasing</c> icon.</summary>
     ChartBarIncreasing = 333,
+    /// <summary>Lucide's <c>chart-bar-stacked</c> icon.</summary>
     ChartBarStacked = 334,
+    /// <summary>Lucide's <c>chart-bell-curve</c> icon.</summary>
     ChartBellCurve = 335,
+    /// <summary>Lucide's <c>chart-candlestick</c> icon.</summary>
     ChartCandlestick = 336,
+    /// <summary>Lucide's <c>chart-column</c> icon.</summary>
     ChartColumn = 337,
+    /// <summary>Lucide's <c>chart-column-big</c> icon.</summary>
     ChartColumnBig = 338,
+    /// <summary>Lucide's <c>chart-column-decreasing</c> icon.</summary>
     ChartColumnDecreasing = 339,
+    /// <summary>Lucide's <c>chart-column-increasing</c> icon.</summary>
     ChartColumnIncreasing = 340,
+    /// <summary>Lucide's <c>chart-column-stacked</c> icon.</summary>
     ChartColumnStacked = 341,
+    /// <summary>Lucide's <c>chart-gantt</c> icon.</summary>
     ChartGantt = 342,
+    /// <summary>Lucide's <c>chart-line</c> icon.</summary>
     ChartLine = 343,
+    /// <summary>Lucide's <c>chart-network</c> icon.</summary>
     ChartNetwork = 344,
+    /// <summary>Lucide's <c>chart-no-axes-column</c> icon.</summary>
     ChartNoAxesColumn = 345,
+    /// <summary>Lucide's <c>chart-no-axes-column-decreasing</c> icon.</summary>
     ChartNoAxesColumnDecreasing = 346,
+    /// <summary>Lucide's <c>chart-no-axes-column-increasing</c> icon.</summary>
     ChartNoAxesColumnIncreasing = 347,
+    /// <summary>Lucide's <c>chart-no-axes-combined</c> icon.</summary>
     ChartNoAxesCombined = 348,
+    /// <summary>Lucide's <c>chart-no-axes-gantt</c> icon.</summary>
     ChartNoAxesGantt = 349,
+    /// <summary>Lucide's <c>chart-pie</c> icon.</summary>
     ChartPie = 350,
+    /// <summary>Lucide's <c>chart-quadrant</c> icon.</summary>
     ChartQuadrant = 351,
+    /// <summary>Lucide's <c>chart-radar</c> icon.</summary>
     ChartRadar = 352,
+    /// <summary>Lucide's <c>chart-scatter</c> icon.</summary>
     ChartScatter = 353,
+    /// <summary>Lucide's <c>chart-spline</c> icon.</summary>
     ChartSpline = 354,
+    /// <summary>Lucide's <c>check</c> icon.</summary>
     Check = 355,
+    /// <summary>Lucide's <c>check-check</c> icon.</summary>
     CheckCheck = 356,
+    /// <summary>Lucide's <c>check-line</c> icon.</summary>
     CheckLine = 357,
+    /// <summary>Lucide's <c>cheese</c> icon.</summary>
     Cheese = 358,
+    /// <summary>Lucide's <c>chef-hat</c> icon.</summary>
     ChefHat = 359,
+    /// <summary>Lucide's <c>cherry</c> icon.</summary>
     Cherry = 360,
+    /// <summary>Lucide's <c>chess-bishop</c> icon.</summary>
     ChessBishop = 361,
+    /// <summary>Lucide's <c>chess-king</c> icon.</summary>
     ChessKing = 362,
+    /// <summary>Lucide's <c>chess-knight</c> icon.</summary>
     ChessKnight = 363,
+    /// <summary>Lucide's <c>chess-pawn</c> icon.</summary>
     ChessPawn = 364,
+    /// <summary>Lucide's <c>chess-queen</c> icon.</summary>
     ChessQueen = 365,
+    /// <summary>Lucide's <c>chess-rook</c> icon.</summary>
     ChessRook = 366,
+    /// <summary>Lucide's <c>chevron-down</c> icon.</summary>
     ChevronDown = 367,
+    /// <summary>Lucide's <c>chevron-first</c> icon.</summary>
     ChevronFirst = 368,
+    /// <summary>Lucide's <c>chevron-last</c> icon.</summary>
     ChevronLast = 369,
+    /// <summary>Lucide's <c>chevron-left</c> icon.</summary>
     ChevronLeft = 370,
+    /// <summary>Lucide's <c>chevron-right</c> icon.</summary>
     ChevronRight = 371,
+    /// <summary>Lucide's <c>chevron-up</c> icon.</summary>
     ChevronUp = 372,
+    /// <summary>Lucide's <c>chevrons-down</c> icon.</summary>
     ChevronsDown = 373,
+    /// <summary>Lucide's <c>chevrons-down-up</c> icon.</summary>
     ChevronsDownUp = 374,
+    /// <summary>Lucide's <c>chevrons-left</c> icon.</summary>
     ChevronsLeft = 375,
+    /// <summary>Lucide's <c>chevrons-left-right</c> icon.</summary>
     ChevronsLeftRight = 376,
+    /// <summary>Lucide's <c>chevrons-left-right-ellipsis</c> icon.</summary>
     ChevronsLeftRightEllipsis = 377,
+    /// <summary>Lucide's <c>chevrons-right</c> icon.</summary>
     ChevronsRight = 378,
+    /// <summary>Lucide's <c>chevrons-right-left</c> icon.</summary>
     ChevronsRightLeft = 379,
+    /// <summary>Lucide's <c>chevrons-up</c> icon.</summary>
     ChevronsUp = 380,
+    /// <summary>Lucide's <c>chevrons-up-down</c> icon.</summary>
     ChevronsUpDown = 381,
+    /// <summary>Lucide's <c>church</c> icon.</summary>
     Church = 382,
+    /// <summary>Lucide's <c>cigarette</c> icon.</summary>
     Cigarette = 383,
+    /// <summary>Lucide's <c>cigarette-off</c> icon.</summary>
     CigaretteOff = 384,
+    /// <summary>Lucide's <c>circle</c> icon.</summary>
     Circle = 385,
+    /// <summary>Lucide's <c>circle-arrow-down</c> icon.</summary>
     CircleArrowDown = 386,
+    /// <summary>Lucide's <c>circle-arrow-down-left-exit</c> icon.</summary>
     CircleArrowDownLeftExit = 387,
+    /// <summary>Lucide's <c>circle-arrow-down-right-exit</c> icon.</summary>
     CircleArrowDownRightExit = 388,
+    /// <summary>Lucide's <c>circle-arrow-left</c> icon.</summary>
     CircleArrowLeft = 389,
+    /// <summary>Lucide's <c>circle-arrow-right</c> icon.</summary>
     CircleArrowRight = 390,
+    /// <summary>Lucide's <c>circle-arrow-up</c> icon.</summary>
     CircleArrowUp = 391,
+    /// <summary>Lucide's <c>circle-arrow-up-left-exit</c> icon.</summary>
     CircleArrowUpLeftExit = 392,
+    /// <summary>Lucide's <c>circle-arrow-up-right-exit</c> icon.</summary>
     CircleArrowUpRightExit = 393,
+    /// <summary>Lucide's <c>circle-check</c> icon.</summary>
     CircleCheck = 394,
+    /// <summary>Lucide's <c>circle-check-big</c> icon.</summary>
     CircleCheckBig = 395,
+    /// <summary>Lucide's <c>circle-chevron-down</c> icon.</summary>
     CircleChevronDown = 396,
+    /// <summary>Lucide's <c>circle-chevron-left</c> icon.</summary>
     CircleChevronLeft = 397,
+    /// <summary>Lucide's <c>circle-chevron-right</c> icon.</summary>
     CircleChevronRight = 398,
+    /// <summary>Lucide's <c>circle-chevron-up</c> icon.</summary>
     CircleChevronUp = 399,
+    /// <summary>Lucide's <c>circle-chevrons-down</c> icon.</summary>
     CircleChevronsDown = 400,
+    /// <summary>Lucide's <c>circle-chevrons-left</c> icon.</summary>
     CircleChevronsLeft = 401,
+    /// <summary>Lucide's <c>circle-chevrons-right</c> icon.</summary>
     CircleChevronsRight = 402,
+    /// <summary>Lucide's <c>circle-chevrons-up</c> icon.</summary>
     CircleChevronsUp = 403,
+    /// <summary>Lucide's <c>circle-dashed</c> icon.</summary>
     CircleDashed = 404,
+    /// <summary>Lucide's <c>circle-dashed-check</c> icon.</summary>
     CircleDashedCheck = 405,
+    /// <summary>Lucide's <c>circle-divide</c> icon.</summary>
     CircleDivide = 406,
+    /// <summary>Lucide's <c>circle-dollar-sign</c> icon.</summary>
     CircleDollarSign = 407,
+    /// <summary>Lucide's <c>circle-dot</c> icon.</summary>
     CircleDot = 408,
+    /// <summary>Lucide's <c>circle-dot-dashed</c> icon.</summary>
     CircleDotDashed = 409,
+    /// <summary>Lucide's <c>circle-ellipsis</c> icon.</summary>
     CircleEllipsis = 410,
+    /// <summary>Lucide's <c>circle-equal</c> icon.</summary>
     CircleEqual = 411,
+    /// <summary>Lucide's <c>circle-euro</c> icon.</summary>
     CircleEuro = 412,
+    /// <summary>Lucide's <c>circle-exclamation-point</c> icon.</summary>
     CircleExclamationPoint = 413,
+    /// <summary>Lucide's <c>circle-fading-arrow-up</c> icon.</summary>
     CircleFadingArrowUp = 414,
+    /// <summary>Lucide's <c>circle-fading-check</c> icon.</summary>
     CircleFadingCheck = 415,
+    /// <summary>Lucide's <c>circle-fading-play</c> icon.</summary>
     CircleFadingPlay = 416,
+    /// <summary>Lucide's <c>circle-fading-plus</c> icon.</summary>
     CircleFadingPlus = 417,
+    /// <summary>Lucide's <c>circle-gauge</c> icon.</summary>
     CircleGauge = 418,
+    /// <summary>Lucide's <c>circle-letter-a</c> icon.</summary>
     CircleLetterA = 419,
+    /// <summary>Lucide's <c>circle-letter-b</c> icon.</summary>
     CircleLetterB = 420,
+    /// <summary>Lucide's <c>circle-letter-c</c> icon.</summary>
     CircleLetterC = 421,
+    /// <summary>Lucide's <c>circle-letter-d</c> icon.</summary>
     CircleLetterD = 422,
+    /// <summary>Lucide's <c>circle-letter-e</c> icon.</summary>
     CircleLetterE = 423,
+    /// <summary>Lucide's <c>circle-letter-f</c> icon.</summary>
     CircleLetterF = 424,
+    /// <summary>Lucide's <c>circle-letter-g</c> icon.</summary>
     CircleLetterG = 425,
+    /// <summary>Lucide's <c>circle-letter-h</c> icon.</summary>
     CircleLetterH = 426,
+    /// <summary>Lucide's <c>circle-letter-i</c> icon.</summary>
     CircleLetterI = 427,
+    /// <summary>Lucide's <c>circle-letter-j</c> icon.</summary>
     CircleLetterJ = 428,
+    /// <summary>Lucide's <c>circle-letter-k</c> icon.</summary>
     CircleLetterK = 429,
+    /// <summary>Lucide's <c>circle-letter-l</c> icon.</summary>
     CircleLetterL = 430,
+    /// <summary>Lucide's <c>circle-letter-m</c> icon.</summary>
     CircleLetterM = 431,
+    /// <summary>Lucide's <c>circle-letter-n</c> icon.</summary>
     CircleLetterN = 432,
+    /// <summary>Lucide's <c>circle-letter-o</c> icon.</summary>
     CircleLetterO = 433,
+    /// <summary>Lucide's <c>circle-letter-p</c> icon.</summary>
     CircleLetterP = 434,
+    /// <summary>Lucide's <c>circle-letter-p-off</c> icon.</summary>
     CircleLetterPOff = 435,
+    /// <summary>Lucide's <c>circle-letter-q</c> icon.</summary>
     CircleLetterQ = 436,
+    /// <summary>Lucide's <c>circle-letter-r</c> icon.</summary>
     CircleLetterR = 437,
+    /// <summary>Lucide's <c>circle-letter-s</c> icon.</summary>
     CircleLetterS = 438,
+    /// <summary>Lucide's <c>circle-letter-t</c> icon.</summary>
     CircleLetterT = 439,
+    /// <summary>Lucide's <c>circle-letter-u</c> icon.</summary>
     CircleLetterU = 440,
+    /// <summary>Lucide's <c>circle-letter-v</c> icon.</summary>
     CircleLetterV = 441,
+    /// <summary>Lucide's <c>circle-letter-w</c> icon.</summary>
     CircleLetterW = 442,
+    /// <summary>Lucide's <c>circle-letter-x</c> icon.</summary>
     CircleLetterX = 443,
+    /// <summary>Lucide's <c>circle-letter-y</c> icon.</summary>
     CircleLetterY = 444,
+    /// <summary>Lucide's <c>circle-letter-z</c> icon.</summary>
     CircleLetterZ = 445,
+    /// <summary>Lucide's <c>circle-minus</c> icon.</summary>
     CircleMinus = 446,
+    /// <summary>Lucide's <c>circle-off</c> icon.</summary>
     CircleOff = 447,
+    /// <summary>Lucide's <c>circle-pause</c> icon.</summary>
     CirclePause = 448,
+    /// <summary>Lucide's <c>circle-percent</c> icon.</summary>
     CirclePercent = 449,
+    /// <summary>Lucide's <c>circle-pile</c> icon.</summary>
     CirclePile = 450,
+    /// <summary>Lucide's <c>circle-play</c> icon.</summary>
     CirclePlay = 451,
+    /// <summary>Lucide's <c>circle-plus</c> icon.</summary>
     CirclePlus = 452,
+    /// <summary>Lucide's <c>circle-pound-sterling</c> icon.</summary>
     CirclePoundSterling = 453,
+    /// <summary>Lucide's <c>circle-power</c> icon.</summary>
     CirclePower = 454,
+    /// <summary>Lucide's <c>circle-question-mark</c> icon.</summary>
     CircleQuestionMark = 455,
+    /// <summary>Lucide's <c>circle-slash</c> icon.</summary>
     CircleSlash = 456,
+    /// <summary>Lucide's <c>circle-slash-2</c> icon.</summary>
     CircleSlash2 = 457,
+    /// <summary>Lucide's <c>circle-small</c> icon.</summary>
     CircleSmall = 458,
+    /// <summary>Lucide's <c>circle-star</c> icon.</summary>
     CircleStar = 459,
+    /// <summary>Lucide's <c>circle-stop</c> icon.</summary>
     CircleStop = 460,
+    /// <summary>Lucide's <c>circle-user</c> icon.</summary>
     CircleUser = 461,
+    /// <summary>Lucide's <c>circle-user-round</c> icon.</summary>
     CircleUserRound = 462,
+    /// <summary>Lucide's <c>circle-x</c> icon.</summary>
     CircleX = 463,
+    /// <summary>Lucide's <c>circuit-board</c> icon.</summary>
     CircuitBoard = 464,
+    /// <summary>Lucide's <c>citrus</c> icon.</summary>
     Citrus = 465,
+    /// <summary>Lucide's <c>clapperboard</c> icon.</summary>
     Clapperboard = 466,
+    /// <summary>Lucide's <c>clef-alto</c> icon.</summary>
     ClefAlto = 467,
+    /// <summary>Lucide's <c>clef-bass</c> icon.</summary>
     ClefBass = 468,
+    /// <summary>Lucide's <c>clef-treble</c> icon.</summary>
     ClefTreble = 469,
+    /// <summary>Lucide's <c>clipboard</c> icon.</summary>
     Clipboard = 470,
+    /// <summary>Lucide's <c>clipboard-check</c> icon.</summary>
     ClipboardCheck = 471,
+    /// <summary>Lucide's <c>clipboard-clock</c> icon.</summary>
     ClipboardClock = 472,
+    /// <summary>Lucide's <c>clipboard-copy</c> icon.</summary>
     ClipboardCopy = 473,
+    /// <summary>Lucide's <c>clipboard-list</c> icon.</summary>
     ClipboardList = 474,
+    /// <summary>Lucide's <c>clipboard-minus</c> icon.</summary>
     ClipboardMinus = 475,
+    /// <summary>Lucide's <c>clipboard-paste</c> icon.</summary>
     ClipboardPaste = 476,
+    /// <summary>Lucide's <c>clipboard-pen</c> icon.</summary>
     ClipboardPen = 477,
+    /// <summary>Lucide's <c>clipboard-pen-line</c> icon.</summary>
     ClipboardPenLine = 478,
+    /// <summary>Lucide's <c>clipboard-plus</c> icon.</summary>
     ClipboardPlus = 479,
+    /// <summary>Lucide's <c>clipboard-type</c> icon.</summary>
     ClipboardType = 480,
+    /// <summary>Lucide's <c>clipboard-x</c> icon.</summary>
     ClipboardX = 481,
+    /// <summary>Lucide's <c>clock</c> icon.</summary>
     Clock = 482,
+    /// <summary>Lucide's <c>clock-1</c> icon.</summary>
     Clock1 = 483,
+    /// <summary>Lucide's <c>clock-10</c> icon.</summary>
     Clock10 = 484,
+    /// <summary>Lucide's <c>clock-11</c> icon.</summary>
     Clock11 = 485,
+    /// <summary>Lucide's <c>clock-12</c> icon.</summary>
     Clock12 = 486,
+    /// <summary>Lucide's <c>clock-2</c> icon.</summary>
     Clock2 = 487,
+    /// <summary>Lucide's <c>clock-3</c> icon.</summary>
     Clock3 = 488,
+    /// <summary>Lucide's <c>clock-4</c> icon.</summary>
     Clock4 = 489,
+    /// <summary>Lucide's <c>clock-5</c> icon.</summary>
     Clock5 = 490,
+    /// <summary>Lucide's <c>clock-6</c> icon.</summary>
     Clock6 = 491,
+    /// <summary>Lucide's <c>clock-7</c> icon.</summary>
     Clock7 = 492,
+    /// <summary>Lucide's <c>clock-8</c> icon.</summary>
     Clock8 = 493,
+    /// <summary>Lucide's <c>clock-9</c> icon.</summary>
     Clock9 = 494,
+    /// <summary>Lucide's <c>clock-arrow-down</c> icon.</summary>
     ClockArrowDown = 495,
+    /// <summary>Lucide's <c>clock-arrow-left</c> icon.</summary>
     ClockArrowLeft = 496,
+    /// <summary>Lucide's <c>clock-arrow-right</c> icon.</summary>
     ClockArrowRight = 497,
+    /// <summary>Lucide's <c>clock-arrow-up</c> icon.</summary>
     ClockArrowUp = 498,
+    /// <summary>Lucide's <c>clock-check</c> icon.</summary>
     ClockCheck = 499,
+    /// <summary>Lucide's <c>clock-exclamation-point</c> icon.</summary>
     ClockExclamationPoint = 500,
+    /// <summary>Lucide's <c>clock-fading</c> icon.</summary>
     ClockFading = 501,
+    /// <summary>Lucide's <c>clock-plus</c> icon.</summary>
     ClockPlus = 502,
+    /// <summary>Lucide's <c>closed-caption</c> icon.</summary>
     ClosedCaption = 503,
+    /// <summary>Lucide's <c>cloud</c> icon.</summary>
     Cloud = 504,
+    /// <summary>Lucide's <c>cloud-backup</c> icon.</summary>
     CloudBackup = 505,
+    /// <summary>Lucide's <c>cloud-check</c> icon.</summary>
     CloudCheck = 506,
+    /// <summary>Lucide's <c>cloud-cog</c> icon.</summary>
     CloudCog = 507,
+    /// <summary>Lucide's <c>cloud-download</c> icon.</summary>
     CloudDownload = 508,
+    /// <summary>Lucide's <c>cloud-drizzle</c> icon.</summary>
     CloudDrizzle = 509,
+    /// <summary>Lucide's <c>cloud-exclamation-point</c> icon.</summary>
     CloudExclamationPoint = 510,
+    /// <summary>Lucide's <c>cloud-fog</c> icon.</summary>
     CloudFog = 511,
+    /// <summary>Lucide's <c>cloud-hail</c> icon.</summary>
     CloudHail = 512,
+    /// <summary>Lucide's <c>cloud-lightning</c> icon.</summary>
     CloudLightning = 513,
+    /// <summary>Lucide's <c>cloud-moon</c> icon.</summary>
     CloudMoon = 514,
+    /// <summary>Lucide's <c>cloud-moon-rain</c> icon.</summary>
     CloudMoonRain = 515,
+    /// <summary>Lucide's <c>cloud-off</c> icon.</summary>
     CloudOff = 516,
+    /// <summary>Lucide's <c>cloud-rain</c> icon.</summary>
     CloudRain = 517,
+    /// <summary>Lucide's <c>cloud-rain-wind</c> icon.</summary>
     CloudRainWind = 518,
+    /// <summary>Lucide's <c>cloud-snow</c> icon.</summary>
     CloudSnow = 519,
+    /// <summary>Lucide's <c>cloud-sun</c> icon.</summary>
     CloudSun = 520,
+    /// <summary>Lucide's <c>cloud-sun-rain</c> icon.</summary>
     CloudSunRain = 521,
+    /// <summary>Lucide's <c>cloud-sync</c> icon.</summary>
     CloudSync = 522,
+    /// <summary>Lucide's <c>cloud-upload</c> icon.</summary>
     CloudUpload = 523,
+    /// <summary>Lucide's <c>cloudy</c> icon.</summary>
     Cloudy = 524,
+    /// <summary>Lucide's <c>clover</c> icon.</summary>
     Clover = 525,
+    /// <summary>Lucide's <c>club</c> icon.</summary>
     Club = 526,
+    /// <summary>Lucide's <c>code</c> icon.</summary>
     Code = 527,
+    /// <summary>Lucide's <c>code-xml</c> icon.</summary>
     CodeXml = 528,
+    /// <summary>Lucide's <c>coffee</c> icon.</summary>
     Coffee = 529,
+    /// <summary>Lucide's <c>cog</c> icon.</summary>
     Cog = 530,
+    /// <summary>Lucide's <c>coins</c> icon.</summary>
     Coins = 531,
+    /// <summary>Lucide's <c>columns-2</c> icon.</summary>
     Columns2 = 532,
+    /// <summary>Lucide's <c>columns-3</c> icon.</summary>
     Columns3 = 533,
+    /// <summary>Lucide's <c>columns-3-cog</c> icon.</summary>
     Columns3Cog = 534,
+    /// <summary>Lucide's <c>columns-4</c> icon.</summary>
     Columns4 = 535,
+    /// <summary>Lucide's <c>combine</c> icon.</summary>
     Combine = 536,
+    /// <summary>Lucide's <c>command</c> icon.</summary>
     Command = 537,
+    /// <summary>Lucide's <c>compass</c> icon.</summary>
     Compass = 538,
+    /// <summary>Lucide's <c>component</c> icon.</summary>
     Component = 539,
+    /// <summary>Lucide's <c>computer</c> icon.</summary>
     Computer = 540,
+    /// <summary>Lucide's <c>concierge-bell</c> icon.</summary>
     ConciergeBell = 541,
+    /// <summary>Lucide's <c>cone</c> icon.</summary>
     Cone = 542,
+    /// <summary>Lucide's <c>construction</c> icon.</summary>
     Construction = 543,
+    /// <summary>Lucide's <c>contact</c> icon.</summary>
     Contact = 544,
+    /// <summary>Lucide's <c>contact-round</c> icon.</summary>
     ContactRound = 545,
+    /// <summary>Lucide's <c>container</c> icon.</summary>
     Container = 546,
+    /// <summary>Lucide's <c>contrast</c> icon.</summary>
     Contrast = 547,
+    /// <summary>Lucide's <c>cookie</c> icon.</summary>
     Cookie = 548,
+    /// <summary>Lucide's <c>cooking-pot</c> icon.</summary>
     CookingPot = 549,
+    /// <summary>Lucide's <c>copy</c> icon.</summary>
     Copy = 550,
+    /// <summary>Lucide's <c>copy-check</c> icon.</summary>
     CopyCheck = 551,
+    /// <summary>Lucide's <c>copy-minus</c> icon.</summary>
     CopyMinus = 552,
+    /// <summary>Lucide's <c>copy-plus</c> icon.</summary>
     CopyPlus = 553,
+    /// <summary>Lucide's <c>copy-slash</c> icon.</summary>
     CopySlash = 554,
+    /// <summary>Lucide's <c>copy-x</c> icon.</summary>
     CopyX = 555,
+    /// <summary>Lucide's <c>copyleft</c> icon.</summary>
     Copyleft = 556,
+    /// <summary>Lucide's <c>corner-down-left</c> icon.</summary>
     CornerDownLeft = 557,
+    /// <summary>Lucide's <c>corner-down-right</c> icon.</summary>
     CornerDownRight = 558,
+    /// <summary>Lucide's <c>corner-left-down</c> icon.</summary>
     CornerLeftDown = 559,
+    /// <summary>Lucide's <c>corner-left-up</c> icon.</summary>
     CornerLeftUp = 560,
+    /// <summary>Lucide's <c>corner-right-down</c> icon.</summary>
     CornerRightDown = 561,
+    /// <summary>Lucide's <c>corner-right-up</c> icon.</summary>
     CornerRightUp = 562,
+    /// <summary>Lucide's <c>corner-up-left</c> icon.</summary>
     CornerUpLeft = 563,
+    /// <summary>Lucide's <c>corner-up-right</c> icon.</summary>
     CornerUpRight = 564,
+    /// <summary>Lucide's <c>cpu</c> icon.</summary>
     Cpu = 565,
+    /// <summary>Lucide's <c>cpu-ai</c> icon.</summary>
     CpuAi = 566,
+    /// <summary>Lucide's <c>creative-commons</c> icon.</summary>
     CreativeCommons = 567,
+    /// <summary>Lucide's <c>credit-card</c> icon.</summary>
     CreditCard = 568,
+    /// <summary>Lucide's <c>credit-card-check</c> icon.</summary>
     CreditCardCheck = 569,
+    /// <summary>Lucide's <c>credit-card-minus</c> icon.</summary>
     CreditCardMinus = 570,
+    /// <summary>Lucide's <c>credit-card-plus</c> icon.</summary>
     CreditCardPlus = 571,
+    /// <summary>Lucide's <c>credit-card-reader</c> icon.</summary>
     CreditCardReader = 572,
+    /// <summary>Lucide's <c>credit-card-x</c> icon.</summary>
     CreditCardX = 573,
+    /// <summary>Lucide's <c>croissant</c> icon.</summary>
     Croissant = 574,
+    /// <summary>Lucide's <c>crop</c> icon.</summary>
     Crop = 575,
+    /// <summary>Lucide's <c>cross</c> icon.</summary>
     Cross = 576,
+    /// <summary>Lucide's <c>crosshair</c> icon.</summary>
     Crosshair = 577,
+    /// <summary>Lucide's <c>crown</c> icon.</summary>
     Crown = 578,
+    /// <summary>Lucide's <c>cuboid</c> icon.</summary>
     Cuboid = 579,
+    /// <summary>Lucide's <c>cup-soda</c> icon.</summary>
     CupSoda = 580,
+    /// <summary>Lucide's <c>cupcake</c> icon.</summary>
     Cupcake = 581,
+    /// <summary>Lucide's <c>currency</c> icon.</summary>
     Currency = 582,
+    /// <summary>Lucide's <c>cylinder</c> icon.</summary>
     Cylinder = 583,
+    /// <summary>Lucide's <c>dam</c> icon.</summary>
     Dam = 584,
+    /// <summary>Lucide's <c>database</c> icon.</summary>
     Database = 585,
+    /// <summary>Lucide's <c>database-arrow-down</c> icon.</summary>
     DatabaseArrowDown = 586,
+    /// <summary>Lucide's <c>database-arrow-up</c> icon.</summary>
     DatabaseArrowUp = 587,
+    /// <summary>Lucide's <c>database-backup</c> icon.</summary>
     DatabaseBackup = 588,
+    /// <summary>Lucide's <c>database-check</c> icon.</summary>
     DatabaseCheck = 589,
+    /// <summary>Lucide's <c>database-cog</c> icon.</summary>
     DatabaseCog = 590,
+    /// <summary>Lucide's <c>database-minus</c> icon.</summary>
     DatabaseMinus = 591,
+    /// <summary>Lucide's <c>database-plus</c> icon.</summary>
     DatabasePlus = 592,
+    /// <summary>Lucide's <c>database-search</c> icon.</summary>
     DatabaseSearch = 593,
+    /// <summary>Lucide's <c>database-x</c> icon.</summary>
     DatabaseX = 594,
+    /// <summary>Lucide's <c>database-zap</c> icon.</summary>
     DatabaseZap = 595,
+    /// <summary>Lucide's <c>decimals-arrow-left</c> icon.</summary>
     DecimalsArrowLeft = 596,
+    /// <summary>Lucide's <c>decimals-arrow-right</c> icon.</summary>
     DecimalsArrowRight = 597,
+    /// <summary>Lucide's <c>delete</c> icon.</summary>
     Delete = 598,
+    /// <summary>Lucide's <c>dessert</c> icon.</summary>
     Dessert = 599,
+    /// <summary>Lucide's <c>diagram-flow-horizontal</c> icon.</summary>
     DiagramFlowHorizontal = 600,
+    /// <summary>Lucide's <c>diagram-flow-vertical</c> icon.</summary>
     DiagramFlowVertical = 601,
+    /// <summary>Lucide's <c>diameter</c> icon.</summary>
     Diameter = 602,
+    /// <summary>Lucide's <c>diamond</c> icon.</summary>
     Diamond = 603,
+    /// <summary>Lucide's <c>diamond-minus</c> icon.</summary>
     DiamondMinus = 604,
+    /// <summary>Lucide's <c>diamond-percent</c> icon.</summary>
     DiamondPercent = 605,
+    /// <summary>Lucide's <c>diamond-plus</c> icon.</summary>
     DiamondPlus = 606,
+    /// <summary>Lucide's <c>dice-1</c> icon.</summary>
     Dice1 = 607,
+    /// <summary>Lucide's <c>dice-2</c> icon.</summary>
     Dice2 = 608,
+    /// <summary>Lucide's <c>dice-3</c> icon.</summary>
     Dice3 = 609,
+    /// <summary>Lucide's <c>dice-4</c> icon.</summary>
     Dice4 = 610,
+    /// <summary>Lucide's <c>dice-5</c> icon.</summary>
     Dice5 = 611,
+    /// <summary>Lucide's <c>dice-6</c> icon.</summary>
     Dice6 = 612,
+    /// <summary>Lucide's <c>dices</c> icon.</summary>
     Dices = 613,
+    /// <summary>Lucide's <c>diff</c> icon.</summary>
     Diff = 614,
+    /// <summary>Lucide's <c>disc</c> icon.</summary>
     Disc = 615,
+    /// <summary>Lucide's <c>disc-2</c> icon.</summary>
     Disc2 = 616,
+    /// <summary>Lucide's <c>disc-3</c> icon.</summary>
     Disc3 = 617,
+    /// <summary>Lucide's <c>disc-album</c> icon.</summary>
     DiscAlbum = 618,
+    /// <summary>Lucide's <c>divide</c> icon.</summary>
     Divide = 619,
+    /// <summary>Lucide's <c>dna</c> icon.</summary>
     Dna = 620,
+    /// <summary>Lucide's <c>dna-off</c> icon.</summary>
     DnaOff = 621,
+    /// <summary>Lucide's <c>dock</c> icon.</summary>
     Dock = 622,
+    /// <summary>Lucide's <c>dog</c> icon.</summary>
     Dog = 623,
+    /// <summary>Lucide's <c>dollar-sign</c> icon.</summary>
     DollarSign = 624,
+    /// <summary>Lucide's <c>dome</c> icon.</summary>
     Dome = 625,
+    /// <summary>Lucide's <c>donut</c> icon.</summary>
     Donut = 626,
+    /// <summary>Lucide's <c>door-closed</c> icon.</summary>
     DoorClosed = 627,
+    /// <summary>Lucide's <c>door-closed-cog</c> icon.</summary>
     DoorClosedCog = 628,
+    /// <summary>Lucide's <c>door-closed-locked</c> icon.</summary>
     DoorClosedLocked = 629,
+    /// <summary>Lucide's <c>door-closed-package</c> icon.</summary>
     DoorClosedPackage = 630,
+    /// <summary>Lucide's <c>door-open</c> icon.</summary>
     DoorOpen = 631,
+    /// <summary>Lucide's <c>door-stairwell</c> icon.</summary>
     DoorStairwell = 632,
+    /// <summary>Lucide's <c>dot</c> icon.</summary>
     Dot = 633,
+    /// <summary>Lucide's <c>download</c> icon.</summary>
     Download = 634,
+    /// <summary>Lucide's <c>drafting-compass</c> icon.</summary>
     DraftingCompass = 635,
+    /// <summary>Lucide's <c>drama</c> icon.</summary>
     Drama = 636,
+    /// <summary>Lucide's <c>drill</c> icon.</summary>
     Drill = 637,
+    /// <summary>Lucide's <c>drone</c> icon.</summary>
     Drone = 638,
+    /// <summary>Lucide's <c>droplet</c> icon.</summary>
     Droplet = 639,
+    /// <summary>Lucide's <c>droplet-off</c> icon.</summary>
     DropletOff = 640,
+    /// <summary>Lucide's <c>droplets</c> icon.</summary>
     Droplets = 641,
+    /// <summary>Lucide's <c>drum</c> icon.</summary>
     Drum = 642,
+    /// <summary>Lucide's <c>drumstick</c> icon.</summary>
     Drumstick = 643,
+    /// <summary>Lucide's <c>dumbbell</c> icon.</summary>
     Dumbbell = 644,
+    /// <summary>Lucide's <c>ear</c> icon.</summary>
     Ear = 645,
+    /// <summary>Lucide's <c>ear-off</c> icon.</summary>
     EarOff = 646,
+    /// <summary>Lucide's <c>earbuds</c> icon.</summary>
     Earbuds = 647,
+    /// <summary>Lucide's <c>earbuds-off</c> icon.</summary>
     EarbudsOff = 648,
+    /// <summary>Lucide's <c>earth</c> icon.</summary>
     Earth = 649,
+    /// <summary>Lucide's <c>earth-lock</c> icon.</summary>
     EarthLock = 650,
+    /// <summary>Lucide's <c>eclipse</c> icon.</summary>
     Eclipse = 651,
+    /// <summary>Lucide's <c>egg</c> icon.</summary>
     Egg = 652,
+    /// <summary>Lucide's <c>egg-fried</c> icon.</summary>
     EggFried = 653,
+    /// <summary>Lucide's <c>egg-off</c> icon.</summary>
     EggOff = 654,
+    /// <summary>Lucide's <c>eighth-note</c> icon.</summary>
     EighthNote = 655,
+    /// <summary>Lucide's <c>eighth-notes</c> icon.</summary>
     EighthNotes = 656,
+    /// <summary>Lucide's <c>eject</c> icon.</summary>
     Eject = 657,
+    /// <summary>Lucide's <c>ellipse</c> icon.</summary>
     Ellipse = 658,
+    /// <summary>Lucide's <c>ellipsis</c> icon.</summary>
     Ellipsis = 659,
+    /// <summary>Lucide's <c>ellipsis-vertical</c> icon.</summary>
     EllipsisVertical = 660,
+    /// <summary>Lucide's <c>emirati-dirham</c> icon.</summary>
     EmiratiDirham = 661,
+    /// <summary>Lucide's <c>engine</c> icon.</summary>
     Engine = 662,
+    /// <summary>Lucide's <c>equal</c> icon.</summary>
     Equal = 663,
+    /// <summary>Lucide's <c>equal-approximately</c> icon.</summary>
     EqualApproximately = 664,
+    /// <summary>Lucide's <c>equal-approximately-not</c> icon.</summary>
     EqualApproximatelyNot = 665,
+    /// <summary>Lucide's <c>equal-not</c> icon.</summary>
     EqualNot = 666,
+    /// <summary>Lucide's <c>eraser</c> icon.</summary>
     Eraser = 667,
+    /// <summary>Lucide's <c>ethernet-port</c> icon.</summary>
     EthernetPort = 668,
+    /// <summary>Lucide's <c>euro</c> icon.</summary>
     Euro = 669,
+    /// <summary>Lucide's <c>ev-charger</c> icon.</summary>
     EvCharger = 670,
+    /// <summary>Lucide's <c>expand</c> icon.</summary>
     Expand = 671,
+    /// <summary>Lucide's <c>external-link</c> icon.</summary>
     ExternalLink = 672,
+    /// <summary>Lucide's <c>eye</c> icon.</summary>
     Eye = 673,
+    /// <summary>Lucide's <c>eye-closed</c> icon.</summary>
     EyeClosed = 674,
+    /// <summary>Lucide's <c>eye-dashed</c> icon.</summary>
     EyeDashed = 675,
+    /// <summary>Lucide's <c>eye-off</c> icon.</summary>
     EyeOff = 676,
+    /// <summary>Lucide's <c>face-angry</c> icon.</summary>
     FaceAngry = 677,
+    /// <summary>Lucide's <c>face-expressionless</c> icon.</summary>
     FaceExpressionless = 678,
+    /// <summary>Lucide's <c>face-grinning</c> icon.</summary>
     FaceGrinning = 679,
+    /// <summary>Lucide's <c>face-neutral</c> icon.</summary>
     FaceNeutral = 680,
+    /// <summary>Lucide's <c>face-slightly-frowning</c> icon.</summary>
     FaceSlightlyFrowning = 681,
+    /// <summary>Lucide's <c>face-slightly-smiling</c> icon.</summary>
     FaceSlightlySmiling = 682,
+    /// <summary>Lucide's <c>face-slightly-smiling-plus</c> icon.</summary>
     FaceSlightlySmilingPlus = 683,
+    /// <summary>Lucide's <c>factory</c> icon.</summary>
     Factory = 684,
+    /// <summary>Lucide's <c>fan</c> icon.</summary>
     Fan = 685,
+    /// <summary>Lucide's <c>fast-forward</c> icon.</summary>
     FastForward = 686,
+    /// <summary>Lucide's <c>faucet</c> icon.</summary>
     Faucet = 687,
+    /// <summary>Lucide's <c>feather</c> icon.</summary>
     Feather = 688,
+    /// <summary>Lucide's <c>fence</c> icon.</summary>
     Fence = 689,
+    /// <summary>Lucide's <c>ferris-wheel</c> icon.</summary>
     FerrisWheel = 690,
+    /// <summary>Lucide's <c>file</c> icon.</summary>
     File = 691,
+    /// <summary>Lucide's <c>file-archive</c> icon.</summary>
     FileArchive = 692,
+    /// <summary>Lucide's <c>file-axis-3d</c> icon.</summary>
     FileAxis3d = 693,
+    /// <summary>Lucide's <c>file-badge</c> icon.</summary>
     FileBadge = 694,
+    /// <summary>Lucide's <c>file-box</c> icon.</summary>
     FileBox = 695,
+    /// <summary>Lucide's <c>file-braces</c> icon.</summary>
     FileBraces = 696,
+    /// <summary>Lucide's <c>file-braces-corner</c> icon.</summary>
     FileBracesCorner = 697,
+    /// <summary>Lucide's <c>file-chart-column</c> icon.</summary>
     FileChartColumn = 698,
+    /// <summary>Lucide's <c>file-chart-column-increasing</c> icon.</summary>
     FileChartColumnIncreasing = 699,
+    /// <summary>Lucide's <c>file-chart-line</c> icon.</summary>
     FileChartLine = 700,
+    /// <summary>Lucide's <c>file-chart-pie</c> icon.</summary>
     FileChartPie = 701,
+    /// <summary>Lucide's <c>file-check</c> icon.</summary>
     FileCheck = 702,
+    /// <summary>Lucide's <c>file-check-corner</c> icon.</summary>
     FileCheckCorner = 703,
+    /// <summary>Lucide's <c>file-clock</c> icon.</summary>
     FileClock = 704,
+    /// <summary>Lucide's <c>file-code</c> icon.</summary>
     FileCode = 705,
+    /// <summary>Lucide's <c>file-code-corner</c> icon.</summary>
     FileCodeCorner = 706,
+    /// <summary>Lucide's <c>file-cog</c> icon.</summary>
     FileCog = 707,
+    /// <summary>Lucide's <c>file-database</c> icon.</summary>
     FileDatabase = 708,
+    /// <summary>Lucide's <c>file-diff</c> icon.</summary>
     FileDiff = 709,
+    /// <summary>Lucide's <c>file-digit</c> icon.</summary>
     FileDigit = 710,
+    /// <summary>Lucide's <c>file-down</c> icon.</summary>
     FileDown = 711,
+    /// <summary>Lucide's <c>file-exclamation-point</c> icon.</summary>
     FileExclamationPoint = 712,
+    /// <summary>Lucide's <c>file-headphone</c> icon.</summary>
     FileHeadphone = 713,
+    /// <summary>Lucide's <c>file-heart</c> icon.</summary>
     FileHeart = 714,
+    /// <summary>Lucide's <c>file-image</c> icon.</summary>
     FileImage = 715,
+    /// <summary>Lucide's <c>file-input</c> icon.</summary>
     FileInput = 716,
+    /// <summary>Lucide's <c>file-key</c> icon.</summary>
     FileKey = 717,
+    /// <summary>Lucide's <c>file-lock</c> icon.</summary>
     FileLock = 718,
+    /// <summary>Lucide's <c>file-minus</c> icon.</summary>
     FileMinus = 719,
+    /// <summary>Lucide's <c>file-minus-corner</c> icon.</summary>
     FileMinusCorner = 720,
+    /// <summary>Lucide's <c>file-music</c> icon.</summary>
     FileMusic = 721,
+    /// <summary>Lucide's <c>file-output</c> icon.</summary>
     FileOutput = 722,
+    /// <summary>Lucide's <c>file-pen</c> icon.</summary>
     FilePen = 723,
+    /// <summary>Lucide's <c>file-pen-line</c> icon.</summary>
     FilePenLine = 724,
+    /// <summary>Lucide's <c>file-play</c> icon.</summary>
     FilePlay = 725,
+    /// <summary>Lucide's <c>file-plus</c> icon.</summary>
     FilePlus = 726,
+    /// <summary>Lucide's <c>file-plus-corner</c> icon.</summary>
     FilePlusCorner = 727,
+    /// <summary>Lucide's <c>file-question-mark</c> icon.</summary>
     FileQuestionMark = 728,
+    /// <summary>Lucide's <c>file-scan</c> icon.</summary>
     FileScan = 729,
+    /// <summary>Lucide's <c>file-search</c> icon.</summary>
     FileSearch = 730,
+    /// <summary>Lucide's <c>file-search-corner</c> icon.</summary>
     FileSearchCorner = 731,
+    /// <summary>Lucide's <c>file-signal</c> icon.</summary>
     FileSignal = 732,
+    /// <summary>Lucide's <c>file-sliders</c> icon.</summary>
     FileSliders = 733,
+    /// <summary>Lucide's <c>file-spreadsheet</c> icon.</summary>
     FileSpreadsheet = 734,
+    /// <summary>Lucide's <c>file-stack</c> icon.</summary>
     FileStack = 735,
+    /// <summary>Lucide's <c>file-symlink</c> icon.</summary>
     FileSymlink = 736,
+    /// <summary>Lucide's <c>file-terminal</c> icon.</summary>
     FileTerminal = 737,
+    /// <summary>Lucide's <c>file-text</c> icon.</summary>
     FileText = 738,
+    /// <summary>Lucide's <c>file-type</c> icon.</summary>
     FileType = 739,
+    /// <summary>Lucide's <c>file-type-corner</c> icon.</summary>
     FileTypeCorner = 740,
+    /// <summary>Lucide's <c>file-up</c> icon.</summary>
     FileUp = 741,
+    /// <summary>Lucide's <c>file-user</c> icon.</summary>
     FileUser = 742,
+    /// <summary>Lucide's <c>file-video-camera</c> icon.</summary>
     FileVideoCamera = 743,
+    /// <summary>Lucide's <c>file-volume</c> icon.</summary>
     FileVolume = 744,
+    /// <summary>Lucide's <c>file-x</c> icon.</summary>
     FileX = 745,
+    /// <summary>Lucide's <c>file-x-corner</c> icon.</summary>
     FileXCorner = 746,
+    /// <summary>Lucide's <c>files</c> icon.</summary>
     Files = 747,
+    /// <summary>Lucide's <c>film</c> icon.</summary>
     Film = 748,
+    /// <summary>Lucide's <c>fingerprint-pattern</c> icon.</summary>
     FingerprintPattern = 749,
+    /// <summary>Lucide's <c>fire-extinguisher</c> icon.</summary>
     FireExtinguisher = 750,
+    /// <summary>Lucide's <c>fish</c> icon.</summary>
     Fish = 751,
+    /// <summary>Lucide's <c>fish-off</c> icon.</summary>
     FishOff = 752,
+    /// <summary>Lucide's <c>fish-symbol</c> icon.</summary>
     FishSymbol = 753,
+    /// <summary>Lucide's <c>fishing-hook</c> icon.</summary>
     FishingHook = 754,
+    /// <summary>Lucide's <c>fishing-rod</c> icon.</summary>
     FishingRod = 755,
+    /// <summary>Lucide's <c>flag</c> icon.</summary>
     Flag = 756,
+    /// <summary>Lucide's <c>flag-off</c> icon.</summary>
     FlagOff = 757,
+    /// <summary>Lucide's <c>flag-triangle-left</c> icon.</summary>
     FlagTriangleLeft = 758,
+    /// <summary>Lucide's <c>flag-triangle-right</c> icon.</summary>
     FlagTriangleRight = 759,
+    /// <summary>Lucide's <c>flame</c> icon.</summary>
     Flame = 760,
+    /// <summary>Lucide's <c>flame-kindling</c> icon.</summary>
     FlameKindling = 761,
+    /// <summary>Lucide's <c>flashlight</c> icon.</summary>
     Flashlight = 762,
+    /// <summary>Lucide's <c>flashlight-off</c> icon.</summary>
     FlashlightOff = 763,
+    /// <summary>Lucide's <c>flask-conical</c> icon.</summary>
     FlaskConical = 764,
+    /// <summary>Lucide's <c>flask-conical-off</c> icon.</summary>
     FlaskConicalOff = 765,
+    /// <summary>Lucide's <c>flask-round</c> icon.</summary>
     FlaskRound = 766,
+    /// <summary>Lucide's <c>flower</c> icon.</summary>
     Flower = 767,
+    /// <summary>Lucide's <c>flower-2</c> icon.</summary>
     Flower2 = 768,
+    /// <summary>Lucide's <c>focus</c> icon.</summary>
     Focus = 769,
+    /// <summary>Lucide's <c>fold-horizontal</c> icon.</summary>
     FoldHorizontal = 770,
+    /// <summary>Lucide's <c>fold-vertical</c> icon.</summary>
     FoldVertical = 771,
+    /// <summary>Lucide's <c>folder</c> icon.</summary>
     Folder = 772,
+    /// <summary>Lucide's <c>folder-archive</c> icon.</summary>
     FolderArchive = 773,
+    /// <summary>Lucide's <c>folder-bookmark</c> icon.</summary>
     FolderBookmark = 774,
+    /// <summary>Lucide's <c>folder-check</c> icon.</summary>
     FolderCheck = 775,
+    /// <summary>Lucide's <c>folder-clock</c> icon.</summary>
     FolderClock = 776,
+    /// <summary>Lucide's <c>folder-closed</c> icon.</summary>
     FolderClosed = 777,
+    /// <summary>Lucide's <c>folder-code</c> icon.</summary>
     FolderCode = 778,
+    /// <summary>Lucide's <c>folder-cog</c> icon.</summary>
     FolderCog = 779,
+    /// <summary>Lucide's <c>folder-dot</c> icon.</summary>
     FolderDot = 780,
+    /// <summary>Lucide's <c>folder-down</c> icon.</summary>
     FolderDown = 781,
+    /// <summary>Lucide's <c>folder-git</c> icon.</summary>
     FolderGit = 782,
+    /// <summary>Lucide's <c>folder-git-2</c> icon.</summary>
     FolderGit2 = 783,
+    /// <summary>Lucide's <c>folder-heart</c> icon.</summary>
     FolderHeart = 784,
+    /// <summary>Lucide's <c>folder-input</c> icon.</summary>
     FolderInput = 785,
+    /// <summary>Lucide's <c>folder-kanban</c> icon.</summary>
     FolderKanban = 786,
+    /// <summary>Lucide's <c>folder-key</c> icon.</summary>
     FolderKey = 787,
+    /// <summary>Lucide's <c>folder-lock</c> icon.</summary>
     FolderLock = 788,
+    /// <summary>Lucide's <c>folder-minus</c> icon.</summary>
     FolderMinus = 789,
+    /// <summary>Lucide's <c>folder-open</c> icon.</summary>
     FolderOpen = 790,
+    /// <summary>Lucide's <c>folder-open-dot</c> icon.</summary>
     FolderOpenDot = 791,
+    /// <summary>Lucide's <c>folder-output</c> icon.</summary>
     FolderOutput = 792,
+    /// <summary>Lucide's <c>folder-pen</c> icon.</summary>
     FolderPen = 793,
+    /// <summary>Lucide's <c>folder-plus</c> icon.</summary>
     FolderPlus = 794,
+    /// <summary>Lucide's <c>folder-root</c> icon.</summary>
     FolderRoot = 795,
+    /// <summary>Lucide's <c>folder-search</c> icon.</summary>
     FolderSearch = 796,
+    /// <summary>Lucide's <c>folder-search-2</c> icon.</summary>
     FolderSearch2 = 797,
+    /// <summary>Lucide's <c>folder-symlink</c> icon.</summary>
     FolderSymlink = 798,
+    /// <summary>Lucide's <c>folder-sync</c> icon.</summary>
     FolderSync = 799,
+    /// <summary>Lucide's <c>folder-tree</c> icon.</summary>
     FolderTree = 800,
+    /// <summary>Lucide's <c>folder-up</c> icon.</summary>
     FolderUp = 801,
+    /// <summary>Lucide's <c>folder-user</c> icon.</summary>
     FolderUser = 802,
+    /// <summary>Lucide's <c>folder-users</c> icon.</summary>
     FolderUsers = 803,
+    /// <summary>Lucide's <c>folder-x</c> icon.</summary>
     FolderX = 804,
+    /// <summary>Lucide's <c>folders</c> icon.</summary>
     Folders = 805,
+    /// <summary>Lucide's <c>footprints</c> icon.</summary>
     Footprints = 806,
+    /// <summary>Lucide's <c>forklift</c> icon.</summary>
     Forklift = 807,
+    /// <summary>Lucide's <c>form</c> icon.</summary>
     Form = 808,
+    /// <summary>Lucide's <c>forward</c> icon.</summary>
     Forward = 809,
+    /// <summary>Lucide's <c>frame</c> icon.</summary>
     Frame = 810,
+    /// <summary>Lucide's <c>fuel</c> icon.</summary>
     Fuel = 811,
+    /// <summary>Lucide's <c>fullscreen</c> icon.</summary>
     Fullscreen = 812,
+    /// <summary>Lucide's <c>funnel</c> icon.</summary>
     Funnel = 813,
+    /// <summary>Lucide's <c>funnel-plus</c> icon.</summary>
     FunnelPlus = 814,
+    /// <summary>Lucide's <c>funnel-x</c> icon.</summary>
     FunnelX = 815,
+    /// <summary>Lucide's <c>galaxy</c> icon.</summary>
     Galaxy = 816,
+    /// <summary>Lucide's <c>gallery-horizontal</c> icon.</summary>
     GalleryHorizontal = 817,
+    /// <summary>Lucide's <c>gallery-horizontal-end</c> icon.</summary>
     GalleryHorizontalEnd = 818,
+    /// <summary>Lucide's <c>gallery-thumbnails</c> icon.</summary>
     GalleryThumbnails = 819,
+    /// <summary>Lucide's <c>gallery-vertical</c> icon.</summary>
     GalleryVertical = 820,
+    /// <summary>Lucide's <c>gallery-vertical-end</c> icon.</summary>
     GalleryVerticalEnd = 821,
+    /// <summary>Lucide's <c>gamepad</c> icon.</summary>
     Gamepad = 822,
+    /// <summary>Lucide's <c>gamepad-2</c> icon.</summary>
     Gamepad2 = 823,
+    /// <summary>Lucide's <c>gamepad-directional</c> icon.</summary>
     GamepadDirectional = 824,
+    /// <summary>Lucide's <c>gap-horizontal</c> icon.</summary>
     GapHorizontal = 825,
+    /// <summary>Lucide's <c>gap-vertical</c> icon.</summary>
     GapVertical = 826,
+    /// <summary>Lucide's <c>gauge</c> icon.</summary>
     Gauge = 827,
+    /// <summary>Lucide's <c>gavel</c> icon.</summary>
     Gavel = 828,
+    /// <summary>Lucide's <c>gem</c> icon.</summary>
     Gem = 829,
+    /// <summary>Lucide's <c>georgian-lari</c> icon.</summary>
     GeorgianLari = 830,
+    /// <summary>Lucide's <c>germ</c> icon.</summary>
     Germ = 831,
+    /// <summary>Lucide's <c>germ-off</c> icon.</summary>
     GermOff = 832,
+    /// <summary>Lucide's <c>ghost</c> icon.</summary>
     Ghost = 833,
+    /// <summary>Lucide's <c>gift</c> icon.</summary>
     Gift = 834,
+    /// <summary>Lucide's <c>git-branch</c> icon.</summary>
     GitBranch = 835,
+    /// <summary>Lucide's <c>git-branch-minus</c> icon.</summary>
     GitBranchMinus = 836,
+    /// <summary>Lucide's <c>git-branch-plus</c> icon.</summary>
     GitBranchPlus = 837,
+    /// <summary>Lucide's <c>git-commit-horizontal</c> icon.</summary>
     GitCommitHorizontal = 838,
+    /// <summary>Lucide's <c>git-commit-vertical</c> icon.</summary>
     GitCommitVertical = 839,
+    /// <summary>Lucide's <c>git-compare</c> icon.</summary>
     GitCompare = 840,
+    /// <summary>Lucide's <c>git-compare-arrows</c> icon.</summary>
     GitCompareArrows = 841,
+    /// <summary>Lucide's <c>git-fork</c> icon.</summary>
     GitFork = 842,
+    /// <summary>Lucide's <c>git-graph</c> icon.</summary>
     GitGraph = 843,
+    /// <summary>Lucide's <c>git-merge</c> icon.</summary>
     GitMerge = 844,
+    /// <summary>Lucide's <c>git-merge-conflict</c> icon.</summary>
     GitMergeConflict = 845,
+    /// <summary>Lucide's <c>git-pull-request</c> icon.</summary>
     GitPullRequest = 846,
+    /// <summary>Lucide's <c>git-pull-request-arrow</c> icon.</summary>
     GitPullRequestArrow = 847,
+    /// <summary>Lucide's <c>git-pull-request-closed</c> icon.</summary>
     GitPullRequestClosed = 848,
+    /// <summary>Lucide's <c>git-pull-request-create</c> icon.</summary>
     GitPullRequestCreate = 849,
+    /// <summary>Lucide's <c>git-pull-request-create-arrow</c> icon.</summary>
     GitPullRequestCreateArrow = 850,
+    /// <summary>Lucide's <c>git-pull-request-draft</c> icon.</summary>
     GitPullRequestDraft = 851,
+    /// <summary>Lucide's <c>glass-water</c> icon.</summary>
     GlassWater = 852,
+    /// <summary>Lucide's <c>glasses</c> icon.</summary>
     Glasses = 853,
+    /// <summary>Lucide's <c>globe</c> icon.</summary>
     Globe = 854,
+    /// <summary>Lucide's <c>globe-ban</c> icon.</summary>
     GlobeBan = 855,
+    /// <summary>Lucide's <c>globe-check</c> icon.</summary>
     GlobeCheck = 856,
+    /// <summary>Lucide's <c>globe-code</c> icon.</summary>
     GlobeCode = 857,
+    /// <summary>Lucide's <c>globe-lock</c> icon.</summary>
     GlobeLock = 858,
+    /// <summary>Lucide's <c>globe-off</c> icon.</summary>
     GlobeOff = 859,
+    /// <summary>Lucide's <c>globe-plus</c> icon.</summary>
     GlobePlus = 860,
+    /// <summary>Lucide's <c>globe-x</c> icon.</summary>
     GlobeX = 861,
+    /// <summary>Lucide's <c>goal</c> icon.</summary>
     Goal = 862,
+    /// <summary>Lucide's <c>gpu</c> icon.</summary>
     Gpu = 863,
+    /// <summary>Lucide's <c>graduation-cap</c> icon.</summary>
     GraduationCap = 864,
+    /// <summary>Lucide's <c>grape</c> icon.</summary>
     Grape = 865,
+    /// <summary>Lucide's <c>graph-hub</c> icon.</summary>
     GraphHub = 866,
+    /// <summary>Lucide's <c>graph-star</c> icon.</summary>
     GraphStar = 867,
+    /// <summary>Lucide's <c>grid-2x2</c> icon.</summary>
     Grid2x2 = 868,
+    /// <summary>Lucide's <c>grid-2x2-check</c> icon.</summary>
     Grid2x2Check = 869,
+    /// <summary>Lucide's <c>grid-2x2-plus</c> icon.</summary>
     Grid2x2Plus = 870,
+    /// <summary>Lucide's <c>grid-2x2-x</c> icon.</summary>
     Grid2x2X = 871,
+    /// <summary>Lucide's <c>grid-3x2</c> icon.</summary>
     Grid3x2 = 872,
+    /// <summary>Lucide's <c>grid-3x3</c> icon.</summary>
     Grid3x3 = 873,
+    /// <summary>Lucide's <c>grid-3x3-off</c> icon.</summary>
     Grid3x3Off = 874,
+    /// <summary>Lucide's <c>grip</c> icon.</summary>
     Grip = 875,
+    /// <summary>Lucide's <c>grip-horizontal</c> icon.</summary>
     GripHorizontal = 876,
+    /// <summary>Lucide's <c>grip-vertical</c> icon.</summary>
     GripVertical = 877,
+    /// <summary>Lucide's <c>groceries</c> icon.</summary>
     Groceries = 878,
+    /// <summary>Lucide's <c>group</c> icon.</summary>
     Group = 879,
+    /// <summary>Lucide's <c>guitar</c> icon.</summary>
     Guitar = 880,
+    /// <summary>Lucide's <c>guitar-electric</c> icon.</summary>
     GuitarElectric = 881,
+    /// <summary>Lucide's <c>half-note</c> icon.</summary>
     HalfNote = 882,
+    /// <summary>Lucide's <c>ham</c> icon.</summary>
     Ham = 883,
+    /// <summary>Lucide's <c>hamburger</c> icon.</summary>
     Hamburger = 884,
+    /// <summary>Lucide's <c>hammer</c> icon.</summary>
     Hammer = 885,
+    /// <summary>Lucide's <c>hand</c> icon.</summary>
     Hand = 886,
+    /// <summary>Lucide's <c>hand-coins</c> icon.</summary>
     HandCoins = 887,
+    /// <summary>Lucide's <c>hand-fist</c> icon.</summary>
     HandFist = 888,
+    /// <summary>Lucide's <c>hand-grab</c> icon.</summary>
     HandGrab = 889,
+    /// <summary>Lucide's <c>hand-heart</c> icon.</summary>
     HandHeart = 890,
+    /// <summary>Lucide's <c>hand-helping</c> icon.</summary>
     HandHelping = 891,
+    /// <summary>Lucide's <c>hand-metal</c> icon.</summary>
     HandMetal = 892,
+    /// <summary>Lucide's <c>hand-platter</c> icon.</summary>
     HandPlatter = 893,
+    /// <summary>Lucide's <c>handbag</c> icon.</summary>
     Handbag = 894,
+    /// <summary>Lucide's <c>handle-bottom-right</c> icon.</summary>
     HandleBottomRight = 895,
+    /// <summary>Lucide's <c>handshake</c> icon.</summary>
     Handshake = 896,
+    /// <summary>Lucide's <c>hard-drive</c> icon.</summary>
     HardDrive = 897,
+    /// <summary>Lucide's <c>hard-drive-download</c> icon.</summary>
     HardDriveDownload = 898,
+    /// <summary>Lucide's <c>hard-drive-upload</c> icon.</summary>
     HardDriveUpload = 899,
+    /// <summary>Lucide's <c>hard-hat</c> icon.</summary>
     HardHat = 900,
+    /// <summary>Lucide's <c>hash</c> icon.</summary>
     Hash = 901,
+    /// <summary>Lucide's <c>hat-glasses</c> icon.</summary>
     HatGlasses = 902,
+    /// <summary>Lucide's <c>haze</c> icon.</summary>
     Haze = 903,
+    /// <summary>Lucide's <c>hd</c> icon.</summary>
     Hd = 904,
+    /// <summary>Lucide's <c>hdmi-port</c> icon.</summary>
     HdmiPort = 905,
+    /// <summary>Lucide's <c>heading-1</c> icon.</summary>
     Heading1 = 906,
+    /// <summary>Lucide's <c>heading-2</c> icon.</summary>
     Heading2 = 907,
+    /// <summary>Lucide's <c>heading-3</c> icon.</summary>
     Heading3 = 908,
+    /// <summary>Lucide's <c>heading-4</c> icon.</summary>
     Heading4 = 909,
+    /// <summary>Lucide's <c>heading-5</c> icon.</summary>
     Heading5 = 910,
+    /// <summary>Lucide's <c>heading-6</c> icon.</summary>
     Heading6 = 911,
+    /// <summary>Lucide's <c>headphone-off</c> icon.</summary>
     HeadphoneOff = 912,
+    /// <summary>Lucide's <c>headphones</c> icon.</summary>
     Headphones = 913,
+    /// <summary>Lucide's <c>headset</c> icon.</summary>
     Headset = 914,
+    /// <summary>Lucide's <c>heart</c> icon.</summary>
     Heart = 915,
+    /// <summary>Lucide's <c>heart-crack</c> icon.</summary>
     HeartCrack = 916,
+    /// <summary>Lucide's <c>heart-handshake</c> icon.</summary>
     HeartHandshake = 917,
+    /// <summary>Lucide's <c>heart-minus</c> icon.</summary>
     HeartMinus = 918,
+    /// <summary>Lucide's <c>heart-off</c> icon.</summary>
     HeartOff = 919,
+    /// <summary>Lucide's <c>heart-plus</c> icon.</summary>
     HeartPlus = 920,
+    /// <summary>Lucide's <c>heart-pulse</c> icon.</summary>
     HeartPulse = 921,
+    /// <summary>Lucide's <c>heart-x</c> icon.</summary>
     HeartX = 922,
+    /// <summary>Lucide's <c>heater</c> icon.</summary>
     Heater = 923,
+    /// <summary>Lucide's <c>helicopter</c> icon.</summary>
     Helicopter = 924,
+    /// <summary>Lucide's <c>hexagon</c> icon.</summary>
     Hexagon = 925,
+    /// <summary>Lucide's <c>highlighter</c> icon.</summary>
     Highlighter = 926,
+    /// <summary>Lucide's <c>hiking-stick</c> icon.</summary>
     HikingStick = 927,
+    /// <summary>Lucide's <c>hockey-stick</c> icon.</summary>
     HockeyStick = 928,
+    /// <summary>Lucide's <c>hop</c> icon.</summary>
     Hop = 929,
+    /// <summary>Lucide's <c>hop-off</c> icon.</summary>
     HopOff = 930,
+    /// <summary>Lucide's <c>hospital</c> icon.</summary>
     Hospital = 931,
+    /// <summary>Lucide's <c>hot-air-balloon</c> icon.</summary>
     HotAirBalloon = 932,
+    /// <summary>Lucide's <c>hotel</c> icon.</summary>
     Hotel = 933,
+    /// <summary>Lucide's <c>hourglass</c> icon.</summary>
     Hourglass = 934,
+    /// <summary>Lucide's <c>hourglass-cog</c> icon.</summary>
     HourglassCog = 935,
+    /// <summary>Lucide's <c>house</c> icon.</summary>
     House = 936,
+    /// <summary>Lucide's <c>house-cog</c> icon.</summary>
     HouseCog = 937,
+    /// <summary>Lucide's <c>house-heart</c> icon.</summary>
     HouseHeart = 938,
+    /// <summary>Lucide's <c>house-plug</c> icon.</summary>
     HousePlug = 939,
+    /// <summary>Lucide's <c>house-plus</c> icon.</summary>
     HousePlus = 940,
+    /// <summary>Lucide's <c>house-wifi</c> icon.</summary>
     HouseWifi = 941,
+    /// <summary>Lucide's <c>houses</c> icon.</summary>
     Houses = 942,
+    /// <summary>Lucide's <c>ice-cream-bowl</c> icon.</summary>
     IceCreamBowl = 943,
+    /// <summary>Lucide's <c>ice-cream-cone</c> icon.</summary>
     IceCreamCone = 944,
+    /// <summary>Lucide's <c>id-card</c> icon.</summary>
     IdCard = 945,
+    /// <summary>Lucide's <c>id-card-lanyard</c> icon.</summary>
     IdCardLanyard = 946,
+    /// <summary>Lucide's <c>image</c> icon.</summary>
     Image = 947,
+    /// <summary>Lucide's <c>image-down</c> icon.</summary>
     ImageDown = 948,
+    /// <summary>Lucide's <c>image-minus</c> icon.</summary>
     ImageMinus = 949,
+    /// <summary>Lucide's <c>image-off</c> icon.</summary>
     ImageOff = 950,
+    /// <summary>Lucide's <c>image-play</c> icon.</summary>
     ImagePlay = 951,
+    /// <summary>Lucide's <c>image-plus</c> icon.</summary>
     ImagePlus = 952,
+    /// <summary>Lucide's <c>image-up</c> icon.</summary>
     ImageUp = 953,
+    /// <summary>Lucide's <c>image-upscale</c> icon.</summary>
     ImageUpscale = 954,
+    /// <summary>Lucide's <c>images</c> icon.</summary>
     Images = 955,
+    /// <summary>Lucide's <c>import</c> icon.</summary>
     Import = 956,
+    /// <summary>Lucide's <c>inbox</c> icon.</summary>
     Inbox = 957,
+    /// <summary>Lucide's <c>indian-rupee</c> icon.</summary>
     IndianRupee = 958,
+    /// <summary>Lucide's <c>infinity</c> icon.</summary>
     Infinity = 959,
+    /// <summary>Lucide's <c>info</c> icon.</summary>
     Info = 960,
+    /// <summary>Lucide's <c>inspection-panel</c> icon.</summary>
     InspectionPanel = 961,
+    /// <summary>Lucide's <c>italic</c> icon.</summary>
     Italic = 962,
+    /// <summary>Lucide's <c>iteration-ccw</c> icon.</summary>
     IterationCcw = 963,
+    /// <summary>Lucide's <c>iteration-cw</c> icon.</summary>
     IterationCw = 964,
+    /// <summary>Lucide's <c>iv-bag</c> icon.</summary>
     IvBag = 965,
+    /// <summary>Lucide's <c>japanese-yen</c> icon.</summary>
     JapaneseYen = 966,
+    /// <summary>Lucide's <c>joystick</c> icon.</summary>
     Joystick = 967,
+    /// <summary>Lucide's <c>kanban</c> icon.</summary>
     Kanban = 968,
+    /// <summary>Lucide's <c>kayak</c> icon.</summary>
     Kayak = 969,
+    /// <summary>Lucide's <c>kazakh-tenge</c> icon.</summary>
     KazakhTenge = 970,
+    /// <summary>Lucide's <c>key</c> icon.</summary>
     Key = 971,
+    /// <summary>Lucide's <c>key-round</c> icon.</summary>
     KeyRound = 972,
+    /// <summary>Lucide's <c>key-square</c> icon.</summary>
     KeySquare = 973,
+    /// <summary>Lucide's <c>keyboard</c> icon.</summary>
     Keyboard = 974,
+    /// <summary>Lucide's <c>keyboard-music</c> icon.</summary>
     KeyboardMusic = 975,
+    /// <summary>Lucide's <c>keyboard-off</c> icon.</summary>
     KeyboardOff = 976,
+    /// <summary>Lucide's <c>lambda</c> icon.</summary>
     Lambda = 977,
+    /// <summary>Lucide's <c>lamp</c> icon.</summary>
     Lamp = 978,
+    /// <summary>Lucide's <c>lamp-ceiling</c> icon.</summary>
     LampCeiling = 979,
+    /// <summary>Lucide's <c>lamp-desk</c> icon.</summary>
     LampDesk = 980,
+    /// <summary>Lucide's <c>lamp-floor</c> icon.</summary>
     LampFloor = 981,
+    /// <summary>Lucide's <c>lamp-wall-down</c> icon.</summary>
     LampWallDown = 982,
+    /// <summary>Lucide's <c>lamp-wall-up</c> icon.</summary>
     LampWallUp = 983,
+    /// <summary>Lucide's <c>land-plot</c> icon.</summary>
     LandPlot = 984,
+    /// <summary>Lucide's <c>landmark</c> icon.</summary>
     Landmark = 985,
+    /// <summary>Lucide's <c>languages</c> icon.</summary>
     Languages = 986,
+    /// <summary>Lucide's <c>laptop</c> icon.</summary>
     Laptop = 987,
+    /// <summary>Lucide's <c>laptop-minimal</c> icon.</summary>
     LaptopMinimal = 988,
+    /// <summary>Lucide's <c>laptop-minimal-check</c> icon.</summary>
     LaptopMinimalCheck = 989,
+    /// <summary>Lucide's <c>laser</c> icon.</summary>
     Laser = 990,
+    /// <summary>Lucide's <c>lasso</c> icon.</summary>
     Lasso = 991,
+    /// <summary>Lucide's <c>lasso-select</c> icon.</summary>
     LassoSelect = 992,
+    /// <summary>Lucide's <c>layer-arrow-down</c> icon.</summary>
     LayerArrowDown = 993,
+    /// <summary>Lucide's <c>layer-arrow-up</c> icon.</summary>
     LayerArrowUp = 994,
+    /// <summary>Lucide's <c>layers</c> icon.</summary>
     Layers = 995,
+    /// <summary>Lucide's <c>layers-2</c> icon.</summary>
     Layers2 = 996,
+    /// <summary>Lucide's <c>layers-arrow-down</c> icon.</summary>
     LayersArrowDown = 997,
+    /// <summary>Lucide's <c>layers-arrow-up</c> icon.</summary>
     LayersArrowUp = 998,
+    /// <summary>Lucide's <c>layers-minus</c> icon.</summary>
     LayersMinus = 999,
+    /// <summary>Lucide's <c>layers-plus</c> icon.</summary>
     LayersPlus = 1000,
+    /// <summary>Lucide's <c>layout-arrow-down</c> icon.</summary>
     LayoutArrowDown = 1001,
+    /// <summary>Lucide's <c>layout-arrow-right</c> icon.</summary>
     LayoutArrowRight = 1002,
+    /// <summary>Lucide's <c>layout-dashboard</c> icon.</summary>
     LayoutDashboard = 1003,
+    /// <summary>Lucide's <c>layout-freeform</c> icon.</summary>
     LayoutFreeform = 1004,
+    /// <summary>Lucide's <c>layout-grid</c> icon.</summary>
     LayoutGrid = 1005,
+    /// <summary>Lucide's <c>layout-grid-circles</c> icon.</summary>
     LayoutGridCircles = 1006,
+    /// <summary>Lucide's <c>layout-list</c> icon.</summary>
     LayoutList = 1007,
+    /// <summary>Lucide's <c>layout-panel-left</c> icon.</summary>
     LayoutPanelLeft = 1008,
+    /// <summary>Lucide's <c>layout-panel-top</c> icon.</summary>
     LayoutPanelTop = 1009,
+    /// <summary>Lucide's <c>layout-template</c> icon.</summary>
     LayoutTemplate = 1010,
+    /// <summary>Lucide's <c>leaf</c> icon.</summary>
     Leaf = 1011,
+    /// <summary>Lucide's <c>leafy-green</c> icon.</summary>
     LeafyGreen = 1012,
+    /// <summary>Lucide's <c>lectern</c> icon.</summary>
     Lectern = 1013,
+    /// <summary>Lucide's <c>lens</c> icon.</summary>
     Lens = 1014,
+    /// <summary>Lucide's <c>lens-concave</c> icon.</summary>
     LensConcave = 1015,
+    /// <summary>Lucide's <c>lens-convex</c> icon.</summary>
     LensConvex = 1016,
+    /// <summary>Lucide's <c>letter-a</c> icon.</summary>
     LetterA = 1017,
+    /// <summary>Lucide's <c>letter-b</c> icon.</summary>
     LetterB = 1018,
+    /// <summary>Lucide's <c>letter-c</c> icon.</summary>
     LetterC = 1019,
+    /// <summary>Lucide's <c>letter-d</c> icon.</summary>
     LetterD = 1020,
+    /// <summary>Lucide's <c>letter-e</c> icon.</summary>
     LetterE = 1021,
+    /// <summary>Lucide's <c>letter-f</c> icon.</summary>
     LetterF = 1022,
+    /// <summary>Lucide's <c>letter-g</c> icon.</summary>
     LetterG = 1023,
+    /// <summary>Lucide's <c>letter-h</c> icon.</summary>
     LetterH = 1024,
+    /// <summary>Lucide's <c>letter-i</c> icon.</summary>
     LetterI = 1025,
+    /// <summary>Lucide's <c>letter-j</c> icon.</summary>
     LetterJ = 1026,
+    /// <summary>Lucide's <c>letter-k</c> icon.</summary>
     LetterK = 1027,
+    /// <summary>Lucide's <c>letter-l</c> icon.</summary>
     LetterL = 1028,
+    /// <summary>Lucide's <c>letter-m</c> icon.</summary>
     LetterM = 1029,
+    /// <summary>Lucide's <c>letter-n</c> icon.</summary>
     LetterN = 1030,
+    /// <summary>Lucide's <c>letter-o</c> icon.</summary>
     LetterO = 1031,
+    /// <summary>Lucide's <c>letter-p</c> icon.</summary>
     LetterP = 1032,
+    /// <summary>Lucide's <c>letter-q</c> icon.</summary>
     LetterQ = 1033,
+    /// <summary>Lucide's <c>letter-r</c> icon.</summary>
     LetterR = 1034,
+    /// <summary>Lucide's <c>letter-s</c> icon.</summary>
     LetterS = 1035,
+    /// <summary>Lucide's <c>letter-spacing</c> icon.</summary>
     LetterSpacing = 1036,
+    /// <summary>Lucide's <c>letter-t</c> icon.</summary>
     LetterT = 1037,
+    /// <summary>Lucide's <c>letter-u</c> icon.</summary>
     LetterU = 1038,
+    /// <summary>Lucide's <c>letter-v</c> icon.</summary>
     LetterV = 1039,
+    /// <summary>Lucide's <c>letter-w</c> icon.</summary>
     LetterW = 1040,
+    /// <summary>Lucide's <c>letter-x</c> icon.</summary>
     LetterX = 1041,
+    /// <summary>Lucide's <c>letter-y</c> icon.</summary>
     LetterY = 1042,
+    /// <summary>Lucide's <c>letter-z</c> icon.</summary>
     LetterZ = 1043,
+    /// <summary>Lucide's <c>letters</c> icon.</summary>
     Letters = 1044,
+    /// <summary>Lucide's <c>library</c> icon.</summary>
     Library = 1045,
+    /// <summary>Lucide's <c>library-big</c> icon.</summary>
     LibraryBig = 1046,
+    /// <summary>Lucide's <c>life-buoy</c> icon.</summary>
     LifeBuoy = 1047,
+    /// <summary>Lucide's <c>ligature</c> icon.</summary>
     Ligature = 1048,
+    /// <summary>Lucide's <c>lightbulb</c> icon.</summary>
     Lightbulb = 1049,
+    /// <summary>Lucide's <c>lightbulb-off</c> icon.</summary>
     LightbulbOff = 1050,
+    /// <summary>Lucide's <c>lighthouse</c> icon.</summary>
     Lighthouse = 1051,
+    /// <summary>Lucide's <c>line-dot-bottom-vertical</c> icon.</summary>
     LineDotBottomVertical = 1052,
+    /// <summary>Lucide's <c>line-dot-left-horizontal</c> icon.</summary>
     LineDotLeftHorizontal = 1053,
+    /// <summary>Lucide's <c>line-dot-right-horizontal</c> icon.</summary>
     LineDotRightHorizontal = 1054,
+    /// <summary>Lucide's <c>line-dot-top-vertical</c> icon.</summary>
     LineDotTopVertical = 1055,
+    /// <summary>Lucide's <c>line-height</c> icon.</summary>
     LineHeight = 1056,
+    /// <summary>Lucide's <c>line-squiggle</c> icon.</summary>
     LineSquiggle = 1057,
+    /// <summary>Lucide's <c>line-style</c> icon.</summary>
     LineStyle = 1058,
+    /// <summary>Lucide's <c>link</c> icon.</summary>
     Link = 1059,
+    /// <summary>Lucide's <c>link-2</c> icon.</summary>
     Link2 = 1060,
+    /// <summary>Lucide's <c>link-2-off</c> icon.</summary>
     Link2Off = 1061,
+    /// <summary>Lucide's <c>list</c> icon.</summary>
     List = 1062,
+    /// <summary>Lucide's <c>list-check</c> icon.</summary>
     ListCheck = 1063,
+    /// <summary>Lucide's <c>list-checks</c> icon.</summary>
     ListChecks = 1064,
+    /// <summary>Lucide's <c>list-chevrons-down-up</c> icon.</summary>
     ListChevronsDownUp = 1065,
+    /// <summary>Lucide's <c>list-chevrons-up-down</c> icon.</summary>
     ListChevronsUpDown = 1066,
+    /// <summary>Lucide's <c>list-clock</c> icon.</summary>
     ListClock = 1067,
+    /// <summary>Lucide's <c>list-collapse</c> icon.</summary>
     ListCollapse = 1068,
+    /// <summary>Lucide's <c>list-end</c> icon.</summary>
     ListEnd = 1069,
+    /// <summary>Lucide's <c>list-filter</c> icon.</summary>
     ListFilter = 1070,
+    /// <summary>Lucide's <c>list-filter-plus</c> icon.</summary>
     ListFilterPlus = 1071,
+    /// <summary>Lucide's <c>list-indent-decrease</c> icon.</summary>
     ListIndentDecrease = 1072,
+    /// <summary>Lucide's <c>list-indent-increase</c> icon.</summary>
     ListIndentIncrease = 1073,
+    /// <summary>Lucide's <c>list-minus</c> icon.</summary>
     ListMinus = 1074,
+    /// <summary>Lucide's <c>list-music</c> icon.</summary>
     ListMusic = 1075,
+    /// <summary>Lucide's <c>list-ordered</c> icon.</summary>
     ListOrdered = 1076,
+    /// <summary>Lucide's <c>list-plus</c> icon.</summary>
     ListPlus = 1077,
+    /// <summary>Lucide's <c>list-restart</c> icon.</summary>
     ListRestart = 1078,
+    /// <summary>Lucide's <c>list-sort-ascending</c> icon.</summary>
     ListSortAscending = 1079,
+    /// <summary>Lucide's <c>list-sort-descending</c> icon.</summary>
     ListSortDescending = 1080,
+    /// <summary>Lucide's <c>list-start</c> icon.</summary>
     ListStart = 1081,
+    /// <summary>Lucide's <c>list-todo</c> icon.</summary>
     ListTodo = 1082,
+    /// <summary>Lucide's <c>list-tree</c> icon.</summary>
     ListTree = 1083,
+    /// <summary>Lucide's <c>list-video</c> icon.</summary>
     ListVideo = 1084,
+    /// <summary>Lucide's <c>list-x</c> icon.</summary>
     ListX = 1085,
+    /// <summary>Lucide's <c>loader</c> icon.</summary>
     Loader = 1086,
+    /// <summary>Lucide's <c>loader-circle</c> icon.</summary>
     LoaderCircle = 1087,
+    /// <summary>Lucide's <c>loader-pinwheel</c> icon.</summary>
     LoaderPinwheel = 1088,
+    /// <summary>Lucide's <c>locate</c> icon.</summary>
     Locate = 1089,
+    /// <summary>Lucide's <c>locate-fixed</c> icon.</summary>
     LocateFixed = 1090,
+    /// <summary>Lucide's <c>locate-off</c> icon.</summary>
     LocateOff = 1091,
+    /// <summary>Lucide's <c>lock</c> icon.</summary>
     Lock = 1092,
+    /// <summary>Lucide's <c>lock-keyhole</c> icon.</summary>
     LockKeyhole = 1093,
+    /// <summary>Lucide's <c>lock-keyhole-open</c> icon.</summary>
     LockKeyholeOpen = 1094,
+    /// <summary>Lucide's <c>lock-open</c> icon.</summary>
     LockOpen = 1095,
+    /// <summary>Lucide's <c>log-in</c> icon.</summary>
     LogIn = 1096,
+    /// <summary>Lucide's <c>log-out</c> icon.</summary>
     LogOut = 1097,
+    /// <summary>Lucide's <c>logs</c> icon.</summary>
     Logs = 1098,
+    /// <summary>Lucide's <c>lollipop</c> icon.</summary>
     Lollipop = 1099,
+    /// <summary>Lucide's <c>luggage</c> icon.</summary>
     Luggage = 1100,
+    /// <summary>Lucide's <c>magnet</c> icon.</summary>
     Magnet = 1101,
+    /// <summary>Lucide's <c>mail</c> icon.</summary>
     Mail = 1102,
+    /// <summary>Lucide's <c>mail-badge</c> icon.</summary>
     MailBadge = 1103,
+    /// <summary>Lucide's <c>mail-check</c> icon.</summary>
     MailCheck = 1104,
+    /// <summary>Lucide's <c>mail-clock</c> icon.</summary>
     MailClock = 1105,
+    /// <summary>Lucide's <c>mail-dot</c> icon.</summary>
     MailDot = 1106,
+    /// <summary>Lucide's <c>mail-exclamation-point</c> icon.</summary>
     MailExclamationPoint = 1107,
+    /// <summary>Lucide's <c>mail-minus</c> icon.</summary>
     MailMinus = 1108,
+    /// <summary>Lucide's <c>mail-open</c> icon.</summary>
     MailOpen = 1109,
+    /// <summary>Lucide's <c>mail-pen</c> icon.</summary>
     MailPen = 1110,
+    /// <summary>Lucide's <c>mail-plus</c> icon.</summary>
     MailPlus = 1111,
+    /// <summary>Lucide's <c>mail-question-mark</c> icon.</summary>
     MailQuestionMark = 1112,
+    /// <summary>Lucide's <c>mail-search</c> icon.</summary>
     MailSearch = 1113,
+    /// <summary>Lucide's <c>mail-x</c> icon.</summary>
     MailX = 1114,
+    /// <summary>Lucide's <c>mailbox</c> icon.</summary>
     Mailbox = 1115,
+    /// <summary>Lucide's <c>mails</c> icon.</summary>
     Mails = 1116,
+    /// <summary>Lucide's <c>mango</c> icon.</summary>
     Mango = 1117,
+    /// <summary>Lucide's <c>map</c> icon.</summary>
     Map = 1118,
+    /// <summary>Lucide's <c>map-minus</c> icon.</summary>
     MapMinus = 1119,
+    /// <summary>Lucide's <c>map-pin</c> icon.</summary>
     MapPin = 1120,
+    /// <summary>Lucide's <c>map-pin-check</c> icon.</summary>
     MapPinCheck = 1121,
+    /// <summary>Lucide's <c>map-pin-check-inside</c> icon.</summary>
     MapPinCheckInside = 1122,
+    /// <summary>Lucide's <c>map-pin-house</c> icon.</summary>
     MapPinHouse = 1123,
+    /// <summary>Lucide's <c>map-pin-minus</c> icon.</summary>
     MapPinMinus = 1124,
+    /// <summary>Lucide's <c>map-pin-minus-inside</c> icon.</summary>
     MapPinMinusInside = 1125,
+    /// <summary>Lucide's <c>map-pin-off</c> icon.</summary>
     MapPinOff = 1126,
+    /// <summary>Lucide's <c>map-pin-pen</c> icon.</summary>
     MapPinPen = 1127,
+    /// <summary>Lucide's <c>map-pin-plus</c> icon.</summary>
     MapPinPlus = 1128,
+    /// <summary>Lucide's <c>map-pin-plus-inside</c> icon.</summary>
     MapPinPlusInside = 1129,
+    /// <summary>Lucide's <c>map-pin-search</c> icon.</summary>
     MapPinSearch = 1130,
+    /// <summary>Lucide's <c>map-pin-x</c> icon.</summary>
     MapPinX = 1131,
+    /// <summary>Lucide's <c>map-pin-x-inside</c> icon.</summary>
     MapPinXInside = 1132,
+    /// <summary>Lucide's <c>map-pinned</c> icon.</summary>
     MapPinned = 1133,
+    /// <summary>Lucide's <c>map-plus</c> icon.</summary>
     MapPlus = 1134,
+    /// <summary>Lucide's <c>margin</c> icon.</summary>
     Margin = 1135,
+    /// <summary>Lucide's <c>margin-bottom</c> icon.</summary>
     MarginBottom = 1136,
+    /// <summary>Lucide's <c>margin-horizontal</c> icon.</summary>
     MarginHorizontal = 1137,
+    /// <summary>Lucide's <c>margin-left</c> icon.</summary>
     MarginLeft = 1138,
+    /// <summary>Lucide's <c>margin-right</c> icon.</summary>
     MarginRight = 1139,
+    /// <summary>Lucide's <c>margin-top</c> icon.</summary>
     MarginTop = 1140,
+    /// <summary>Lucide's <c>margin-vertical</c> icon.</summary>
     MarginVertical = 1141,
+    /// <summary>Lucide's <c>mars</c> icon.</summary>
     Mars = 1142,
+    /// <summary>Lucide's <c>mars-stroke</c> icon.</summary>
     MarsStroke = 1143,
+    /// <summary>Lucide's <c>martini</c> icon.</summary>
     Martini = 1144,
+    /// <summary>Lucide's <c>maximize</c> icon.</summary>
     Maximize = 1145,
+    /// <summary>Lucide's <c>maximize-2</c> icon.</summary>
     Maximize2 = 1146,
+    /// <summary>Lucide's <c>medal</c> icon.</summary>
     Medal = 1147,
+    /// <summary>Lucide's <c>megaphone</c> icon.</summary>
     Megaphone = 1148,
+    /// <summary>Lucide's <c>megaphone-off</c> icon.</summary>
     MegaphoneOff = 1149,
+    /// <summary>Lucide's <c>memory-stick</c> icon.</summary>
     MemoryStick = 1150,
+    /// <summary>Lucide's <c>menu</c> icon.</summary>
     Menu = 1151,
+    /// <summary>Lucide's <c>merge</c> icon.</summary>
     Merge = 1152,
+    /// <summary>Lucide's <c>message-circle</c> icon.</summary>
     MessageCircle = 1153,
+    /// <summary>Lucide's <c>message-circle-check</c> icon.</summary>
     MessageCircleCheck = 1154,
+    /// <summary>Lucide's <c>message-circle-code</c> icon.</summary>
     MessageCircleCode = 1155,
+    /// <summary>Lucide's <c>message-circle-dashed</c> icon.</summary>
     MessageCircleDashed = 1156,
+    /// <summary>Lucide's <c>message-circle-dashed-check</c> icon.</summary>
     MessageCircleDashedCheck = 1157,
+    /// <summary>Lucide's <c>message-circle-exclamation-point</c> icon.</summary>
     MessageCircleExclamationPoint = 1158,
+    /// <summary>Lucide's <c>message-circle-heart</c> icon.</summary>
     MessageCircleHeart = 1159,
+    /// <summary>Lucide's <c>message-circle-more</c> icon.</summary>
     MessageCircleMore = 1160,
+    /// <summary>Lucide's <c>message-circle-off</c> icon.</summary>
     MessageCircleOff = 1161,
+    /// <summary>Lucide's <c>message-circle-plus</c> icon.</summary>
     MessageCirclePlus = 1162,
+    /// <summary>Lucide's <c>message-circle-question-mark</c> icon.</summary>
     MessageCircleQuestionMark = 1163,
+    /// <summary>Lucide's <c>message-circle-reply</c> icon.</summary>
     MessageCircleReply = 1164,
+    /// <summary>Lucide's <c>message-circle-text</c> icon.</summary>
     MessageCircleText = 1165,
+    /// <summary>Lucide's <c>message-circle-x</c> icon.</summary>
     MessageCircleX = 1166,
+    /// <summary>Lucide's <c>message-square</c> icon.</summary>
     MessageSquare = 1167,
+    /// <summary>Lucide's <c>message-square-check</c> icon.</summary>
     MessageSquareCheck = 1168,
+    /// <summary>Lucide's <c>message-square-code</c> icon.</summary>
     MessageSquareCode = 1169,
+    /// <summary>Lucide's <c>message-square-dashed</c> icon.</summary>
     MessageSquareDashed = 1170,
+    /// <summary>Lucide's <c>message-square-diff</c> icon.</summary>
     MessageSquareDiff = 1171,
+    /// <summary>Lucide's <c>message-square-dot</c> icon.</summary>
     MessageSquareDot = 1172,
+    /// <summary>Lucide's <c>message-square-exclamation-point</c> icon.</summary>
     MessageSquareExclamationPoint = 1173,
+    /// <summary>Lucide's <c>message-square-heart</c> icon.</summary>
     MessageSquareHeart = 1174,
+    /// <summary>Lucide's <c>message-square-lock</c> icon.</summary>
     MessageSquareLock = 1175,
+    /// <summary>Lucide's <c>message-square-more</c> icon.</summary>
     MessageSquareMore = 1176,
+    /// <summary>Lucide's <c>message-square-off</c> icon.</summary>
     MessageSquareOff = 1177,
+    /// <summary>Lucide's <c>message-square-plus</c> icon.</summary>
     MessageSquarePlus = 1178,
+    /// <summary>Lucide's <c>message-square-quote</c> icon.</summary>
     MessageSquareQuote = 1179,
+    /// <summary>Lucide's <c>message-square-reply</c> icon.</summary>
     MessageSquareReply = 1180,
+    /// <summary>Lucide's <c>message-square-share</c> icon.</summary>
     MessageSquareShare = 1181,
+    /// <summary>Lucide's <c>message-square-text</c> icon.</summary>
     MessageSquareText = 1182,
+    /// <summary>Lucide's <c>message-square-x</c> icon.</summary>
     MessageSquareX = 1183,
+    /// <summary>Lucide's <c>messages-circle</c> icon.</summary>
     MessagesCircle = 1184,
+    /// <summary>Lucide's <c>messages-square</c> icon.</summary>
     MessagesSquare = 1185,
+    /// <summary>Lucide's <c>metronome</c> icon.</summary>
     Metronome = 1186,
+    /// <summary>Lucide's <c>mic</c> icon.</summary>
     Mic = 1187,
+    /// <summary>Lucide's <c>mic-audio-lines</c> icon.</summary>
     MicAudioLines = 1188,
+    /// <summary>Lucide's <c>mic-off</c> icon.</summary>
     MicOff = 1189,
+    /// <summary>Lucide's <c>mic-signal</c> icon.</summary>
     MicSignal = 1190,
+    /// <summary>Lucide's <c>mic-vocal</c> icon.</summary>
     MicVocal = 1191,
+    /// <summary>Lucide's <c>microchip</c> icon.</summary>
     Microchip = 1192,
+    /// <summary>Lucide's <c>microscope</c> icon.</summary>
     Microscope = 1193,
+    /// <summary>Lucide's <c>microwave</c> icon.</summary>
     Microwave = 1194,
+    /// <summary>Lucide's <c>midi-port</c> icon.</summary>
     MidiPort = 1195,
+    /// <summary>Lucide's <c>milestone</c> icon.</summary>
     Milestone = 1196,
+    /// <summary>Lucide's <c>milk</c> icon.</summary>
     Milk = 1197,
+    /// <summary>Lucide's <c>milk-off</c> icon.</summary>
     MilkOff = 1198,
+    /// <summary>Lucide's <c>minimize</c> icon.</summary>
     Minimize = 1199,
+    /// <summary>Lucide's <c>minimize-2</c> icon.</summary>
     Minimize2 = 1200,
+    /// <summary>Lucide's <c>minus</c> icon.</summary>
     Minus = 1201,
+    /// <summary>Lucide's <c>mirror-rectangular</c> icon.</summary>
     MirrorRectangular = 1202,
+    /// <summary>Lucide's <c>mirror-round</c> icon.</summary>
     MirrorRound = 1203,
+    /// <summary>Lucide's <c>monitor</c> icon.</summary>
     Monitor = 1204,
+    /// <summary>Lucide's <c>monitor-activity</c> icon.</summary>
     MonitorActivity = 1205,
+    /// <summary>Lucide's <c>monitor-check</c> icon.</summary>
     MonitorCheck = 1206,
+    /// <summary>Lucide's <c>monitor-cloud</c> icon.</summary>
     MonitorCloud = 1207,
+    /// <summary>Lucide's <c>monitor-cog</c> icon.</summary>
     MonitorCog = 1208,
+    /// <summary>Lucide's <c>monitor-dot</c> icon.</summary>
     MonitorDot = 1209,
+    /// <summary>Lucide's <c>monitor-down</c> icon.</summary>
     MonitorDown = 1210,
+    /// <summary>Lucide's <c>monitor-off</c> icon.</summary>
     MonitorOff = 1211,
+    /// <summary>Lucide's <c>monitor-pause</c> icon.</summary>
     MonitorPause = 1212,
+    /// <summary>Lucide's <c>monitor-pc</c> icon.</summary>
     MonitorPc = 1213,
+    /// <summary>Lucide's <c>monitor-play</c> icon.</summary>
     MonitorPlay = 1214,
+    /// <summary>Lucide's <c>monitor-smartphone</c> icon.</summary>
     MonitorSmartphone = 1215,
+    /// <summary>Lucide's <c>monitor-speaker</c> icon.</summary>
     MonitorSpeaker = 1216,
+    /// <summary>Lucide's <c>monitor-stop</c> icon.</summary>
     MonitorStop = 1217,
+    /// <summary>Lucide's <c>monitor-up</c> icon.</summary>
     MonitorUp = 1218,
+    /// <summary>Lucide's <c>monitor-x</c> icon.</summary>
     MonitorX = 1219,
+    /// <summary>Lucide's <c>moon</c> icon.</summary>
     Moon = 1220,
+    /// <summary>Lucide's <c>moon-star</c> icon.</summary>
     MoonStar = 1221,
+    /// <summary>Lucide's <c>mop</c> icon.</summary>
     Mop = 1222,
+    /// <summary>Lucide's <c>mop-sparkles</c> icon.</summary>
     MopSparkles = 1223,
+    /// <summary>Lucide's <c>moped</c> icon.</summary>
     Moped = 1224,
+    /// <summary>Lucide's <c>mosque</c> icon.</summary>
     Mosque = 1225,
+    /// <summary>Lucide's <c>motorbike</c> icon.</summary>
     Motorbike = 1226,
+    /// <summary>Lucide's <c>mountain</c> icon.</summary>
     Mountain = 1227,
+    /// <summary>Lucide's <c>mountain-snow</c> icon.</summary>
     MountainSnow = 1228,
+    /// <summary>Lucide's <c>mouse</c> icon.</summary>
     Mouse = 1229,
+    /// <summary>Lucide's <c>mouse-left</c> icon.</summary>
     MouseLeft = 1230,
+    /// <summary>Lucide's <c>mouse-off</c> icon.</summary>
     MouseOff = 1231,
+    /// <summary>Lucide's <c>mouse-pointer</c> icon.</summary>
     MousePointer = 1232,
+    /// <summary>Lucide's <c>mouse-pointer-2</c> icon.</summary>
     MousePointer2 = 1233,
+    /// <summary>Lucide's <c>mouse-pointer-2-off</c> icon.</summary>
     MousePointer2Off = 1234,
+    /// <summary>Lucide's <c>mouse-pointer-ban</c> icon.</summary>
     MousePointerBan = 1235,
+    /// <summary>Lucide's <c>mouse-pointer-click</c> icon.</summary>
     MousePointerClick = 1236,
+    /// <summary>Lucide's <c>mouse-right</c> icon.</summary>
     MouseRight = 1237,
+    /// <summary>Lucide's <c>mouth</c> icon.</summary>
     Mouth = 1238,
+    /// <summary>Lucide's <c>mouth-off</c> icon.</summary>
     MouthOff = 1239,
+    /// <summary>Lucide's <c>move</c> icon.</summary>
     Move = 1240,
+    /// <summary>Lucide's <c>move-3d</c> icon.</summary>
     Move3d = 1241,
+    /// <summary>Lucide's <c>move-diagonal</c> icon.</summary>
     MoveDiagonal = 1242,
+    /// <summary>Lucide's <c>move-diagonal-2</c> icon.</summary>
     MoveDiagonal2 = 1243,
+    /// <summary>Lucide's <c>move-down</c> icon.</summary>
     MoveDown = 1244,
+    /// <summary>Lucide's <c>move-down-left</c> icon.</summary>
     MoveDownLeft = 1245,
+    /// <summary>Lucide's <c>move-down-right</c> icon.</summary>
     MoveDownRight = 1246,
+    /// <summary>Lucide's <c>move-horizontal</c> icon.</summary>
     MoveHorizontal = 1247,
+    /// <summary>Lucide's <c>move-left</c> icon.</summary>
     MoveLeft = 1248,
+    /// <summary>Lucide's <c>move-right</c> icon.</summary>
     MoveRight = 1249,
+    /// <summary>Lucide's <c>move-up</c> icon.</summary>
     MoveUp = 1250,
+    /// <summary>Lucide's <c>move-up-left</c> icon.</summary>
     MoveUpLeft = 1251,
+    /// <summary>Lucide's <c>move-up-right</c> icon.</summary>
     MoveUpRight = 1252,
+    /// <summary>Lucide's <c>move-vertical</c> icon.</summary>
     MoveVertical = 1253,
+    /// <summary>Lucide's <c>navigation</c> icon.</summary>
     Navigation = 1254,
+    /// <summary>Lucide's <c>navigation-2</c> icon.</summary>
     Navigation2 = 1255,
+    /// <summary>Lucide's <c>navigation-2-off</c> icon.</summary>
     Navigation2Off = 1256,
+    /// <summary>Lucide's <c>navigation-off</c> icon.</summary>
     NavigationOff = 1257,
+    /// <summary>Lucide's <c>nepali-rupee</c> icon.</summary>
     NepaliRupee = 1258,
+    /// <summary>Lucide's <c>network</c> icon.</summary>
     Network = 1259,
+    /// <summary>Lucide's <c>newspaper</c> icon.</summary>
     Newspaper = 1260,
+    /// <summary>Lucide's <c>nfc</c> icon.</summary>
     Nfc = 1261,
+    /// <summary>Lucide's <c>non-binary</c> icon.</summary>
     NonBinary = 1262,
+    /// <summary>Lucide's <c>notebook</c> icon.</summary>
     Notebook = 1263,
+    /// <summary>Lucide's <c>notebook-dot</c> icon.</summary>
     NotebookDot = 1264,
+    /// <summary>Lucide's <c>notebook-pen</c> icon.</summary>
     NotebookPen = 1265,
+    /// <summary>Lucide's <c>notebook-tabs</c> icon.</summary>
     NotebookTabs = 1266,
+    /// <summary>Lucide's <c>notebook-text</c> icon.</summary>
     NotebookText = 1267,
+    /// <summary>Lucide's <c>notepad-text</c> icon.</summary>
     NotepadText = 1268,
+    /// <summary>Lucide's <c>notepad-text-dashed</c> icon.</summary>
     NotepadTextDashed = 1269,
+    /// <summary>Lucide's <c>numbers</c> icon.</summary>
     Numbers = 1270,
+    /// <summary>Lucide's <c>nut</c> icon.</summary>
     Nut = 1271,
+    /// <summary>Lucide's <c>nut-off</c> icon.</summary>
     NutOff = 1272,
+    /// <summary>Lucide's <c>octagon</c> icon.</summary>
     Octagon = 1273,
+    /// <summary>Lucide's <c>octagon-exclamation-point</c> icon.</summary>
     OctagonExclamationPoint = 1274,
+    /// <summary>Lucide's <c>octagon-minus</c> icon.</summary>
     OctagonMinus = 1275,
+    /// <summary>Lucide's <c>octagon-pause</c> icon.</summary>
     OctagonPause = 1276,
+    /// <summary>Lucide's <c>octagon-x</c> icon.</summary>
     OctagonX = 1277,
+    /// <summary>Lucide's <c>omega</c> icon.</summary>
     Omega = 1278,
+    /// <summary>Lucide's <c>opacity</c> icon.</summary>
     Opacity = 1279,
+    /// <summary>Lucide's <c>option</c> icon.</summary>
     Option = 1280,
+    /// <summary>Lucide's <c>orbit</c> icon.</summary>
     Orbit = 1281,
+    /// <summary>Lucide's <c>origami</c> icon.</summary>
     Origami = 1282,
+    /// <summary>Lucide's <c>package</c> icon.</summary>
     Package = 1283,
+    /// <summary>Lucide's <c>package-2</c> icon.</summary>
     Package2 = 1284,
+    /// <summary>Lucide's <c>package-check</c> icon.</summary>
     PackageCheck = 1285,
+    /// <summary>Lucide's <c>package-minus</c> icon.</summary>
     PackageMinus = 1286,
+    /// <summary>Lucide's <c>package-open</c> icon.</summary>
     PackageOpen = 1287,
+    /// <summary>Lucide's <c>package-pen</c> icon.</summary>
     PackagePen = 1288,
+    /// <summary>Lucide's <c>package-plus</c> icon.</summary>
     PackagePlus = 1289,
+    /// <summary>Lucide's <c>package-question-mark</c> icon.</summary>
     PackageQuestionMark = 1290,
+    /// <summary>Lucide's <c>package-search</c> icon.</summary>
     PackageSearch = 1291,
+    /// <summary>Lucide's <c>package-x</c> icon.</summary>
     PackageX = 1292,
+    /// <summary>Lucide's <c>paint-bucket</c> icon.</summary>
     PaintBucket = 1293,
+    /// <summary>Lucide's <c>paint-roller</c> icon.</summary>
     PaintRoller = 1294,
+    /// <summary>Lucide's <c>paintbrush</c> icon.</summary>
     Paintbrush = 1295,
+    /// <summary>Lucide's <c>paintbrush-vertical</c> icon.</summary>
     PaintbrushVertical = 1296,
+    /// <summary>Lucide's <c>palette</c> icon.</summary>
     Palette = 1297,
+    /// <summary>Lucide's <c>panda</c> icon.</summary>
     Panda = 1298,
+    /// <summary>Lucide's <c>panel-bottom</c> icon.</summary>
     PanelBottom = 1299,
+    /// <summary>Lucide's <c>panel-bottom-close</c> icon.</summary>
     PanelBottomClose = 1300,
+    /// <summary>Lucide's <c>panel-bottom-dashed</c> icon.</summary>
     PanelBottomDashed = 1301,
+    /// <summary>Lucide's <c>panel-bottom-open</c> icon.</summary>
     PanelBottomOpen = 1302,
+    /// <summary>Lucide's <c>panel-left</c> icon.</summary>
     PanelLeft = 1303,
+    /// <summary>Lucide's <c>panel-left-close</c> icon.</summary>
     PanelLeftClose = 1304,
+    /// <summary>Lucide's <c>panel-left-dashed</c> icon.</summary>
     PanelLeftDashed = 1305,
+    /// <summary>Lucide's <c>panel-left-open</c> icon.</summary>
     PanelLeftOpen = 1306,
+    /// <summary>Lucide's <c>panel-left-right-dashed</c> icon.</summary>
     PanelLeftRightDashed = 1307,
+    /// <summary>Lucide's <c>panel-right</c> icon.</summary>
     PanelRight = 1308,
+    /// <summary>Lucide's <c>panel-right-close</c> icon.</summary>
     PanelRightClose = 1309,
+    /// <summary>Lucide's <c>panel-right-dashed</c> icon.</summary>
     PanelRightDashed = 1310,
+    /// <summary>Lucide's <c>panel-right-open</c> icon.</summary>
     PanelRightOpen = 1311,
+    /// <summary>Lucide's <c>panel-top</c> icon.</summary>
     PanelTop = 1312,
+    /// <summary>Lucide's <c>panel-top-bottom-dashed</c> icon.</summary>
     PanelTopBottomDashed = 1313,
+    /// <summary>Lucide's <c>panel-top-close</c> icon.</summary>
     PanelTopClose = 1314,
+    /// <summary>Lucide's <c>panel-top-dashed</c> icon.</summary>
     PanelTopDashed = 1315,
+    /// <summary>Lucide's <c>panel-top-open</c> icon.</summary>
     PanelTopOpen = 1316,
+    /// <summary>Lucide's <c>panels-left-bottom</c> icon.</summary>
     PanelsLeftBottom = 1317,
+    /// <summary>Lucide's <c>panels-right-bottom</c> icon.</summary>
     PanelsRightBottom = 1318,
+    /// <summary>Lucide's <c>panels-top-left</c> icon.</summary>
     PanelsTopLeft = 1319,
+    /// <summary>Lucide's <c>paper-bag</c> icon.</summary>
     PaperBag = 1320,
+    /// <summary>Lucide's <c>paperclip</c> icon.</summary>
     Paperclip = 1321,
+    /// <summary>Lucide's <c>parasol</c> icon.</summary>
     Parasol = 1322,
+    /// <summary>Lucide's <c>parentheses</c> icon.</summary>
     Parentheses = 1323,
+    /// <summary>Lucide's <c>park</c> icon.</summary>
     Park = 1324,
+    /// <summary>Lucide's <c>parking-meter</c> icon.</summary>
     ParkingMeter = 1325,
+    /// <summary>Lucide's <c>party-popper</c> icon.</summary>
     PartyPopper = 1326,
+    /// <summary>Lucide's <c>pause</c> icon.</summary>
     Pause = 1327,
+    /// <summary>Lucide's <c>paw-print</c> icon.</summary>
     PawPrint = 1328,
+    /// <summary>Lucide's <c>pc-case</c> icon.</summary>
     PcCase = 1329,
+    /// <summary>Lucide's <c>pen</c> icon.</summary>
     Pen = 1330,
+    /// <summary>Lucide's <c>pen-line</c> icon.</summary>
     PenLine = 1331,
+    /// <summary>Lucide's <c>pen-off</c> icon.</summary>
     PenOff = 1332,
+    /// <summary>Lucide's <c>pen-tool</c> icon.</summary>
     PenTool = 1333,
+    /// <summary>Lucide's <c>pencil</c> icon.</summary>
     Pencil = 1334,
+    /// <summary>Lucide's <c>pencil-line</c> icon.</summary>
     PencilLine = 1335,
+    /// <summary>Lucide's <c>pencil-off</c> icon.</summary>
     PencilOff = 1336,
+    /// <summary>Lucide's <c>pencil-ruler</c> icon.</summary>
     PencilRuler = 1337,
+    /// <summary>Lucide's <c>pencil-sparkles</c> icon.</summary>
     PencilSparkles = 1338,
+    /// <summary>Lucide's <c>pentagon</c> icon.</summary>
     Pentagon = 1339,
+    /// <summary>Lucide's <c>percent</c> icon.</summary>
     Percent = 1340,
+    /// <summary>Lucide's <c>perfume-bottle</c> icon.</summary>
     PerfumeBottle = 1341,
+    /// <summary>Lucide's <c>person-standing</c> icon.</summary>
     PersonStanding = 1342,
+    /// <summary>Lucide's <c>phi</c> icon.</summary>
     Phi = 1343,
+    /// <summary>Lucide's <c>philippine-peso</c> icon.</summary>
     PhilippinePeso = 1344,
+    /// <summary>Lucide's <c>phone</c> icon.</summary>
     Phone = 1345,
+    /// <summary>Lucide's <c>phone-call</c> icon.</summary>
     PhoneCall = 1346,
+    /// <summary>Lucide's <c>phone-forwarded</c> icon.</summary>
     PhoneForwarded = 1347,
+    /// <summary>Lucide's <c>phone-incoming</c> icon.</summary>
     PhoneIncoming = 1348,
+    /// <summary>Lucide's <c>phone-log</c> icon.</summary>
     PhoneLog = 1349,
+    /// <summary>Lucide's <c>phone-missed</c> icon.</summary>
     PhoneMissed = 1350,
+    /// <summary>Lucide's <c>phone-off</c> icon.</summary>
     PhoneOff = 1351,
+    /// <summary>Lucide's <c>phone-outgoing</c> icon.</summary>
     PhoneOutgoing = 1352,
+    /// <summary>Lucide's <c>pi</c> icon.</summary>
     Pi = 1353,
+    /// <summary>Lucide's <c>piano</c> icon.</summary>
     Piano = 1354,
+    /// <summary>Lucide's <c>pickaxe</c> icon.</summary>
     Pickaxe = 1355,
+    /// <summary>Lucide's <c>picture-in-picture</c> icon.</summary>
     PictureInPicture = 1356,
+    /// <summary>Lucide's <c>picture-in-picture-2</c> icon.</summary>
     PictureInPicture2 = 1357,
+    /// <summary>Lucide's <c>piggy-bank</c> icon.</summary>
     PiggyBank = 1358,
+    /// <summary>Lucide's <c>pilcrow</c> icon.</summary>
     Pilcrow = 1359,
+    /// <summary>Lucide's <c>pilcrow-left</c> icon.</summary>
     PilcrowLeft = 1360,
+    /// <summary>Lucide's <c>pilcrow-right</c> icon.</summary>
     PilcrowRight = 1361,
+    /// <summary>Lucide's <c>pill</c> icon.</summary>
     Pill = 1362,
+    /// <summary>Lucide's <c>pill-bottle</c> icon.</summary>
     PillBottle = 1363,
+    /// <summary>Lucide's <c>pin</c> icon.</summary>
     Pin = 1364,
+    /// <summary>Lucide's <c>pin-off</c> icon.</summary>
     PinOff = 1365,
+    /// <summary>Lucide's <c>pipette</c> icon.</summary>
     Pipette = 1366,
+    /// <summary>Lucide's <c>pizza</c> icon.</summary>
     Pizza = 1367,
+    /// <summary>Lucide's <c>plane</c> icon.</summary>
     Plane = 1368,
+    /// <summary>Lucide's <c>plane-landing</c> icon.</summary>
     PlaneLanding = 1369,
+    /// <summary>Lucide's <c>plane-takeoff</c> icon.</summary>
     PlaneTakeoff = 1370,
+    /// <summary>Lucide's <c>plant-pot</c> icon.</summary>
     PlantPot = 1371,
+    /// <summary>Lucide's <c>play</c> icon.</summary>
     Play = 1372,
+    /// <summary>Lucide's <c>play-off</c> icon.</summary>
     PlayOff = 1373,
+    /// <summary>Lucide's <c>playing-card</c> icon.</summary>
     PlayingCard = 1374,
+    /// <summary>Lucide's <c>playing-cards</c> icon.</summary>
     PlayingCards = 1375,
+    /// <summary>Lucide's <c>playing-cards-fan</c> icon.</summary>
     PlayingCardsFan = 1376,
+    /// <summary>Lucide's <c>plug</c> icon.</summary>
     Plug = 1377,
+    /// <summary>Lucide's <c>plug-2</c> icon.</summary>
     Plug2 = 1378,
+    /// <summary>Lucide's <c>plug-zap</c> icon.</summary>
     PlugZap = 1379,
+    /// <summary>Lucide's <c>plus</c> icon.</summary>
     Plus = 1380,
+    /// <summary>Lucide's <c>pocket-knife</c> icon.</summary>
     PocketKnife = 1381,
+    /// <summary>Lucide's <c>podium</c> icon.</summary>
     Podium = 1382,
+    /// <summary>Lucide's <c>pointer</c> icon.</summary>
     Pointer = 1383,
+    /// <summary>Lucide's <c>pointer-off</c> icon.</summary>
     PointerOff = 1384,
+    /// <summary>Lucide's <c>popcorn</c> icon.</summary>
     Popcorn = 1385,
+    /// <summary>Lucide's <c>popsicle</c> icon.</summary>
     Popsicle = 1386,
+    /// <summary>Lucide's <c>pound-sterling</c> icon.</summary>
     PoundSterling = 1387,
+    /// <summary>Lucide's <c>power</c> icon.</summary>
     Power = 1388,
+    /// <summary>Lucide's <c>power-off</c> icon.</summary>
     PowerOff = 1389,
+    /// <summary>Lucide's <c>presentation</c> icon.</summary>
     Presentation = 1390,
+    /// <summary>Lucide's <c>printer</c> icon.</summary>
     Printer = 1391,
+    /// <summary>Lucide's <c>printer-3d</c> icon.</summary>
     Printer3d = 1392,
+    /// <summary>Lucide's <c>printer-check</c> icon.</summary>
     PrinterCheck = 1393,
+    /// <summary>Lucide's <c>printer-x</c> icon.</summary>
     PrinterX = 1394,
+    /// <summary>Lucide's <c>projector</c> icon.</summary>
     Projector = 1395,
+    /// <summary>Lucide's <c>proportions</c> icon.</summary>
     Proportions = 1396,
+    /// <summary>Lucide's <c>puzzle</c> icon.</summary>
     Puzzle = 1397,
+    /// <summary>Lucide's <c>pyramid</c> icon.</summary>
     Pyramid = 1398,
+    /// <summary>Lucide's <c>qr-code</c> icon.</summary>
     QrCode = 1399,
+    /// <summary>Lucide's <c>quote</c> icon.</summary>
     Quote = 1400,
+    /// <summary>Lucide's <c>rabbit</c> icon.</summary>
     Rabbit = 1401,
+    /// <summary>Lucide's <c>radar</c> icon.</summary>
     Radar = 1402,
+    /// <summary>Lucide's <c>radiation</c> icon.</summary>
     Radiation = 1403,
+    /// <summary>Lucide's <c>radical</c> icon.</summary>
     Radical = 1404,
+    /// <summary>Lucide's <c>radio</c> icon.</summary>
     Radio = 1405,
+    /// <summary>Lucide's <c>radio-off</c> icon.</summary>
     RadioOff = 1406,
+    /// <summary>Lucide's <c>radio-receiver</c> icon.</summary>
     RadioReceiver = 1407,
+    /// <summary>Lucide's <c>radio-tower</c> icon.</summary>
     RadioTower = 1408,
+    /// <summary>Lucide's <c>radius</c> icon.</summary>
     Radius = 1409,
+    /// <summary>Lucide's <c>rainbow</c> icon.</summary>
     Rainbow = 1410,
+    /// <summary>Lucide's <c>rat</c> icon.</summary>
     Rat = 1411,
+    /// <summary>Lucide's <c>ratio</c> icon.</summary>
     Ratio = 1412,
+    /// <summary>Lucide's <c>receipt</c> icon.</summary>
     Receipt = 1413,
+    /// <summary>Lucide's <c>receipt-cent</c> icon.</summary>
     ReceiptCent = 1414,
+    /// <summary>Lucide's <c>receipt-euro</c> icon.</summary>
     ReceiptEuro = 1415,
+    /// <summary>Lucide's <c>receipt-indian-rupee</c> icon.</summary>
     ReceiptIndianRupee = 1416,
+    /// <summary>Lucide's <c>receipt-japanese-yen</c> icon.</summary>
     ReceiptJapaneseYen = 1417,
+    /// <summary>Lucide's <c>receipt-pound-sterling</c> icon.</summary>
     ReceiptPoundSterling = 1418,
+    /// <summary>Lucide's <c>receipt-russian-ruble</c> icon.</summary>
     ReceiptRussianRuble = 1419,
+    /// <summary>Lucide's <c>receipt-swiss-franc</c> icon.</summary>
     ReceiptSwissFranc = 1420,
+    /// <summary>Lucide's <c>receipt-text</c> icon.</summary>
     ReceiptText = 1421,
+    /// <summary>Lucide's <c>receipt-turkish-lira</c> icon.</summary>
     ReceiptTurkishLira = 1422,
+    /// <summary>Lucide's <c>rectangle-circle</c> icon.</summary>
     RectangleCircle = 1423,
+    /// <summary>Lucide's <c>rectangle-ellipsis</c> icon.</summary>
     RectangleEllipsis = 1424,
+    /// <summary>Lucide's <c>rectangle-goggles</c> icon.</summary>
     RectangleGoggles = 1425,
+    /// <summary>Lucide's <c>rectangle-horizontal</c> icon.</summary>
     RectangleHorizontal = 1426,
+    /// <summary>Lucide's <c>rectangle-vertical</c> icon.</summary>
     RectangleVertical = 1427,
+    /// <summary>Lucide's <c>recycle</c> icon.</summary>
     Recycle = 1428,
+    /// <summary>Lucide's <c>redo</c> icon.</summary>
     Redo = 1429,
+    /// <summary>Lucide's <c>redo-2</c> icon.</summary>
     Redo2 = 1430,
+    /// <summary>Lucide's <c>redo-dot</c> icon.</summary>
     RedoDot = 1431,
+    /// <summary>Lucide's <c>refresh-ccw</c> icon.</summary>
     RefreshCcw = 1432,
+    /// <summary>Lucide's <c>refresh-ccw-dot</c> icon.</summary>
     RefreshCcwDot = 1433,
+    /// <summary>Lucide's <c>refresh-cw</c> icon.</summary>
     RefreshCw = 1434,
+    /// <summary>Lucide's <c>refresh-cw-off</c> icon.</summary>
     RefreshCwOff = 1435,
+    /// <summary>Lucide's <c>refrigerator</c> icon.</summary>
     Refrigerator = 1436,
+    /// <summary>Lucide's <c>regex</c> icon.</summary>
     Regex = 1437,
+    /// <summary>Lucide's <c>remove-formatting</c> icon.</summary>
     RemoveFormatting = 1438,
+    /// <summary>Lucide's <c>repeat</c> icon.</summary>
     Repeat = 1439,
+    /// <summary>Lucide's <c>repeat-1</c> icon.</summary>
     Repeat1 = 1440,
+    /// <summary>Lucide's <c>repeat-2</c> icon.</summary>
     Repeat2 = 1441,
+    /// <summary>Lucide's <c>repeat-off</c> icon.</summary>
     RepeatOff = 1442,
+    /// <summary>Lucide's <c>replace</c> icon.</summary>
     Replace = 1443,
+    /// <summary>Lucide's <c>replace-all</c> icon.</summary>
     ReplaceAll = 1444,
+    /// <summary>Lucide's <c>reply</c> icon.</summary>
     Reply = 1445,
+    /// <summary>Lucide's <c>reply-all</c> icon.</summary>
     ReplyAll = 1446,
+    /// <summary>Lucide's <c>rewind</c> icon.</summary>
     Rewind = 1447,
+    /// <summary>Lucide's <c>ribbon</c> icon.</summary>
     Ribbon = 1448,
+    /// <summary>Lucide's <c>road</c> icon.</summary>
     Road = 1449,
+    /// <summary>Lucide's <c>robot-arm</c> icon.</summary>
     RobotArm = 1450,
+    /// <summary>Lucide's <c>robot-vacuum</c> icon.</summary>
     RobotVacuum = 1451,
+    /// <summary>Lucide's <c>rocket</c> icon.</summary>
     Rocket = 1452,
+    /// <summary>Lucide's <c>rocking-chair</c> icon.</summary>
     RockingChair = 1453,
+    /// <summary>Lucide's <c>roller-coaster</c> icon.</summary>
     RollerCoaster = 1454,
+    /// <summary>Lucide's <c>rose</c> icon.</summary>
     Rose = 1455,
+    /// <summary>Lucide's <c>rotate-3d</c> icon.</summary>
     Rotate3d = 1456,
+    /// <summary>Lucide's <c>rotate-ccw</c> icon.</summary>
     RotateCcw = 1457,
+    /// <summary>Lucide's <c>rotate-ccw-clock</c> icon.</summary>
     RotateCcwClock = 1458,
+    /// <summary>Lucide's <c>rotate-ccw-key</c> icon.</summary>
     RotateCcwKey = 1459,
+    /// <summary>Lucide's <c>rotate-ccw-square</c> icon.</summary>
     RotateCcwSquare = 1460,
+    /// <summary>Lucide's <c>rotate-cw</c> icon.</summary>
     RotateCw = 1461,
+    /// <summary>Lucide's <c>rotate-cw-clock</c> icon.</summary>
     RotateCwClock = 1462,
+    /// <summary>Lucide's <c>rotate-cw-fading-clock</c> icon.</summary>
     RotateCwFadingClock = 1463,
+    /// <summary>Lucide's <c>rotate-cw-square</c> icon.</summary>
     RotateCwSquare = 1464,
+    /// <summary>Lucide's <c>route</c> icon.</summary>
     Route = 1465,
+    /// <summary>Lucide's <c>route-off</c> icon.</summary>
     RouteOff = 1466,
+    /// <summary>Lucide's <c>router</c> icon.</summary>
     Router = 1467,
+    /// <summary>Lucide's <c>rows-2</c> icon.</summary>
     Rows2 = 1468,
+    /// <summary>Lucide's <c>rows-3</c> icon.</summary>
     Rows3 = 1469,
+    /// <summary>Lucide's <c>rows-4</c> icon.</summary>
     Rows4 = 1470,
+    /// <summary>Lucide's <c>rss</c> icon.</summary>
     Rss = 1471,
+    /// <summary>Lucide's <c>rugby-ball</c> icon.</summary>
     RugbyBall = 1472,
+    /// <summary>Lucide's <c>ruler</c> icon.</summary>
     Ruler = 1473,
+    /// <summary>Lucide's <c>ruler-dimension-line</c> icon.</summary>
     RulerDimensionLine = 1474,
+    /// <summary>Lucide's <c>russian-ruble</c> icon.</summary>
     RussianRuble = 1475,
+    /// <summary>Lucide's <c>sailboat</c> icon.</summary>
     Sailboat = 1476,
+    /// <summary>Lucide's <c>salad</c> icon.</summary>
     Salad = 1477,
+    /// <summary>Lucide's <c>sandwich</c> icon.</summary>
     Sandwich = 1478,
+    /// <summary>Lucide's <c>satellite</c> icon.</summary>
     Satellite = 1479,
+    /// <summary>Lucide's <c>satellite-dish</c> icon.</summary>
     SatelliteDish = 1480,
+    /// <summary>Lucide's <c>saudi-riyal</c> icon.</summary>
     SaudiRiyal = 1481,
+    /// <summary>Lucide's <c>save</c> icon.</summary>
     Save = 1482,
+    /// <summary>Lucide's <c>save-all</c> icon.</summary>
     SaveAll = 1483,
+    /// <summary>Lucide's <c>save-check</c> icon.</summary>
     SaveCheck = 1484,
+    /// <summary>Lucide's <c>save-off</c> icon.</summary>
     SaveOff = 1485,
+    /// <summary>Lucide's <c>save-pen</c> icon.</summary>
     SavePen = 1486,
+    /// <summary>Lucide's <c>save-plus</c> icon.</summary>
     SavePlus = 1487,
+    /// <summary>Lucide's <c>scale</c> icon.</summary>
     Scale = 1488,
+    /// <summary>Lucide's <c>scale-3d</c> icon.</summary>
     Scale3d = 1489,
+    /// <summary>Lucide's <c>scaling</c> icon.</summary>
     Scaling = 1490,
+    /// <summary>Lucide's <c>scan</c> icon.</summary>
     Scan = 1491,
+    /// <summary>Lucide's <c>scan-barcode</c> icon.</summary>
     ScanBarcode = 1492,
+    /// <summary>Lucide's <c>scan-box</c> icon.</summary>
     ScanBox = 1493,
+    /// <summary>Lucide's <c>scan-eye</c> icon.</summary>
     ScanEye = 1494,
+    /// <summary>Lucide's <c>scan-face</c> icon.</summary>
     ScanFace = 1495,
+    /// <summary>Lucide's <c>scan-heart</c> icon.</summary>
     ScanHeart = 1496,
+    /// <summary>Lucide's <c>scan-line</c> icon.</summary>
     ScanLine = 1497,
+    /// <summary>Lucide's <c>scan-qr-code</c> icon.</summary>
     ScanQrCode = 1498,
+    /// <summary>Lucide's <c>scan-search</c> icon.</summary>
     ScanSearch = 1499,
+    /// <summary>Lucide's <c>scan-square</c> icon.</summary>
     ScanSquare = 1500,
+    /// <summary>Lucide's <c>scan-text</c> icon.</summary>
     ScanText = 1501,
+    /// <summary>Lucide's <c>school</c> icon.</summary>
     School = 1502,
+    /// <summary>Lucide's <c>scissors</c> icon.</summary>
     Scissors = 1503,
+    /// <summary>Lucide's <c>scissors-line-dashed</c> icon.</summary>
     ScissorsLineDashed = 1504,
+    /// <summary>Lucide's <c>scooter</c> icon.</summary>
     Scooter = 1505,
+    /// <summary>Lucide's <c>scratch-blocks</c> icon.</summary>
     ScratchBlocks = 1506,
+    /// <summary>Lucide's <c>screen-share</c> icon.</summary>
     ScreenShare = 1507,
+    /// <summary>Lucide's <c>screen-share-off</c> icon.</summary>
     ScreenShareOff = 1508,
+    /// <summary>Lucide's <c>screw</c> icon.</summary>
     Screw = 1509,
+    /// <summary>Lucide's <c>scroll</c> icon.</summary>
     Scroll = 1510,
+    /// <summary>Lucide's <c>scroll-text</c> icon.</summary>
     ScrollText = 1511,
+    /// <summary>Lucide's <c>search</c> icon.</summary>
     Search = 1512,
+    /// <summary>Lucide's <c>search-check</c> icon.</summary>
     SearchCheck = 1513,
+    /// <summary>Lucide's <c>search-code</c> icon.</summary>
     SearchCode = 1514,
+    /// <summary>Lucide's <c>search-exclamation-point</c> icon.</summary>
     SearchExclamationPoint = 1515,
+    /// <summary>Lucide's <c>search-slash</c> icon.</summary>
     SearchSlash = 1516,
+    /// <summary>Lucide's <c>search-x</c> icon.</summary>
     SearchX = 1517,
+    /// <summary>Lucide's <c>section</c> icon.</summary>
     Section = 1518,
+    /// <summary>Lucide's <c>send</c> icon.</summary>
     Send = 1519,
+    /// <summary>Lucide's <c>send-horizontal</c> icon.</summary>
     SendHorizontal = 1520,
+    /// <summary>Lucide's <c>send-to-back</c> icon.</summary>
     SendToBack = 1521,
+    /// <summary>Lucide's <c>separator-horizontal</c> icon.</summary>
     SeparatorHorizontal = 1522,
+    /// <summary>Lucide's <c>separator-vertical</c> icon.</summary>
     SeparatorVertical = 1523,
+    /// <summary>Lucide's <c>server</c> icon.</summary>
     Server = 1524,
+    /// <summary>Lucide's <c>server-cog</c> icon.</summary>
     ServerCog = 1525,
+    /// <summary>Lucide's <c>server-crash</c> icon.</summary>
     ServerCrash = 1526,
+    /// <summary>Lucide's <c>server-nas</c> icon.</summary>
     ServerNas = 1527,
+    /// <summary>Lucide's <c>server-off</c> icon.</summary>
     ServerOff = 1528,
+    /// <summary>Lucide's <c>server-plus</c> icon.</summary>
     ServerPlus = 1529,
+    /// <summary>Lucide's <c>settings</c> icon.</summary>
     Settings = 1530,
+    /// <summary>Lucide's <c>settings-2</c> icon.</summary>
     Settings2 = 1531,
+    /// <summary>Lucide's <c>shapes</c> icon.</summary>
     Shapes = 1532,
+    /// <summary>Lucide's <c>share</c> icon.</summary>
     Share = 1533,
+    /// <summary>Lucide's <c>share-2</c> icon.</summary>
     Share2 = 1534,
+    /// <summary>Lucide's <c>sheet</c> icon.</summary>
     Sheet = 1535,
+    /// <summary>Lucide's <c>shell</c> icon.</summary>
     Shell = 1536,
+    /// <summary>Lucide's <c>shelving-unit</c> icon.</summary>
     ShelvingUnit = 1537,
+    /// <summary>Lucide's <c>shield</c> icon.</summary>
     Shield = 1538,
+    /// <summary>Lucide's <c>shield-ban</c> icon.</summary>
     ShieldBan = 1539,
+    /// <summary>Lucide's <c>shield-check</c> icon.</summary>
     ShieldCheck = 1540,
+    /// <summary>Lucide's <c>shield-cog</c> icon.</summary>
     ShieldCog = 1541,
+    /// <summary>Lucide's <c>shield-cog-corner</c> icon.</summary>
     ShieldCogCorner = 1542,
+    /// <summary>Lucide's <c>shield-ellipsis</c> icon.</summary>
     ShieldEllipsis = 1543,
+    /// <summary>Lucide's <c>shield-exclamation-point</c> icon.</summary>
     ShieldExclamationPoint = 1544,
+    /// <summary>Lucide's <c>shield-half</c> icon.</summary>
     ShieldHalf = 1545,
+    /// <summary>Lucide's <c>shield-house</c> icon.</summary>
     ShieldHouse = 1546,
+    /// <summary>Lucide's <c>shield-keyhole</c> icon.</summary>
     ShieldKeyhole = 1547,
+    /// <summary>Lucide's <c>shield-lock</c> icon.</summary>
     ShieldLock = 1548,
+    /// <summary>Lucide's <c>shield-minus</c> icon.</summary>
     ShieldMinus = 1549,
+    /// <summary>Lucide's <c>shield-off</c> icon.</summary>
     ShieldOff = 1550,
+    /// <summary>Lucide's <c>shield-plus</c> icon.</summary>
     ShieldPlus = 1551,
+    /// <summary>Lucide's <c>shield-question-mark</c> icon.</summary>
     ShieldQuestionMark = 1552,
+    /// <summary>Lucide's <c>shield-user</c> icon.</summary>
     ShieldUser = 1553,
+    /// <summary>Lucide's <c>shield-x</c> icon.</summary>
     ShieldX = 1554,
+    /// <summary>Lucide's <c>ship</c> icon.</summary>
     Ship = 1555,
+    /// <summary>Lucide's <c>ship-cargo</c> icon.</summary>
     ShipCargo = 1556,
+    /// <summary>Lucide's <c>ship-wheel</c> icon.</summary>
     ShipWheel = 1557,
+    /// <summary>Lucide's <c>shirt</c> icon.</summary>
     Shirt = 1558,
+    /// <summary>Lucide's <c>shopping-bag</c> icon.</summary>
     ShoppingBag = 1559,
+    /// <summary>Lucide's <c>shopping-basket</c> icon.</summary>
     ShoppingBasket = 1560,
+    /// <summary>Lucide's <c>shopping-cart</c> icon.</summary>
     ShoppingCart = 1561,
+    /// <summary>Lucide's <c>shopping-cart-minus</c> icon.</summary>
     ShoppingCartMinus = 1562,
+    /// <summary>Lucide's <c>shopping-cart-plus</c> icon.</summary>
     ShoppingCartPlus = 1563,
+    /// <summary>Lucide's <c>shovel</c> icon.</summary>
     Shovel = 1564,
+    /// <summary>Lucide's <c>shower-head</c> icon.</summary>
     ShowerHead = 1565,
+    /// <summary>Lucide's <c>shredder</c> icon.</summary>
     Shredder = 1566,
+    /// <summary>Lucide's <c>shrimp</c> icon.</summary>
     Shrimp = 1567,
+    /// <summary>Lucide's <c>shrimp-off</c> icon.</summary>
     ShrimpOff = 1568,
+    /// <summary>Lucide's <c>shrink</c> icon.</summary>
     Shrink = 1569,
+    /// <summary>Lucide's <c>shrub</c> icon.</summary>
     Shrub = 1570,
+    /// <summary>Lucide's <c>shuffle</c> icon.</summary>
     Shuffle = 1571,
+    /// <summary>Lucide's <c>sigma</c> icon.</summary>
     Sigma = 1572,
+    /// <summary>Lucide's <c>signal</c> icon.</summary>
     Signal = 1573,
+    /// <summary>Lucide's <c>signal-high</c> icon.</summary>
     SignalHigh = 1574,
+    /// <summary>Lucide's <c>signal-low</c> icon.</summary>
     SignalLow = 1575,
+    /// <summary>Lucide's <c>signal-medium</c> icon.</summary>
     SignalMedium = 1576,
+    /// <summary>Lucide's <c>signal-zero</c> icon.</summary>
     SignalZero = 1577,
+    /// <summary>Lucide's <c>signature</c> icon.</summary>
     Signature = 1578,
+    /// <summary>Lucide's <c>signpost</c> icon.</summary>
     Signpost = 1579,
+    /// <summary>Lucide's <c>signpost-big</c> icon.</summary>
     SignpostBig = 1580,
+    /// <summary>Lucide's <c>siren</c> icon.</summary>
     Siren = 1581,
+    /// <summary>Lucide's <c>siren-off</c> icon.</summary>
     SirenOff = 1582,
+    /// <summary>Lucide's <c>sixteenth-notes</c> icon.</summary>
     SixteenthNotes = 1583,
+    /// <summary>Lucide's <c>skip-back</c> icon.</summary>
     SkipBack = 1584,
+    /// <summary>Lucide's <c>skip-forward</c> icon.</summary>
     SkipForward = 1585,
+    /// <summary>Lucide's <c>skull</c> icon.</summary>
     Skull = 1586,
+    /// <summary>Lucide's <c>slash</c> icon.</summary>
     Slash = 1587,
+    /// <summary>Lucide's <c>slice</c> icon.</summary>
     Slice = 1588,
+    /// <summary>Lucide's <c>sliders-horizontal</c> icon.</summary>
     SlidersHorizontal = 1589,
+    /// <summary>Lucide's <c>sliders-vertical</c> icon.</summary>
     SlidersVertical = 1590,
+    /// <summary>Lucide's <c>smartphone</c> icon.</summary>
     Smartphone = 1591,
+    /// <summary>Lucide's <c>smartphone-charging</c> icon.</summary>
     SmartphoneCharging = 1592,
+    /// <summary>Lucide's <c>smartphone-nfc</c> icon.</summary>
     SmartphoneNfc = 1593,
+    /// <summary>Lucide's <c>smartphone-user-round</c> icon.</summary>
     SmartphoneUserRound = 1594,
+    /// <summary>Lucide's <c>snail</c> icon.</summary>
     Snail = 1595,
+    /// <summary>Lucide's <c>snowflake</c> icon.</summary>
     Snowflake = 1596,
+    /// <summary>Lucide's <c>soap-dispenser-droplet</c> icon.</summary>
     SoapDispenserDroplet = 1597,
+    /// <summary>Lucide's <c>sofa</c> icon.</summary>
     Sofa = 1598,
+    /// <summary>Lucide's <c>solar-panel</c> icon.</summary>
     SolarPanel = 1599,
+    /// <summary>Lucide's <c>soup</c> icon.</summary>
     Soup = 1600,
+    /// <summary>Lucide's <c>space</c> icon.</summary>
     Space = 1601,
+    /// <summary>Lucide's <c>spade</c> icon.</summary>
     Spade = 1602,
+    /// <summary>Lucide's <c>sparkle</c> icon.</summary>
     Sparkle = 1603,
+    /// <summary>Lucide's <c>sparkles</c> icon.</summary>
     Sparkles = 1604,
+    /// <summary>Lucide's <c>speaker</c> icon.</summary>
     Speaker = 1605,
+    /// <summary>Lucide's <c>speech</c> icon.</summary>
     Speech = 1606,
+    /// <summary>Lucide's <c>spell-check</c> icon.</summary>
     SpellCheck = 1607,
+    /// <summary>Lucide's <c>spell-check-2</c> icon.</summary>
     SpellCheck2 = 1608,
+    /// <summary>Lucide's <c>spline</c> icon.</summary>
     Spline = 1609,
+    /// <summary>Lucide's <c>spline-pointer</c> icon.</summary>
     SplinePointer = 1610,
+    /// <summary>Lucide's <c>split</c> icon.</summary>
     Split = 1611,
+    /// <summary>Lucide's <c>spool</c> icon.</summary>
     Spool = 1612,
+    /// <summary>Lucide's <c>sport-shoe</c> icon.</summary>
     SportShoe = 1613,
+    /// <summary>Lucide's <c>spotlight</c> icon.</summary>
     Spotlight = 1614,
+    /// <summary>Lucide's <c>spray-can</c> icon.</summary>
     SprayCan = 1615,
+    /// <summary>Lucide's <c>sprout</c> icon.</summary>
     Sprout = 1616,
+    /// <summary>Lucide's <c>square</c> icon.</summary>
     Square = 1617,
+    /// <summary>Lucide's <c>square-activity</c> icon.</summary>
     SquareActivity = 1618,
+    /// <summary>Lucide's <c>square-arrow-down</c> icon.</summary>
     SquareArrowDown = 1619,
+    /// <summary>Lucide's <c>square-arrow-down-enter</c> icon.</summary>
     SquareArrowDownEnter = 1620,
+    /// <summary>Lucide's <c>square-arrow-down-exit</c> icon.</summary>
     SquareArrowDownExit = 1621,
+    /// <summary>Lucide's <c>square-arrow-down-left</c> icon.</summary>
     SquareArrowDownLeft = 1622,
+    /// <summary>Lucide's <c>square-arrow-down-left-enter</c> icon.</summary>
     SquareArrowDownLeftEnter = 1623,
+    /// <summary>Lucide's <c>square-arrow-down-left-exit</c> icon.</summary>
     SquareArrowDownLeftExit = 1624,
+    /// <summary>Lucide's <c>square-arrow-down-right</c> icon.</summary>
     SquareArrowDownRight = 1625,
+    /// <summary>Lucide's <c>square-arrow-down-right-enter</c> icon.</summary>
     SquareArrowDownRightEnter = 1626,
+    /// <summary>Lucide's <c>square-arrow-down-right-exit</c> icon.</summary>
     SquareArrowDownRightExit = 1627,
+    /// <summary>Lucide's <c>square-arrow-left</c> icon.</summary>
     SquareArrowLeft = 1628,
+    /// <summary>Lucide's <c>square-arrow-left-enter</c> icon.</summary>
     SquareArrowLeftEnter = 1629,
+    /// <summary>Lucide's <c>square-arrow-left-exit</c> icon.</summary>
     SquareArrowLeftExit = 1630,
+    /// <summary>Lucide's <c>square-arrow-right</c> icon.</summary>
     SquareArrowRight = 1631,
+    /// <summary>Lucide's <c>square-arrow-right-enter</c> icon.</summary>
     SquareArrowRightEnter = 1632,
+    /// <summary>Lucide's <c>square-arrow-right-exit</c> icon.</summary>
     SquareArrowRightExit = 1633,
+    /// <summary>Lucide's <c>square-arrow-up</c> icon.</summary>
     SquareArrowUp = 1634,
+    /// <summary>Lucide's <c>square-arrow-up-enter</c> icon.</summary>
     SquareArrowUpEnter = 1635,
+    /// <summary>Lucide's <c>square-arrow-up-exit</c> icon.</summary>
     SquareArrowUpExit = 1636,
+    /// <summary>Lucide's <c>square-arrow-up-left</c> icon.</summary>
     SquareArrowUpLeft = 1637,
+    /// <summary>Lucide's <c>square-arrow-up-left-enter</c> icon.</summary>
     SquareArrowUpLeftEnter = 1638,
+    /// <summary>Lucide's <c>square-arrow-up-left-exit</c> icon.</summary>
     SquareArrowUpLeftExit = 1639,
+    /// <summary>Lucide's <c>square-arrow-up-right</c> icon.</summary>
     SquareArrowUpRight = 1640,
+    /// <summary>Lucide's <c>square-arrow-up-right-enter</c> icon.</summary>
     SquareArrowUpRightEnter = 1641,
+    /// <summary>Lucide's <c>square-arrow-up-right-exit</c> icon.</summary>
     SquareArrowUpRightExit = 1642,
+    /// <summary>Lucide's <c>square-asterisk</c> icon.</summary>
     SquareAsterisk = 1643,
+    /// <summary>Lucide's <c>square-bookmark</c> icon.</summary>
     SquareBookmark = 1644,
+    /// <summary>Lucide's <c>square-bottom-dashed-scissors</c> icon.</summary>
     SquareBottomDashedScissors = 1645,
+    /// <summary>Lucide's <c>square-centerline-dashed-horizontal</c> icon.</summary>
     SquareCenterlineDashedHorizontal = 1646,
+    /// <summary>Lucide's <c>square-centerline-dashed-vertical</c> icon.</summary>
     SquareCenterlineDashedVertical = 1647,
+    /// <summary>Lucide's <c>square-chart-gantt</c> icon.</summary>
     SquareChartGantt = 1648,
+    /// <summary>Lucide's <c>square-check</c> icon.</summary>
     SquareCheck = 1649,
+    /// <summary>Lucide's <c>square-check-big</c> icon.</summary>
     SquareCheckBig = 1650,
+    /// <summary>Lucide's <c>square-chevron-down</c> icon.</summary>
     SquareChevronDown = 1651,
+    /// <summary>Lucide's <c>square-chevron-left</c> icon.</summary>
     SquareChevronLeft = 1652,
+    /// <summary>Lucide's <c>square-chevron-right</c> icon.</summary>
     SquareChevronRight = 1653,
+    /// <summary>Lucide's <c>square-chevron-up</c> icon.</summary>
     SquareChevronUp = 1654,
+    /// <summary>Lucide's <c>square-chevrons-down</c> icon.</summary>
     SquareChevronsDown = 1655,
+    /// <summary>Lucide's <c>square-chevrons-left</c> icon.</summary>
     SquareChevronsLeft = 1656,
+    /// <summary>Lucide's <c>square-chevrons-right</c> icon.</summary>
     SquareChevronsRight = 1657,
+    /// <summary>Lucide's <c>square-chevrons-up</c> icon.</summary>
     SquareChevronsUp = 1658,
+    /// <summary>Lucide's <c>square-code</c> icon.</summary>
     SquareCode = 1659,
+    /// <summary>Lucide's <c>square-dashed</c> icon.</summary>
     SquareDashed = 1660,
+    /// <summary>Lucide's <c>square-dashed-bottom</c> icon.</summary>
     SquareDashedBottom = 1661,
+    /// <summary>Lucide's <c>square-dashed-bottom-code</c> icon.</summary>
     SquareDashedBottomCode = 1662,
+    /// <summary>Lucide's <c>square-dashed-kanban</c> icon.</summary>
     SquareDashedKanban = 1663,
+    /// <summary>Lucide's <c>square-dashed-mouse-pointer</c> icon.</summary>
     SquareDashedMousePointer = 1664,
+    /// <summary>Lucide's <c>square-dashed-plus</c> icon.</summary>
     SquareDashedPlus = 1665,
+    /// <summary>Lucide's <c>square-dashed-search</c> icon.</summary>
     SquareDashedSearch = 1666,
+    /// <summary>Lucide's <c>square-dashed-text</c> icon.</summary>
     SquareDashedText = 1667,
+    /// <summary>Lucide's <c>square-dashed-top-solid</c> icon.</summary>
     SquareDashedTopSolid = 1668,
+    /// <summary>Lucide's <c>square-dashed-x</c> icon.</summary>
     SquareDashedX = 1669,
+    /// <summary>Lucide's <c>square-dashed-x-corner</c> icon.</summary>
     SquareDashedXCorner = 1670,
+    /// <summary>Lucide's <c>square-dimensions</c> icon.</summary>
     SquareDimensions = 1671,
+    /// <summary>Lucide's <c>square-divide</c> icon.</summary>
     SquareDivide = 1672,
+    /// <summary>Lucide's <c>square-dot</c> icon.</summary>
     SquareDot = 1673,
+    /// <summary>Lucide's <c>square-equal</c> icon.</summary>
     SquareEqual = 1674,
+    /// <summary>Lucide's <c>square-exclamation-point</c> icon.</summary>
     SquareExclamationPoint = 1675,
+    /// <summary>Lucide's <c>square-function</c> icon.</summary>
     SquareFunction = 1676,
+    /// <summary>Lucide's <c>square-kanban</c> icon.</summary>
     SquareKanban = 1677,
+    /// <summary>Lucide's <c>square-kanban-plus</c> icon.</summary>
     SquareKanbanPlus = 1678,
+    /// <summary>Lucide's <c>square-letter-a</c> icon.</summary>
     SquareLetterA = 1679,
+    /// <summary>Lucide's <c>square-letter-b</c> icon.</summary>
     SquareLetterB = 1680,
+    /// <summary>Lucide's <c>square-letter-c</c> icon.</summary>
     SquareLetterC = 1681,
+    /// <summary>Lucide's <c>square-letter-d</c> icon.</summary>
     SquareLetterD = 1682,
+    /// <summary>Lucide's <c>square-letter-e</c> icon.</summary>
     SquareLetterE = 1683,
+    /// <summary>Lucide's <c>square-letter-f</c> icon.</summary>
     SquareLetterF = 1684,
+    /// <summary>Lucide's <c>square-letter-g</c> icon.</summary>
     SquareLetterG = 1685,
+    /// <summary>Lucide's <c>square-letter-h</c> icon.</summary>
     SquareLetterH = 1686,
+    /// <summary>Lucide's <c>square-letter-i</c> icon.</summary>
     SquareLetterI = 1687,
+    /// <summary>Lucide's <c>square-letter-j</c> icon.</summary>
     SquareLetterJ = 1688,
+    /// <summary>Lucide's <c>square-letter-k</c> icon.</summary>
     SquareLetterK = 1689,
+    /// <summary>Lucide's <c>square-letter-l</c> icon.</summary>
     SquareLetterL = 1690,
+    /// <summary>Lucide's <c>square-letter-m</c> icon.</summary>
     SquareLetterM = 1691,
+    /// <summary>Lucide's <c>square-letter-n</c> icon.</summary>
     SquareLetterN = 1692,
+    /// <summary>Lucide's <c>square-letter-o</c> icon.</summary>
     SquareLetterO = 1693,
+    /// <summary>Lucide's <c>square-letter-p</c> icon.</summary>
     SquareLetterP = 1694,
+    /// <summary>Lucide's <c>square-letter-p-off</c> icon.</summary>
     SquareLetterPOff = 1695,
+    /// <summary>Lucide's <c>square-letter-q</c> icon.</summary>
     SquareLetterQ = 1696,
+    /// <summary>Lucide's <c>square-letter-r</c> icon.</summary>
     SquareLetterR = 1697,
+    /// <summary>Lucide's <c>square-letter-s</c> icon.</summary>
     SquareLetterS = 1698,
+    /// <summary>Lucide's <c>square-letter-t</c> icon.</summary>
     SquareLetterT = 1699,
+    /// <summary>Lucide's <c>square-letter-u</c> icon.</summary>
     SquareLetterU = 1700,
+    /// <summary>Lucide's <c>square-letter-v</c> icon.</summary>
     SquareLetterV = 1701,
+    /// <summary>Lucide's <c>square-letter-w</c> icon.</summary>
     SquareLetterW = 1702,
+    /// <summary>Lucide's <c>square-letter-x</c> icon.</summary>
     SquareLetterX = 1703,
+    /// <summary>Lucide's <c>square-letter-y</c> icon.</summary>
     SquareLetterY = 1704,
+    /// <summary>Lucide's <c>square-letter-z</c> icon.</summary>
     SquareLetterZ = 1705,
+    /// <summary>Lucide's <c>square-library</c> icon.</summary>
     SquareLibrary = 1706,
+    /// <summary>Lucide's <c>square-menu</c> icon.</summary>
     SquareMenu = 1707,
+    /// <summary>Lucide's <c>square-minus</c> icon.</summary>
     SquareMinus = 1708,
+    /// <summary>Lucide's <c>square-mouse-pointer</c> icon.</summary>
     SquareMousePointer = 1709,
+    /// <summary>Lucide's <c>square-off</c> icon.</summary>
     SquareOff = 1710,
+    /// <summary>Lucide's <c>square-padding</c> icon.</summary>
     SquarePadding = 1711,
+    /// <summary>Lucide's <c>square-padding-bottom</c> icon.</summary>
     SquarePaddingBottom = 1712,
+    /// <summary>Lucide's <c>square-padding-horizontal</c> icon.</summary>
     SquarePaddingHorizontal = 1713,
+    /// <summary>Lucide's <c>square-padding-left</c> icon.</summary>
     SquarePaddingLeft = 1714,
+    /// <summary>Lucide's <c>square-padding-right</c> icon.</summary>
     SquarePaddingRight = 1715,
+    /// <summary>Lucide's <c>square-padding-top</c> icon.</summary>
     SquarePaddingTop = 1716,
+    /// <summary>Lucide's <c>square-padding-vertical</c> icon.</summary>
     SquarePaddingVertical = 1717,
+    /// <summary>Lucide's <c>square-pause</c> icon.</summary>
     SquarePause = 1718,
+    /// <summary>Lucide's <c>square-pen</c> icon.</summary>
     SquarePen = 1719,
+    /// <summary>Lucide's <c>square-percent</c> icon.</summary>
     SquarePercent = 1720,
+    /// <summary>Lucide's <c>square-pi</c> icon.</summary>
     SquarePi = 1721,
+    /// <summary>Lucide's <c>square-pilcrow</c> icon.</summary>
     SquarePilcrow = 1722,
+    /// <summary>Lucide's <c>square-play</c> icon.</summary>
     SquarePlay = 1723,
+    /// <summary>Lucide's <c>square-plus</c> icon.</summary>
     SquarePlus = 1724,
+    /// <summary>Lucide's <c>square-power</c> icon.</summary>
     SquarePower = 1725,
+    /// <summary>Lucide's <c>square-radical</c> icon.</summary>
     SquareRadical = 1726,
+    /// <summary>Lucide's <c>square-round-corner</c> icon.</summary>
     SquareRoundCorner = 1727,
+    /// <summary>Lucide's <c>square-scissors</c> icon.</summary>
     SquareScissors = 1728,
+    /// <summary>Lucide's <c>square-sigma</c> icon.</summary>
     SquareSigma = 1729,
+    /// <summary>Lucide's <c>square-slash</c> icon.</summary>
     SquareSlash = 1730,
+    /// <summary>Lucide's <c>square-sparkles</c> icon.</summary>
     SquareSparkles = 1731,
+    /// <summary>Lucide's <c>square-split-horizontal</c> icon.</summary>
     SquareSplitHorizontal = 1732,
+    /// <summary>Lucide's <c>square-split-vertical</c> icon.</summary>
     SquareSplitVertical = 1733,
+    /// <summary>Lucide's <c>square-square</c> icon.</summary>
     SquareSquare = 1734,
+    /// <summary>Lucide's <c>square-stack</c> icon.</summary>
     SquareStack = 1735,
+    /// <summary>Lucide's <c>square-star</c> icon.</summary>
     SquareStar = 1736,
+    /// <summary>Lucide's <c>square-stop</c> icon.</summary>
     SquareStop = 1737,
+    /// <summary>Lucide's <c>square-terminal</c> icon.</summary>
     SquareTerminal = 1738,
+    /// <summary>Lucide's <c>square-text</c> icon.</summary>
     SquareText = 1739,
+    /// <summary>Lucide's <c>square-user</c> icon.</summary>
     SquareUser = 1740,
+    /// <summary>Lucide's <c>square-user-round</c> icon.</summary>
     SquareUserRound = 1741,
+    /// <summary>Lucide's <c>square-x</c> icon.</summary>
     SquareX = 1742,
+    /// <summary>Lucide's <c>squares-exclude</c> icon.</summary>
     SquaresExclude = 1743,
+    /// <summary>Lucide's <c>squares-intersect</c> icon.</summary>
     SquaresIntersect = 1744,
+    /// <summary>Lucide's <c>squares-subtract</c> icon.</summary>
     SquaresSubtract = 1745,
+    /// <summary>Lucide's <c>squares-unite</c> icon.</summary>
     SquaresUnite = 1746,
+    /// <summary>Lucide's <c>squircle</c> icon.</summary>
     Squircle = 1747,
+    /// <summary>Lucide's <c>squircle-dashed</c> icon.</summary>
     SquircleDashed = 1748,
+    /// <summary>Lucide's <c>squirrel</c> icon.</summary>
     Squirrel = 1749,
+    /// <summary>Lucide's <c>stamp</c> icon.</summary>
     Stamp = 1750,
+    /// <summary>Lucide's <c>star</c> icon.</summary>
     Star = 1751,
+    /// <summary>Lucide's <c>star-check</c> icon.</summary>
     StarCheck = 1752,
+    /// <summary>Lucide's <c>star-half</c> icon.</summary>
     StarHalf = 1753,
+    /// <summary>Lucide's <c>star-minus</c> icon.</summary>
     StarMinus = 1754,
+    /// <summary>Lucide's <c>star-off</c> icon.</summary>
     StarOff = 1755,
+    /// <summary>Lucide's <c>star-plus</c> icon.</summary>
     StarPlus = 1756,
+    /// <summary>Lucide's <c>star-x</c> icon.</summary>
     StarX = 1757,
+    /// <summary>Lucide's <c>step-back</c> icon.</summary>
     StepBack = 1758,
+    /// <summary>Lucide's <c>step-forward</c> icon.</summary>
     StepForward = 1759,
+    /// <summary>Lucide's <c>stethoscope</c> icon.</summary>
     Stethoscope = 1760,
+    /// <summary>Lucide's <c>sticker</c> icon.</summary>
     Sticker = 1761,
+    /// <summary>Lucide's <c>sticky-note</c> icon.</summary>
     StickyNote = 1762,
+    /// <summary>Lucide's <c>sticky-note-check</c> icon.</summary>
     StickyNoteCheck = 1763,
+    /// <summary>Lucide's <c>sticky-note-minus</c> icon.</summary>
     StickyNoteMinus = 1764,
+    /// <summary>Lucide's <c>sticky-note-off</c> icon.</summary>
     StickyNoteOff = 1765,
+    /// <summary>Lucide's <c>sticky-note-plus</c> icon.</summary>
     StickyNotePlus = 1766,
+    /// <summary>Lucide's <c>sticky-note-x</c> icon.</summary>
     StickyNoteX = 1767,
+    /// <summary>Lucide's <c>sticky-notes</c> icon.</summary>
     StickyNotes = 1768,
+    /// <summary>Lucide's <c>stone</c> icon.</summary>
     Stone = 1769,
+    /// <summary>Lucide's <c>store</c> icon.</summary>
     Store = 1770,
+    /// <summary>Lucide's <c>stretch-horizontal</c> icon.</summary>
     StretchHorizontal = 1771,
+    /// <summary>Lucide's <c>stretch-vertical</c> icon.</summary>
     StretchVertical = 1772,
+    /// <summary>Lucide's <c>strikethrough</c> icon.</summary>
     Strikethrough = 1773,
+    /// <summary>Lucide's <c>stroke-line-cap-butt</c> icon.</summary>
     StrokeLineCapButt = 1774,
+    /// <summary>Lucide's <c>stroke-line-cap-round</c> icon.</summary>
     StrokeLineCapRound = 1775,
+    /// <summary>Lucide's <c>stroke-line-cap-square</c> icon.</summary>
     StrokeLineCapSquare = 1776,
+    /// <summary>Lucide's <c>stroke-line-join-bevel</c> icon.</summary>
     StrokeLineJoinBevel = 1777,
+    /// <summary>Lucide's <c>stroke-line-join-miter</c> icon.</summary>
     StrokeLineJoinMiter = 1778,
+    /// <summary>Lucide's <c>stroke-line-join-round</c> icon.</summary>
     StrokeLineJoinRound = 1779,
+    /// <summary>Lucide's <c>subscript</c> icon.</summary>
     Subscript = 1780,
+    /// <summary>Lucide's <c>summary</c> icon.</summary>
     Summary = 1781,
+    /// <summary>Lucide's <c>sun</c> icon.</summary>
     Sun = 1782,
+    /// <summary>Lucide's <c>sun-dim</c> icon.</summary>
     SunDim = 1783,
+    /// <summary>Lucide's <c>sun-medium</c> icon.</summary>
     SunMedium = 1784,
+    /// <summary>Lucide's <c>sun-moon</c> icon.</summary>
     SunMoon = 1785,
+    /// <summary>Lucide's <c>sun-snow</c> icon.</summary>
     SunSnow = 1786,
+    /// <summary>Lucide's <c>sunrise</c> icon.</summary>
     Sunrise = 1787,
+    /// <summary>Lucide's <c>sunset</c> icon.</summary>
     Sunset = 1788,
+    /// <summary>Lucide's <c>superscript</c> icon.</summary>
     Superscript = 1789,
+    /// <summary>Lucide's <c>swatch-book</c> icon.</summary>
     SwatchBook = 1790,
+    /// <summary>Lucide's <c>swiss-franc</c> icon.</summary>
     SwissFranc = 1791,
+    /// <summary>Lucide's <c>switch-camera</c> icon.</summary>
     SwitchCamera = 1792,
+    /// <summary>Lucide's <c>sword</c> icon.</summary>
     Sword = 1793,
+    /// <summary>Lucide's <c>swords</c> icon.</summary>
     Swords = 1794,
+    /// <summary>Lucide's <c>syringe</c> icon.</summary>
     Syringe = 1795,
+    /// <summary>Lucide's <c>table</c> icon.</summary>
     Table = 1796,
+    /// <summary>Lucide's <c>table-2</c> icon.</summary>
     Table2 = 1797,
+    /// <summary>Lucide's <c>table-cells-merge</c> icon.</summary>
     TableCellsMerge = 1798,
+    /// <summary>Lucide's <c>table-cells-split</c> icon.</summary>
     TableCellsSplit = 1799,
+    /// <summary>Lucide's <c>table-columns-split</c> icon.</summary>
     TableColumnsSplit = 1800,
+    /// <summary>Lucide's <c>table-of-contents</c> icon.</summary>
     TableOfContents = 1801,
+    /// <summary>Lucide's <c>table-properties</c> icon.</summary>
     TableProperties = 1802,
+    /// <summary>Lucide's <c>table-rows-split</c> icon.</summary>
     TableRowsSplit = 1803,
+    /// <summary>Lucide's <c>tablet</c> icon.</summary>
     Tablet = 1804,
+    /// <summary>Lucide's <c>tablet-smartphone</c> icon.</summary>
     TabletSmartphone = 1805,
+    /// <summary>Lucide's <c>tablets</c> icon.</summary>
     Tablets = 1806,
+    /// <summary>Lucide's <c>tag</c> icon.</summary>
     Tag = 1807,
+    /// <summary>Lucide's <c>tag-plus</c> icon.</summary>
     TagPlus = 1808,
+    /// <summary>Lucide's <c>tag-x</c> icon.</summary>
     TagX = 1809,
+    /// <summary>Lucide's <c>tags</c> icon.</summary>
     Tags = 1810,
+    /// <summary>Lucide's <c>tally-1</c> icon.</summary>
     Tally1 = 1811,
+    /// <summary>Lucide's <c>tally-2</c> icon.</summary>
     Tally2 = 1812,
+    /// <summary>Lucide's <c>tally-3</c> icon.</summary>
     Tally3 = 1813,
+    /// <summary>Lucide's <c>tally-4</c> icon.</summary>
     Tally4 = 1814,
+    /// <summary>Lucide's <c>tally-5</c> icon.</summary>
     Tally5 = 1815,
+    /// <summary>Lucide's <c>tangent</c> icon.</summary>
     Tangent = 1816,
+    /// <summary>Lucide's <c>target</c> icon.</summary>
     Target = 1817,
+    /// <summary>Lucide's <c>telescope</c> icon.</summary>
     Telescope = 1818,
+    /// <summary>Lucide's <c>tent</c> icon.</summary>
     Tent = 1819,
+    /// <summary>Lucide's <c>tent-tree</c> icon.</summary>
     TentTree = 1820,
+    /// <summary>Lucide's <c>terminal</c> icon.</summary>
     Terminal = 1821,
+    /// <summary>Lucide's <c>test-tube</c> icon.</summary>
     TestTube = 1822,
+    /// <summary>Lucide's <c>test-tube-diagonal</c> icon.</summary>
     TestTubeDiagonal = 1823,
+    /// <summary>Lucide's <c>test-tubes</c> icon.</summary>
     TestTubes = 1824,
+    /// <summary>Lucide's <c>text-align-center</c> icon.</summary>
     TextAlignCenter = 1825,
+    /// <summary>Lucide's <c>text-align-end</c> icon.</summary>
     TextAlignEnd = 1826,
+    /// <summary>Lucide's <c>text-align-justify</c> icon.</summary>
     TextAlignJustify = 1827,
+    /// <summary>Lucide's <c>text-align-justify-center</c> icon.</summary>
     TextAlignJustifyCenter = 1828,
+    /// <summary>Lucide's <c>text-align-justify-end</c> icon.</summary>
     TextAlignJustifyEnd = 1829,
+    /// <summary>Lucide's <c>text-align-justify-start</c> icon.</summary>
     TextAlignJustifyStart = 1830,
+    /// <summary>Lucide's <c>text-align-start</c> icon.</summary>
     TextAlignStart = 1831,
+    /// <summary>Lucide's <c>text-cursor</c> icon.</summary>
     TextCursor = 1832,
+    /// <summary>Lucide's <c>text-cursor-input</c> icon.</summary>
     TextCursorInput = 1833,
+    /// <summary>Lucide's <c>text-initial</c> icon.</summary>
     TextInitial = 1834,
+    /// <summary>Lucide's <c>text-quote</c> icon.</summary>
     TextQuote = 1835,
+    /// <summary>Lucide's <c>text-search</c> icon.</summary>
     TextSearch = 1836,
+    /// <summary>Lucide's <c>text-wrap</c> icon.</summary>
     TextWrap = 1837,
+    /// <summary>Lucide's <c>theater</c> icon.</summary>
     Theater = 1838,
+    /// <summary>Lucide's <c>thermometer</c> icon.</summary>
     Thermometer = 1839,
+    /// <summary>Lucide's <c>thermometer-snowflake</c> icon.</summary>
     ThermometerSnowflake = 1840,
+    /// <summary>Lucide's <c>thermometer-sun</c> icon.</summary>
     ThermometerSun = 1841,
+    /// <summary>Lucide's <c>thumbs-down</c> icon.</summary>
     ThumbsDown = 1842,
+    /// <summary>Lucide's <c>thumbs-up</c> icon.</summary>
     ThumbsUp = 1843,
+    /// <summary>Lucide's <c>tic-tac-toe</c> icon.</summary>
     TicTacToe = 1844,
+    /// <summary>Lucide's <c>ticket</c> icon.</summary>
     Ticket = 1845,
+    /// <summary>Lucide's <c>ticket-check</c> icon.</summary>
     TicketCheck = 1846,
+    /// <summary>Lucide's <c>ticket-minus</c> icon.</summary>
     TicketMinus = 1847,
+    /// <summary>Lucide's <c>ticket-percent</c> icon.</summary>
     TicketPercent = 1848,
+    /// <summary>Lucide's <c>ticket-plus</c> icon.</summary>
     TicketPlus = 1849,
+    /// <summary>Lucide's <c>ticket-slash</c> icon.</summary>
     TicketSlash = 1850,
+    /// <summary>Lucide's <c>ticket-x</c> icon.</summary>
     TicketX = 1851,
+    /// <summary>Lucide's <c>tickets</c> icon.</summary>
     Tickets = 1852,
+    /// <summary>Lucide's <c>tickets-plane</c> icon.</summary>
     TicketsPlane = 1853,
+    /// <summary>Lucide's <c>timeline</c> icon.</summary>
     Timeline = 1854,
+    /// <summary>Lucide's <c>timer</c> icon.</summary>
     Timer = 1855,
+    /// <summary>Lucide's <c>timer-off</c> icon.</summary>
     TimerOff = 1856,
+    /// <summary>Lucide's <c>timer-reset</c> icon.</summary>
     TimerReset = 1857,
+    /// <summary>Lucide's <c>toggle-left</c> icon.</summary>
     ToggleLeft = 1858,
+    /// <summary>Lucide's <c>toggle-right</c> icon.</summary>
     ToggleRight = 1859,
+    /// <summary>Lucide's <c>toilet</c> icon.</summary>
     Toilet = 1860,
+    /// <summary>Lucide's <c>tombstone</c> icon.</summary>
     Tombstone = 1861,
+    /// <summary>Lucide's <c>tool-case</c> icon.</summary>
     ToolCase = 1862,
+    /// <summary>Lucide's <c>toolbox</c> icon.</summary>
     Toolbox = 1863,
+    /// <summary>Lucide's <c>toothbrush</c> icon.</summary>
     Toothbrush = 1864,
+    /// <summary>Lucide's <c>toothbrush-sparkles</c> icon.</summary>
     ToothbrushSparkles = 1865,
+    /// <summary>Lucide's <c>tornado</c> icon.</summary>
     Tornado = 1866,
+    /// <summary>Lucide's <c>torus</c> icon.</summary>
     Torus = 1867,
+    /// <summary>Lucide's <c>touchpad</c> icon.</summary>
     Touchpad = 1868,
+    /// <summary>Lucide's <c>touchpad-off</c> icon.</summary>
     TouchpadOff = 1869,
+    /// <summary>Lucide's <c>towel-rack</c> icon.</summary>
     TowelRack = 1870,
+    /// <summary>Lucide's <c>tower-control</c> icon.</summary>
     TowerControl = 1871,
+    /// <summary>Lucide's <c>toy-brick</c> icon.</summary>
     ToyBrick = 1872,
+    /// <summary>Lucide's <c>tractor</c> icon.</summary>
     Tractor = 1873,
+    /// <summary>Lucide's <c>traffic-cone</c> icon.</summary>
     TrafficCone = 1874,
+    /// <summary>Lucide's <c>trailer</c> icon.</summary>
     Trailer = 1875,
+    /// <summary>Lucide's <c>train-front</c> icon.</summary>
     TrainFront = 1876,
+    /// <summary>Lucide's <c>train-front-tunnel</c> icon.</summary>
     TrainFrontTunnel = 1877,
+    /// <summary>Lucide's <c>train-track</c> icon.</summary>
     TrainTrack = 1878,
+    /// <summary>Lucide's <c>tram-front</c> icon.</summary>
     TramFront = 1879,
+    /// <summary>Lucide's <c>transgender</c> icon.</summary>
     Transgender = 1880,
+    /// <summary>Lucide's <c>trash</c> icon.</summary>
     Trash = 1881,
+    /// <summary>Lucide's <c>trash-off</c> icon.</summary>
     TrashOff = 1882,
+    /// <summary>Lucide's <c>tree-deciduous</c> icon.</summary>
     TreeDeciduous = 1883,
+    /// <summary>Lucide's <c>tree-palm</c> icon.</summary>
     TreePalm = 1884,
+    /// <summary>Lucide's <c>tree-pine</c> icon.</summary>
     TreePine = 1885,
+    /// <summary>Lucide's <c>trees</c> icon.</summary>
     Trees = 1886,
+    /// <summary>Lucide's <c>trending-down</c> icon.</summary>
     TrendingDown = 1887,
+    /// <summary>Lucide's <c>trending-up</c> icon.</summary>
     TrendingUp = 1888,
+    /// <summary>Lucide's <c>trending-up-down</c> icon.</summary>
     TrendingUpDown = 1889,
+    /// <summary>Lucide's <c>triangle</c> icon.</summary>
     Triangle = 1890,
+    /// <summary>Lucide's <c>triangle-dashed</c> icon.</summary>
     TriangleDashed = 1891,
+    /// <summary>Lucide's <c>triangle-exclamation-point</c> icon.</summary>
     TriangleExclamationPoint = 1892,
+    /// <summary>Lucide's <c>triangle-right</c> icon.</summary>
     TriangleRight = 1893,
+    /// <summary>Lucide's <c>triangles-centerline-dashed-horizontal</c> icon.</summary>
     TrianglesCenterlineDashedHorizontal = 1894,
+    /// <summary>Lucide's <c>triangles-centerline-dashed-vertical</c> icon.</summary>
     TrianglesCenterlineDashedVertical = 1895,
+    /// <summary>Lucide's <c>trophy</c> icon.</summary>
     Trophy = 1896,
+    /// <summary>Lucide's <c>truck</c> icon.</summary>
     Truck = 1897,
+    /// <summary>Lucide's <c>truck-electric</c> icon.</summary>
     TruckElectric = 1898,
+    /// <summary>Lucide's <c>tube-lotion</c> icon.</summary>
     TubeLotion = 1899,
+    /// <summary>Lucide's <c>turkish-lira</c> icon.</summary>
     TurkishLira = 1900,
+    /// <summary>Lucide's <c>turntable</c> icon.</summary>
     Turntable = 1901,
+    /// <summary>Lucide's <c>turtle</c> icon.</summary>
     Turtle = 1902,
+    /// <summary>Lucide's <c>tv</c> icon.</summary>
     Tv = 1903,
+    /// <summary>Lucide's <c>tv-minimal</c> icon.</summary>
     TvMinimal = 1904,
+    /// <summary>Lucide's <c>tv-minimal-play</c> icon.</summary>
     TvMinimalPlay = 1905,
+    /// <summary>Lucide's <c>type</c> icon.</summary>
     Type = 1906,
+    /// <summary>Lucide's <c>type-outline</c> icon.</summary>
     TypeOutline = 1907,
+    /// <summary>Lucide's <c>umbrella</c> icon.</summary>
     Umbrella = 1908,
+    /// <summary>Lucide's <c>umbrella-off</c> icon.</summary>
     UmbrellaOff = 1909,
+    /// <summary>Lucide's <c>underline</c> icon.</summary>
     Underline = 1910,
+    /// <summary>Lucide's <c>undo</c> icon.</summary>
     Undo = 1911,
+    /// <summary>Lucide's <c>undo-2</c> icon.</summary>
     Undo2 = 1912,
+    /// <summary>Lucide's <c>undo-dot</c> icon.</summary>
     UndoDot = 1913,
+    /// <summary>Lucide's <c>unfold-horizontal</c> icon.</summary>
     UnfoldHorizontal = 1914,
+    /// <summary>Lucide's <c>unfold-vertical</c> icon.</summary>
     UnfoldVertical = 1915,
+    /// <summary>Lucide's <c>ungroup</c> icon.</summary>
     Ungroup = 1916,
+    /// <summary>Lucide's <c>university</c> icon.</summary>
     University = 1917,
+    /// <summary>Lucide's <c>unlink</c> icon.</summary>
     Unlink = 1918,
+    /// <summary>Lucide's <c>unlink-2</c> icon.</summary>
     Unlink2 = 1919,
+    /// <summary>Lucide's <c>unplug</c> icon.</summary>
     Unplug = 1920,
+    /// <summary>Lucide's <c>upload</c> icon.</summary>
     Upload = 1921,
+    /// <summary>Lucide's <c>usb</c> icon.</summary>
     Usb = 1922,
+    /// <summary>Lucide's <c>usb-c-port</c> icon.</summary>
     UsbCPort = 1923,
+    /// <summary>Lucide's <c>user</c> icon.</summary>
     User = 1924,
+    /// <summary>Lucide's <c>user-check</c> icon.</summary>
     UserCheck = 1925,
+    /// <summary>Lucide's <c>user-cog</c> icon.</summary>
     UserCog = 1926,
+    /// <summary>Lucide's <c>user-exclamation-point</c> icon.</summary>
     UserExclamationPoint = 1927,
+    /// <summary>Lucide's <c>user-group</c> icon.</summary>
     UserGroup = 1928,
+    /// <summary>Lucide's <c>user-key</c> icon.</summary>
     UserKey = 1929,
+    /// <summary>Lucide's <c>user-lock</c> icon.</summary>
     UserLock = 1930,
+    /// <summary>Lucide's <c>user-minus</c> icon.</summary>
     UserMinus = 1931,
+    /// <summary>Lucide's <c>user-pen</c> icon.</summary>
     UserPen = 1932,
+    /// <summary>Lucide's <c>user-plus</c> icon.</summary>
     UserPlus = 1933,
+    /// <summary>Lucide's <c>user-round</c> icon.</summary>
     UserRound = 1934,
+    /// <summary>Lucide's <c>user-round-arrow-left</c> icon.</summary>
     UserRoundArrowLeft = 1935,
+    /// <summary>Lucide's <c>user-round-check</c> icon.</summary>
     UserRoundCheck = 1936,
+    /// <summary>Lucide's <c>user-round-cog</c> icon.</summary>
     UserRoundCog = 1937,
+    /// <summary>Lucide's <c>user-round-exclamation-point</c> icon.</summary>
     UserRoundExclamationPoint = 1938,
+    /// <summary>Lucide's <c>user-round-group</c> icon.</summary>
     UserRoundGroup = 1939,
+    /// <summary>Lucide's <c>user-round-key</c> icon.</summary>
     UserRoundKey = 1940,
+    /// <summary>Lucide's <c>user-round-minus</c> icon.</summary>
     UserRoundMinus = 1941,
+    /// <summary>Lucide's <c>user-round-pen</c> icon.</summary>
     UserRoundPen = 1942,
+    /// <summary>Lucide's <c>user-round-plus</c> icon.</summary>
     UserRoundPlus = 1943,
+    /// <summary>Lucide's <c>user-round-search</c> icon.</summary>
     UserRoundSearch = 1944,
+    /// <summary>Lucide's <c>user-round-shield</c> icon.</summary>
     UserRoundShield = 1945,
+    /// <summary>Lucide's <c>user-round-star</c> icon.</summary>
     UserRoundStar = 1946,
+    /// <summary>Lucide's <c>user-round-x</c> icon.</summary>
     UserRoundX = 1947,
+    /// <summary>Lucide's <c>user-search</c> icon.</summary>
     UserSearch = 1948,
+    /// <summary>Lucide's <c>user-shield</c> icon.</summary>
     UserShield = 1949,
+    /// <summary>Lucide's <c>user-star</c> icon.</summary>
     UserStar = 1950,
+    /// <summary>Lucide's <c>user-x</c> icon.</summary>
     UserX = 1951,
+    /// <summary>Lucide's <c>users</c> icon.</summary>
     Users = 1952,
+    /// <summary>Lucide's <c>users-collaboration</c> icon.</summary>
     UsersCollaboration = 1953,
+    /// <summary>Lucide's <c>users-round</c> icon.</summary>
     UsersRound = 1954,
+    /// <summary>Lucide's <c>users-round-collaboration</c> icon.</summary>
     UsersRoundCollaboration = 1955,
+    /// <summary>Lucide's <c>utensils</c> icon.</summary>
     Utensils = 1956,
+    /// <summary>Lucide's <c>utensils-crossed</c> icon.</summary>
     UtensilsCrossed = 1957,
+    /// <summary>Lucide's <c>utility-pole</c> icon.</summary>
     UtilityPole = 1958,
+    /// <summary>Lucide's <c>van</c> icon.</summary>
     Van = 1959,
+    /// <summary>Lucide's <c>variable</c> icon.</summary>
     Variable = 1960,
+    /// <summary>Lucide's <c>vault</c> icon.</summary>
     Vault = 1961,
+    /// <summary>Lucide's <c>vector-polygon</c> icon.</summary>
     VectorPolygon = 1962,
+    /// <summary>Lucide's <c>vector-square</c> icon.</summary>
     VectorSquare = 1963,
+    /// <summary>Lucide's <c>vegan</c> icon.</summary>
     Vegan = 1964,
+    /// <summary>Lucide's <c>venetian-mask</c> icon.</summary>
     VenetianMask = 1965,
+    /// <summary>Lucide's <c>venus</c> icon.</summary>
     Venus = 1966,
+    /// <summary>Lucide's <c>venus-and-mars</c> icon.</summary>
     VenusAndMars = 1967,
+    /// <summary>Lucide's <c>vibrate</c> icon.</summary>
     Vibrate = 1968,
+    /// <summary>Lucide's <c>vibrate-off</c> icon.</summary>
     VibrateOff = 1969,
+    /// <summary>Lucide's <c>video</c> icon.</summary>
     Video = 1970,
+    /// <summary>Lucide's <c>video-off</c> icon.</summary>
     VideoOff = 1971,
+    /// <summary>Lucide's <c>videotape</c> icon.</summary>
     Videotape = 1972,
+    /// <summary>Lucide's <c>view</c> icon.</summary>
     View = 1973,
+    /// <summary>Lucide's <c>virus</c> icon.</summary>
     Virus = 1974,
+    /// <summary>Lucide's <c>virus-off</c> icon.</summary>
     VirusOff = 1975,
+    /// <summary>Lucide's <c>voicemail</c> icon.</summary>
     Voicemail = 1976,
+    /// <summary>Lucide's <c>volleyball</c> icon.</summary>
     Volleyball = 1977,
+    /// <summary>Lucide's <c>volume</c> icon.</summary>
     Volume = 1978,
+    /// <summary>Lucide's <c>volume-1</c> icon.</summary>
     Volume1 = 1979,
+    /// <summary>Lucide's <c>volume-2</c> icon.</summary>
     Volume2 = 1980,
+    /// <summary>Lucide's <c>volume-off</c> icon.</summary>
     VolumeOff = 1981,
+    /// <summary>Lucide's <c>volume-x</c> icon.</summary>
     VolumeX = 1982,
+    /// <summary>Lucide's <c>vote</c> icon.</summary>
     Vote = 1983,
+    /// <summary>Lucide's <c>wallet</c> icon.</summary>
     Wallet = 1984,
+    /// <summary>Lucide's <c>wallet-cards</c> icon.</summary>
     WalletCards = 1985,
+    /// <summary>Lucide's <c>wallet-minimal</c> icon.</summary>
     WalletMinimal = 1986,
+    /// <summary>Lucide's <c>wallpaper</c> icon.</summary>
     Wallpaper = 1987,
+    /// <summary>Lucide's <c>wand</c> icon.</summary>
     Wand = 1988,
+    /// <summary>Lucide's <c>wand-sparkles</c> icon.</summary>
     WandSparkles = 1989,
+    /// <summary>Lucide's <c>warehouse</c> icon.</summary>
     Warehouse = 1990,
+    /// <summary>Lucide's <c>washing-machine</c> icon.</summary>
     WashingMachine = 1991,
+    /// <summary>Lucide's <c>watch</c> icon.</summary>
     Watch = 1992,
+    /// <summary>Lucide's <c>waves-arrow-down</c> icon.</summary>
     WavesArrowDown = 1993,
+    /// <summary>Lucide's <c>waves-arrow-up</c> icon.</summary>
     WavesArrowUp = 1994,
+    /// <summary>Lucide's <c>waves-horizontal</c> icon.</summary>
     WavesHorizontal = 1995,
+    /// <summary>Lucide's <c>waves-ladder</c> icon.</summary>
     WavesLadder = 1996,
+    /// <summary>Lucide's <c>waves-vertical</c> icon.</summary>
     WavesVertical = 1997,
+    /// <summary>Lucide's <c>waypoints</c> icon.</summary>
     Waypoints = 1998,
+    /// <summary>Lucide's <c>webcam</c> icon.</summary>
     Webcam = 1999,
+    /// <summary>Lucide's <c>webcam-off</c> icon.</summary>
     WebcamOff = 2000,
+    /// <summary>Lucide's <c>webhook</c> icon.</summary>
     Webhook = 2001,
+    /// <summary>Lucide's <c>webhook-off</c> icon.</summary>
     WebhookOff = 2002,
+    /// <summary>Lucide's <c>weight</c> icon.</summary>
     Weight = 2003,
+    /// <summary>Lucide's <c>weight-tilde</c> icon.</summary>
     WeightTilde = 2004,
+    /// <summary>Lucide's <c>wheat</c> icon.</summary>
     Wheat = 2005,
+    /// <summary>Lucide's <c>wheat-off</c> icon.</summary>
     WheatOff = 2006,
+    /// <summary>Lucide's <c>whistle</c> icon.</summary>
     Whistle = 2007,
+    /// <summary>Lucide's <c>whole-word</c> icon.</summary>
     WholeWord = 2008,
+    /// <summary>Lucide's <c>wifi</c> icon.</summary>
     Wifi = 2009,
+    /// <summary>Lucide's <c>wifi-cog</c> icon.</summary>
     WifiCog = 2010,
+    /// <summary>Lucide's <c>wifi-high</c> icon.</summary>
     WifiHigh = 2011,
+    /// <summary>Lucide's <c>wifi-lock</c> icon.</summary>
     WifiLock = 2012,
+    /// <summary>Lucide's <c>wifi-low</c> icon.</summary>
     WifiLow = 2013,
+    /// <summary>Lucide's <c>wifi-off</c> icon.</summary>
     WifiOff = 2014,
+    /// <summary>Lucide's <c>wifi-pen</c> icon.</summary>
     WifiPen = 2015,
+    /// <summary>Lucide's <c>wifi-sync</c> icon.</summary>
     WifiSync = 2016,
+    /// <summary>Lucide's <c>wifi-zero</c> icon.</summary>
     WifiZero = 2017,
+    /// <summary>Lucide's <c>wind</c> icon.</summary>
     Wind = 2018,
+    /// <summary>Lucide's <c>wind-arrow-down</c> icon.</summary>
     WindArrowDown = 2019,
+    /// <summary>Lucide's <c>wind-arrow-up</c> icon.</summary>
     WindArrowUp = 2020,
+    /// <summary>Lucide's <c>wine</c> icon.</summary>
     Wine = 2021,
+    /// <summary>Lucide's <c>wine-off</c> icon.</summary>
     WineOff = 2022,
+    /// <summary>Lucide's <c>workflow</c> icon.</summary>
     Workflow = 2023,
+    /// <summary>Lucide's <c>worm</c> icon.</summary>
     Worm = 2024,
+    /// <summary>Lucide's <c>wrench</c> icon.</summary>
     Wrench = 2025,
+    /// <summary>Lucide's <c>wrench-off</c> icon.</summary>
     WrenchOff = 2026,
+    /// <summary>Lucide's <c>x</c> icon.</summary>
     X = 2027,
+    /// <summary>Lucide's <c>x-line-top</c> icon.</summary>
     XLineTop = 2028,
+    /// <summary>Lucide's <c>zap</c> icon.</summary>
     Zap = 2029,
+    /// <summary>Lucide's <c>zap-off</c> icon.</summary>
     ZapOff = 2030,
+    /// <summary>Lucide's <c>zodiac-aquarius</c> icon.</summary>
     ZodiacAquarius = 2031,
+    /// <summary>Lucide's <c>zodiac-aries</c> icon.</summary>
     ZodiacAries = 2032,
+    /// <summary>Lucide's <c>zodiac-cancer</c> icon.</summary>
     ZodiacCancer = 2033,
+    /// <summary>Lucide's <c>zodiac-capricorn</c> icon.</summary>
     ZodiacCapricorn = 2034,
+    /// <summary>Lucide's <c>zodiac-gemini</c> icon.</summary>
     ZodiacGemini = 2035,
+    /// <summary>Lucide's <c>zodiac-leo</c> icon.</summary>
     ZodiacLeo = 2036,
+    /// <summary>Lucide's <c>zodiac-libra</c> icon.</summary>
     ZodiacLibra = 2037,
+    /// <summary>Lucide's <c>zodiac-ophiuchus</c> icon.</summary>
     ZodiacOphiuchus = 2038,
+    /// <summary>Lucide's <c>zodiac-pisces</c> icon.</summary>
     ZodiacPisces = 2039,
+    /// <summary>Lucide's <c>zodiac-sagittarius</c> icon.</summary>
     ZodiacSagittarius = 2040,
+    /// <summary>Lucide's <c>zodiac-scorpio</c> icon.</summary>
     ZodiacScorpio = 2041,
+    /// <summary>Lucide's <c>zodiac-taurus</c> icon.</summary>
     ZodiacTaurus = 2042,
+    /// <summary>Lucide's <c>zodiac-virgo</c> icon.</summary>
     ZodiacVirgo = 2043,
+    /// <summary>Lucide's <c>zoom-in</c> icon.</summary>
     ZoomIn = 2044,
+    /// <summary>Lucide's <c>zoom-out</c> icon.</summary>
     ZoomOut = 2045,
 }

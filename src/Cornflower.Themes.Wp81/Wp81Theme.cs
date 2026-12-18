@@ -19,6 +19,7 @@ public class Wp81Theme : Styles
 {
     private static readonly Uri BaseUri = new("avares://Cornflower.Themes.Wp81/");
 
+    /// <summary>The theme, every file under Tokens/, Glyphs/ and Controls/ merged in ordinal order. XAML's service provider, if given, is not used.</summary>
     public Wp81Theme(IServiceProvider? _ = null)
     {
         foreach (var path in OrderForMerge(XamlManifest.Paths))

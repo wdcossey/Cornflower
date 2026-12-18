@@ -11,6 +11,7 @@ namespace Cornflower.Controls;
 /// <summary>The data of <see cref="ListBoxOptions.ItemClickEvent"/>: WinRT's <c>ItemClickEventArgs</c>.</summary>
 public sealed class ItemClickEventArgs : RoutedEventArgs
 {
+    /// <summary>The data of a click on <paramref name="clickedItem"/>.</summary>
     public ItemClickEventArgs(object? clickedItem)
         : base(ListBoxOptions.ItemClickEvent)
     {
@@ -106,8 +107,10 @@ public static partial class ListBoxOptions
         HookIntoView();
     }
 
+    /// <summary>The <see cref="IsItemClickEnabledProperty"/> of <paramref name="list"/>.</summary>
     public static bool GetIsItemClickEnabled(ListBox list) => list.GetValue(IsItemClickEnabledProperty);
 
+    /// <summary>Sets the <see cref="IsItemClickEnabledProperty"/> of <paramref name="list"/>.</summary>
     public static void SetIsItemClickEnabled(ListBox list, bool value) => list.SetValue(IsItemClickEnabledProperty, value);
 
     /// <summary>The item's list, if it clicks its items: item click on, in any selection mode (#169); a group's header never clicks.</summary>

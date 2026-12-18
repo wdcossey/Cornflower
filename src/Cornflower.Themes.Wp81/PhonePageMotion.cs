@@ -62,7 +62,7 @@ internal interface IPhonePageMotion
 /// <remarks>
 /// Time 0 is the first frame: the first frame drawn shows the transition's first values, as the emulator's first frame
 /// of each transition showed (the turnstile's −67.0° and +42.0°, the slide's 200 px; <c>tools/refapp/README.md</c>,
-/// "Page transitions"). The pages are sized as their host is (both of a <see cref="NavigationPage"/>'s presenters fill
+/// "Page transitions"). The pages are sized as their host is (both of a <see cref="Avalonia.Controls.NavigationPage"/>'s presenters fill
 /// it), as the page coming in has its content but hasn't been laid out yet when the transition starts.
 /// </remarks>
 internal sealed class PhonePageRun

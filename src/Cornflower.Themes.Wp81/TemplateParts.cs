@@ -47,7 +47,7 @@ internal sealed class TemplateParts : IDisposable
 
     /// <summary>
     /// A lookup of the template already applied to <paramref name="owner"/>: its visual descendants that it is the
-    /// <see cref="StyledElement.TemplatedParent"/> of, the first in the visual tree's order for each name. A control in
+    /// <see cref="Avalonia.StyledElement.TemplatedParent"/> of, the first in the visual tree's order for each name. A control in
     /// a nested templated control's own template, or in the owner's content, isn't one of the owner's parts, whatever
     /// its name, as it isn't in the template's name scope.
     /// </summary>
