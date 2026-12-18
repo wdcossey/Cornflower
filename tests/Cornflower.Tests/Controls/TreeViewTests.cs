@@ -307,8 +307,8 @@ public class TreeViewTests
 
     // In the tree itself (#323): a deep tree wider than its slot, panned sideways, stays where it is under a tap on a
     // row. The press's focus asks the tree's own ScrollViewer for the whole row, as wide as the items and wider than the
-    // view (PlainTreeKeepsScroll keeps it from the ScrollViewers round the tree, not this one); Avalonia moves an axis only
-    // for a rect that starts or ends inside the view, and a row from 0 to the items' end covers it, so nothing moves.
+    // view (PlainTreeKeepsScroll keeps it from the ScrollViewers round the tree, not this one); Avalonia leaves an axis
+    // alone for a rect inside the view or covering it, and a row from 0 to the items' end covers it, so nothing moves.
     [AvaloniaTheory]
     [InlineData("touch", "parent")]
     [InlineData("mouse", "parent")]
