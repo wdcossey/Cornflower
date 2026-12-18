@@ -9,6 +9,7 @@ namespace Cornflower.Controls;
 /// <summary>The data of <see cref="TimePickerFlyout.TimePicked"/>: WinRT's <c>TimePickedEventArgs</c>.</summary>
 public sealed class TimePickedEventArgs : EventArgs
 {
+    /// <summary>The data of a pick from <paramref name="oldTime"/> to <paramref name="newTime"/>.</summary>
     public TimePickedEventArgs(TimeSpan oldTime, TimeSpan newTime)
     {
         OldTime = oldTime;

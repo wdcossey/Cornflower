@@ -32,8 +32,10 @@ public static class CommandBarOptions
         AvaloniaProperty.RegisterAttached<CommandBar, AppBarClosedDisplayMode>(
             "ClosedDisplayMode", typeof(CommandBarOptions), AppBarClosedDisplayMode.Compact);
 
+    /// <summary>The <see cref="ClosedDisplayModeProperty"/> of <paramref name="bar"/>.</summary>
     public static AppBarClosedDisplayMode GetClosedDisplayMode(CommandBar bar) => bar.GetValue(ClosedDisplayModeProperty);
 
+    /// <summary>Sets the <see cref="ClosedDisplayModeProperty"/> of <paramref name="bar"/>.</summary>
     public static void SetClosedDisplayMode(CommandBar bar, AppBarClosedDisplayMode value) =>
         bar.SetValue(ClosedDisplayModeProperty, value);
 }

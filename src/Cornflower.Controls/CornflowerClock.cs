@@ -88,7 +88,7 @@ internal interface IClockSource
     /// <inheritdoc cref="CornflowerClock.Now"/>
     TimeSpan Now { get; }
 
-    /// <inheritdoc cref="CornflowerClock.Schedule"/>
+    /// <inheritdoc cref="CornflowerClock.Schedule(Action, TimeSpan)"/>
     IDisposable Schedule(Action callback, TimeSpan delay);
 
     /// <inheritdoc cref="CornflowerClock.RequestFrame"/>

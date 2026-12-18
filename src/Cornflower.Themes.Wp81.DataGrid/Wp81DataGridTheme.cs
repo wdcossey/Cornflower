@@ -22,6 +22,7 @@ public class Wp81DataGridTheme : Styles
 {
     private static readonly Uri BaseUri = new("avares://Cornflower.Themes.Wp81.DataGrid/");
 
+    /// <summary>The theme, every file under Controls/ merged in ordinal order. XAML's service provider, if given, is not used.</summary>
     public Wp81DataGridTheme(IServiceProvider? _ = null)
     {
         // Glob order differs between file systems, so merge order is fixed here, as Wp81Theme fixes its own.

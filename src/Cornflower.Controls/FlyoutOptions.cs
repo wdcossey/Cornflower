@@ -18,7 +18,9 @@ public static class FlyoutOptions
     public static readonly AttachedProperty<bool> IsFullScreenProperty =
         AvaloniaProperty.RegisterAttached<Flyout, bool>("IsFullScreen", typeof(FlyoutOptions));
 
+    /// <summary>The <see cref="IsFullScreenProperty"/> of <paramref name="flyout"/>.</summary>
     public static bool GetIsFullScreen(Flyout flyout) => flyout.GetValue(IsFullScreenProperty);
 
+    /// <summary>Sets the <see cref="IsFullScreenProperty"/> of <paramref name="flyout"/>.</summary>
     public static void SetIsFullScreen(Flyout flyout, bool value) => flyout.SetValue(IsFullScreenProperty, value);
 }

@@ -33,6 +33,7 @@ public class PickerFlyoutPresenter : PickerPresenterBase
 
     private readonly PickerButtons _buttons;
 
+    /// <summary>A presenter with no content; its <see cref="PickerFlyout"/> gives it its content as it opens.</summary>
     public PickerFlyoutPresenter()
     {
         _buttons = new PickerButtons(OnConfirmed, OnDismiss);

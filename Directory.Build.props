@@ -28,6 +28,16 @@
   </PropertyGroup>
 
   <!--
+    The libraries' documentation file: every library writes its XML documentation beside its assembly, and the pack puts
+    it in lib/<tfm>/ with the dll, so an app's IntelliSense shows the doc comments (#363). With warnings as errors, a public
+    member without a doc comment (CS1591) or a comment the compiler can't read or resolve (CS1570, CS1574 and the rest)
+    fails the build. tools/pack/check-packages.cs checks each package holds the file.
+  -->
+  <PropertyGroup Condition="'$(CornflowerIsLibrary)' == 'true'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!--
     The one version every package shares (docs/RELEASING.md): a plain `dotnet pack` gives VersionPrefix-VersionSuffix.
     A release changes these two lines and nothing else. Keep them literal and unconditional: tools/pack/check-packages.cs
     reads them from this file.

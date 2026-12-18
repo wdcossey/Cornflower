@@ -149,8 +149,8 @@ public class LucideGeneratorTests
     public void A_Name_That_Makes_No_Member_Is_Refused(string name) =>
         Assert.Throws<FormatException>(() => Generator.Member(name));
 
-    // A first run numbers the icons in ordinal order of name, whatever order the zip holds; each data
-    // line starts with its icon's value.
+    // A first run numbers the icons in ordinal order of name, whatever order the zip holds, each member documented with its
+    // icon's Lucide name (the package's documentation file holds every public member); each data line starts with its icon's value.
     [Fact]
     public void A_First_Run_Numbers_The_Icons_In_Ordinal_Order()
     {
@@ -158,7 +158,7 @@ public class LucideGeneratorTests
 
         var source = Encoding.UTF8.GetString(files["FixtureKind.g.cs"]);
         Assert.Contains("namespace Fixture.Icons;", source, StringComparison.Ordinal);
-        Assert.Contains("public enum FixtureKind\n{\n    AB = 0,\n    ArrowUp = 1,\n    Minus = 2,\n}", source, StringComparison.Ordinal);
+        Assert.Contains("public enum FixtureKind\n{\n    /// <summary>Lucide's <c>a-b</c> icon.</summary>\n    AB = 0,\n    /// <summary>Lucide's <c>arrow-up</c> icon.</summary>\n    ArrowUp = 1,\n    /// <summary>Lucide's <c>minus</c> icon.</summary>\n    Minus = 2,\n}", source, StringComparison.Ordinal);
         Assert.Contains("// Next value: 3\n", source, StringComparison.Ordinal);
         Assert.Contains("Lucide 9.9.9", source, StringComparison.Ordinal);
         Assert.Equal("0\ta-b\tM1 1 L2 1\n1\tarrow-up\tM12 19 L12 5\n2\tminus\tM5 12 L19 12\n", Decompress(files["fixture.br"]));
@@ -174,7 +174,7 @@ public class LucideGeneratorTests
         var second = Generator.Generate(Release(("abacus", "M1 1h1"), ("minus", "M5 12h14"), ("x", "M18 6 6 18"), ("zap", "M1 1h1")), Out, previous);
 
         var source = Encoding.UTF8.GetString(second["FixtureKind.g.cs"]);
-        Assert.Contains("{\n    Abacus = 3,\n    Minus = 0,\n    X = 2,\n    Zap = 4,\n}", source, StringComparison.Ordinal);
+        Assert.Contains("{\n    /// <summary>Lucide's <c>abacus</c> icon.</summary>\n    Abacus = 3,\n    /// <summary>Lucide's <c>minus</c> icon.</summary>\n    Minus = 0,\n    /// <summary>Lucide's <c>x</c> icon.</summary>\n    X = 2,\n    /// <summary>Lucide's <c>zap</c> icon.</summary>\n    Zap = 4,\n}", source, StringComparison.Ordinal);
         Assert.Contains("// Next value: 5\n", source, StringComparison.Ordinal);
         Assert.StartsWith("3\tabacus\t", Decompress(second["fixture.br"]), StringComparison.Ordinal);
     }

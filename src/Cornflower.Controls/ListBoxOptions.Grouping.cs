@@ -42,12 +42,16 @@ public static partial class ListBoxOptions
     private static readonly AttachedProperty<Grouping?> GroupingProperty =
         AvaloniaProperty.RegisterAttached<ListBox, Grouping?>("Grouping", typeof(ListBoxOptions));
 
+    /// <summary>The <see cref="GroupedItemsSourceProperty"/> of <paramref name="list"/>.</summary>
     public static IEnumerable? GetGroupedItemsSource(ListBox list) => list.GetValue(GroupedItemsSourceProperty);
 
+    /// <summary>Sets the <see cref="GroupedItemsSourceProperty"/> of <paramref name="list"/>.</summary>
     public static void SetGroupedItemsSource(ListBox list, IEnumerable? value) => list.SetValue(GroupedItemsSourceProperty, value);
 
+    /// <summary>The <see cref="GroupHeaderTemplateProperty"/> of <paramref name="list"/>.</summary>
     public static IDataTemplate? GetGroupHeaderTemplate(ListBox list) => list.GetValue(GroupHeaderTemplateProperty);
 
+    /// <summary>Sets the <see cref="GroupHeaderTemplateProperty"/> of <paramref name="list"/>.</summary>
     public static void SetGroupHeaderTemplate(ListBox list, IDataTemplate? value) => list.SetValue(GroupHeaderTemplateProperty, value);
 
     /// <summary>

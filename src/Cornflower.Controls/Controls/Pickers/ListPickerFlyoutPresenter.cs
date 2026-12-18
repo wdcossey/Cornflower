@@ -35,6 +35,7 @@ public class ListPickerFlyoutPresenter : PickerPresenterBase
     private bool _multiple;
     private IReadOnlyList<object> _checked = [];
 
+    /// <summary>A presenter with no items; its <see cref="ListPickerFlyout"/> gives it them as it opens.</summary>
     public ListPickerFlyoutPresenter()
     {
         _buttons = new PickerButtons(OnConfirmed, OnDismiss);

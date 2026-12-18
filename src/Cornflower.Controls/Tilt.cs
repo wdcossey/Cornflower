@@ -35,7 +35,7 @@ namespace Cornflower.Controls;
 /// isn't tilted, so <c>GetPosition</c> on it, and its layout, are unchanged. If a template gives
 /// the tilted part a transform of its own, the tilt is drawn after it, as the phone draws a
 /// <c>PlaneProjection</c> after a <c>RenderTransform</c>, and the finger's point is taken back
-//// through both. That transform changing in place (an animation on its scale, say) shows at once,
+/// through both. That transform changing in place (an animation on its scale, say) shows at once,
 /// and a press steps again for the point now under the finger. A new value for it, local or
 /// styled, set while a press has settled, shows at the next move or the return: Avalonia 12.1.4
 /// raises no change for a value set under an animation-priority one. Only the local or styled

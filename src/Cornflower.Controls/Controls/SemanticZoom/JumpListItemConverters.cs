@@ -8,7 +8,7 @@ namespace Cornflower.Controls;
 
 /// <summary>
 /// A jump list tile's background: WinRT's <c>JumpListItemBackgroundConverter</c>. Given a group, an
-/// <see cref="IEnumerable"/> of its items as <see cref="ListBoxOptions.GroupedItemsSource"/> takes, it gives
+/// <see cref="IEnumerable"/> of its items as <see cref="ListBoxOptions.GroupedItemsSourceProperty">ListBoxOptions.GroupedItemsSource</see> takes, it gives
 /// <see cref="Enabled"/> for a group with items and <see cref="Disabled"/> for an empty one (or null).
 /// </summary>
 /// <remarks>

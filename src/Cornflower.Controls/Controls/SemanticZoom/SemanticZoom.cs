@@ -20,7 +20,7 @@ namespace Cornflower.Controls;
 /// takes Back).
 /// </summary>
 /// <remarks>
-/// <para>The zoomed-in view is a <see cref="ListBox"/> grouped by <see cref="ListBoxOptions.GroupedItemsSource"/>: a tap on
+/// <para>The zoomed-in view is a <see cref="ListBox"/> grouped by <see cref="ListBoxOptions.GroupedItemsSourceProperty">ListBoxOptions.GroupedItemsSource</see>: a tap on
 /// one of its <see cref="ListViewHeaderItem"/>s, the pinned one too, zooms out. The zoomed-out view is a
 /// <see cref="ListBox"/> of the same groups, all of them, the empty ones too (a GridView:
 /// <c>Theme="{DynamicResource Wp81GridViewTheme}"</c>), its tiles the app's template, as on the phone, coloured by
@@ -98,6 +98,7 @@ public class SemanticZoom : TemplatedControl
         });
     }
 
+    /// <summary>A SemanticZoom with neither view, zoomed in.</summary>
     public SemanticZoom()
     {
         AddHandler(TappedEvent, OnTapped);
